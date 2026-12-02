@@ -62,7 +62,7 @@
     "start:dev": "nodemon ./mapper.js",
     "test-mocha": "node ./node_modules/mocha/bin/mocha --timeout 0",
     "test": "node ./test-non-mocha.js",
-    "test:unit": "node ./node_modules/mocha/bin/mocha --timeout 120000 --exit tests/unit/*.test.js",
-    "test:integration": "node ./node_modules/mocha/bin/mocha --timeout 300000 --exit tests/integration/*.test.js"
+    "test:unit": "node --test --test-reporter=spec --test-concurrency=1 --test-timeout=300000 --test-force-exit \"tests/unit/*.test.js\"",
+    "test:integration": "node --test --test-reporter=spec --test-concurrency=1 --test-timeout=300000 --test-force-exit \"tests/integration/*.test.js\""
   }
 }

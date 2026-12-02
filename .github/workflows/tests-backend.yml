@@ -1,5 +1,6 @@
 # Automated tests of the backend: tests/unit (no server) and tests/integration (the real mapper in a child process, a
 # mock of the Eurostat API, the 33 SDMX datasets of Orion cut to 1000 observations). See backend/tests/README.md.
+# Runner: node --test (built into Node.js, no test dependencies).
 # config.js is not in git: config.ci.js (config.template.js without writers, authentication, caches) takes its place.
 name: Tests Backend
 
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [16, 22] # 16: the image of the Dockerfile; 22: the local machines
+        node: [24] # the image of the Dockerfile (node:24-bookworm)
     services:
       mongo:
         image: mongo:4.4
