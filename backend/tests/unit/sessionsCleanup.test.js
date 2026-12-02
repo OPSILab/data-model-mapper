@@ -3,11 +3,12 @@
  *
  * They need a MongoDB and work on a DEDICATED database, which they drop at the start:
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_cleanup_test \
- *     node ./node_modules/mocha/bin/mocha --timeout 120000 tests/unit/sessionsCleanup.test.js
+ *     npm run test:unit   (node --test, the test runner of Node.js: no dependencies)
  * Without DMM_TEST_MONGO: config.mongo with "_cleanup_test" appended to the database name. A database whose
  * name does not end with "test" is refused.
  * The filesystem part runs in a temporary directory: utils works on ./output relative to the cwd.
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const fs = require("fs")
 const os = require("os")
@@ -42,6 +43,14 @@ function fakeRes(dmm) {
 }
 
 const collectionExists = async name => (await mongoose.connection.db.listCollections({ name }).toArray()).length > 0
+// an empty collection; MongoDB < 7 refuses createCollection on an existing one (NamespaceExists)
+async function createEmpty(name) {
+    try {
+        await mongoose.connection.db.createCollection(name)
+    } catch (error) {
+        if (error.code !== 48) throw error
+    }
+}
 const randomRow = (i, bytes) => ({ id: "row" + i, payload: crypto.randomBytes(bytes).toString("base64") })
 
 describe("sessions", function () {
@@ -123,11 +132,10 @@ describe("sessions", function () {
             const s = await Session.findOne({ sessionId: id }).lean()
             assert.strictEqual(s.data.outputFile.length, 2)
             assert.strictEqual(s.selfContained, true)
-            assert.strictEqual(s.outputCollection, Output(id).collection.collectionName)
+            assert.strictEqual(s.outputCollection, utils.outputCollectionName(id))
         })
 
         it("moves the rows to the output collection and keeps the report", async function () {
-            this.timeout(300000)
             const id = "Big@Mail.it1700000000000abc" // capitals and a final letter: collection name differs from "output" + id
             const rows = Array.from({ length: 2000 }, (_, i) => randomRow(i, 7500)) // ~20 MB
             const report = { MAPPING_REPORT: { Processed_objects: 2000 }, ORION_REPORT: "Orion writer not enabled" }
@@ -145,7 +153,6 @@ describe("sessions", function () {
         })
 
         it("does not copy rows already written to the collection (SDMX full mode)", async function () {
-            this.timeout(300000)
             const id = "sdmxfull1"
             await Output(id).insertMany([{ x: 1 }, { x: 2 }, { x: 3 }])
             const rows = Array.from({ length: 1200 }, (_, i) => randomRow(i, 15000)) // ~24 MB
@@ -156,7 +163,6 @@ describe("sessions", function () {
         })
 
         it("omits the heaviest fields when the output alone was not enough", async function () {
-            this.timeout(300000)
             const id = "heavy1"
             const dmm = { outputID: id, outputFile: [{ MAPPING_REPORT: {} }], source: { data: crypto.randomBytes(13 * 1024 * 1024).toString("base64") }, config: { a: 1 } }
             await utils.persistSessionToMongo(id, dmm, config)
@@ -176,12 +182,12 @@ describe("sessions", function () {
             const mk = async (id, outputFile, opts = {}) => {
                 const doc = { sessionId: id, data: { outputID: id, outputFile } }
                 if (!opts.legacy) {
-                    doc.outputCollection = Output(id).collection.collectionName
+                    doc.outputCollection = utils.outputCollectionName(id)
                     doc.selfContained = utils.hasOwnOutputRows(outputFile, id)
                 }
                 await Session.insertMany([doc])
                 if (opts.rows) await Output(id).insertMany(opts.rows)
-                if (opts.emptyCollection) await db.createCollection(Output(id).collection.collectionName)
+                if (opts.emptyCollection) await createEmpty(utils.outputCollectionName(id))
             }
             const report = { MAPPING_REPORT: { Processed_objects: 1 } }
             await mk("missing1", [{ id: "missing1" }, report])
@@ -191,7 +197,7 @@ describe("sessions", function () {
             await mk("legacy1", [{ id: "legacy1" }, report], { legacy: true })
             await mk("running1", [report], { emptyCollection: true })
             await mk("finalizing1", [report], { emptyCollection: true })
-            await db.createCollection("outputorphanempty1")
+            await createEmpty("outputorphanempty1")
             await Output("orphanfull1").insertMany([{ a: 1 }])
 
             utils.markSessionActive("running1")
@@ -202,10 +208,10 @@ describe("sessions", function () {
             }
             const left = (await Session.find({}, { sessionId: 1 }).lean()).map(s => s.sessionId).sort()
             assert.deepStrictEqual(left, ["finalizing1", "full1", "inline1", "running1"])
-            assert.strictEqual(await collectionExists(Output("Empty1x").collection.collectionName), false)
-            assert.strictEqual(await collectionExists(Output("running1").collection.collectionName), true)
+            assert.strictEqual(await collectionExists(utils.outputCollectionName("Empty1x")), false)
+            assert.strictEqual(await collectionExists(utils.outputCollectionName("running1")), true)
             assert.strictEqual(await collectionExists("outputorphanempty1"), false)
-            assert.strictEqual(await collectionExists(Output("orphanfull1").collection.collectionName), true, "non-empty orphans only go beyond the limit")
+            assert.strictEqual(await collectionExists(utils.outputCollectionName("orphanfull1")), true, "non-empty orphans only go beyond the limit")
         })
     })
 
@@ -218,10 +224,9 @@ describe("sessions", function () {
         })
 
         it("frees the other sessions and keeps the running / finalizing ones", async function () {
-            this.timeout(300000)
             const fill = async id => {
                 await Output(id).insertMany(Array.from({ length: 40 }, (_, i) => randomRow(i, 100000))) // ~5 MB
-                await Session.insertMany([{ sessionId: id, outputCollection: Output(id).collection.collectionName, selfContained: false, data: { outputID: id, outputFile: [{ MAPPING_REPORT: {} }] } }])
+                await Session.insertMany([{ sessionId: id, outputCollection: utils.outputCollectionName(id), selfContained: false, data: { outputID: id, outputFile: [{ MAPPING_REPORT: {} }] } }])
             }
             await fill("old1")
             await fill("streaming1")
@@ -238,9 +243,9 @@ describe("sessions", function () {
             }
             const left = (await Session.find({}, { sessionId: 1 }).lean()).map(s => s.sessionId).sort()
             assert.deepStrictEqual(left, ["justdone1", "streaming1"])
-            assert.strictEqual(await collectionExists(Output("old1").collection.collectionName), false)
+            assert.strictEqual(await collectionExists(utils.outputCollectionName("old1")), false)
             for (const id of ["streaming1", "justdone1", "runningnosession1"])
-                assert.strictEqual(await collectionExists(Output(id).collection.collectionName), true, id + " must be kept")
+                assert.strictEqual(await collectionExists(utils.outputCollectionName(id)), true, id + " must be kept")
         })
     })
 

@@ -6,6 +6,7 @@
  * The expected observations are read from the fixture files (helpers/sdmx.js), not from the mapper.
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const fs = require("fs")
 const path = require("path")
@@ -42,7 +43,6 @@ const labelsOf = code => {
 
 const describeIfAny = datasets.length ? describe : describe.skip
 describeIfAny(`the Eurostat SDMX datasets of Orion (${datasets.length}, first ${manifest.limit} observations each)`, function () {
-    this.timeout(600000)
     let dmm, eurostat
 
     before(async function () {
@@ -96,15 +96,15 @@ describeIfAny(`the Eurostat SDMX datasets of Orion (${datasets.length}, first ${
                 }
             })
         else
-            it(`${code}: no light map in assets/maps.js for ${entry.survey} (the Source-Connector parses it)`)
+            it(`${code}: light map of assets/maps.js`, { skip: `no light map for ${entry.survey}: the Source-Connector parses it` })
     }
 
     for (const metadataURL of METADATA_DISTRIBUTIONS) {
         const code = metadataURL.match(/\/dataflow\/ESTAT\/([^?]+)/)[1]
-        it(`metadata distribution of ${code}: the session ends with an error, no datapoints`, async function () {
+        it(`metadata distribution of ${code}: the session ends with an error, no datapoints`, async function (t) {
             // the file must really be served: otherwise the error would be the 404 of the mock, not the metadata
             if (!fs.existsSync(path.join(ORION_FIXTURES, "dataflow", code + ".xml.gz")))
-                return this.skip() // not in the fixtures yet (fetch-orion-datasets.js)
+                return t.skip("not in the fixtures yet") // (fetch-orion-datasets.js)
             const url = eurostat.local(metadataURL)
             const asked = eurostat.requests.length
             const session = await c.readSession(dmm.api, await c.startSession(dmm.api, url, { map: false }), { timeoutMs: 20000 })

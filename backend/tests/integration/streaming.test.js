@@ -4,6 +4,7 @@
  * Parts of 500 rows: the 2012 observations of the fixture make 5 parts (4 x 500 + 12).
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const fs = require("fs")
 const path = require("path")
@@ -16,7 +17,6 @@ const BATCH = 500
 const PARTS = [500, 500, 500, 500, 12]
 
 describe("streaming Source-Connector -> mapper, parts on the filesystem", function () {
-    this.timeout(180000)
     let dmm, eurostat, url
     const partFile = (id, n) => path.join(dmm.workDir, "output", id, n + ".json")
 
@@ -146,7 +146,6 @@ describe("streaming Source-Connector -> mapper, parts on the filesystem", functi
 })
 
 describe("streaming Source-Connector -> mapper, parts in MongoDB", function () {
-    this.timeout(180000)
     let dmm, eurostat, url
 
     before(async function () {

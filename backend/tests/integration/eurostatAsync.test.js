@@ -4,6 +4,7 @@
  * for the datasets put in asyncDatasets / faults. Polling: every 200 ms, at most 5 s (the harness config).
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const { connectTestDb, startDmm, startEurostat } = require("./helpers/harness")
 const c = require("./helpers/client")
@@ -11,7 +12,6 @@ const c = require("./helpers/client")
 const OBSERVATIONS = 2012 // the default fixture, NAMA_10R_3GDP slice
 
 describe("asynchronous answers of Eurostat", function () {
-    this.timeout(180000)
     let dmm, eurostat
 
     before(async function () {

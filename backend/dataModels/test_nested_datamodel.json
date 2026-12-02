@@ -1,0 +1,63 @@
+{
+    "$schema": "http://json-schema.org/schema#",
+    "$id": "dataModels/test_nested_datamodel.json",
+    "title": "Nested Data Model",
+    "description": "A test",
+    "type": "object",
+    
+    "allOf": [
+     
+      {
+        "properties": {
+            "type": {
+                "type": "string",
+                "enum": [
+                  "Nested"
+                ],
+                "description": "NGSI Entity type"
+              },
+            "root1": {
+              "type": "string"
+            },
+            "root2": {
+              "type": "string"
+            },
+            "root3": {
+              "type": "object",
+              "properties": {
+                "level1_1": {
+                  "type": "string"
+                },
+                "level1_2": {
+                  "type": "object",
+                  "properties": {
+                    "level2_1": {
+                      "type": "string"
+                    },
+                    "level2_2": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "level2_1",
+                    "level2_2"
+                  ]
+                },
+                "level1_3": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "level1_1",
+                "level1_2",
+                "level1_3"
+              ]
+            },
+            "root4": {
+              "type": "integer"
+            }
+          }
+      }
+    ]
+  }
+  

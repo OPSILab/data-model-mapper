@@ -1,5 +1,11 @@
 # Automated tests
 
+Run by `node --test`, the test runner built into Node.js (`describe` / `it` / `before` / `after` from `node:test`,
+`assert` from Node): no test dependencies. Node 22 or newer (glob patterns, `--test-force-exit`); CI uses Node 24.
+One file at a time (`--test-concurrency=1`): the files share the test database.
+A single file: `node --test --test-force-exit tests/integration/streaming.test.js`; a single test: add
+`--test-name-pattern="deleteAckedParts"`.
+
 | Command | What |
 |---|---|
 | `npm run test:unit` | `tests/unit`: sessions (response, MongoDB beyond 16 MB, cleanup), no server |
@@ -27,7 +33,7 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
 - `orionDatasets.test.js`: **every** Eurostat SDMX dataset Orion points to, cut to its first 1000 observations and
   served by a mock of the Eurostat API (the Eurostat base url of the Orion distributions replaced by the mock's): parse,
   light map of `assets/maps.js` (every dimension filled), metadata distributions. One test per dataset of
-  `tests/fixtures/eurostat/orion/manifest.json`; datasets without a light map show up as pending.
+  `tests/fixtures/eurostat/orion/manifest.json`; datasets without a light map show up as skipped.
 - `eurostatAsync.test.js`: the asynchronous answers of Eurostat ("queued" SOAP envelope, `/1.0/async/status`,
   `/1.0/async/data`), expired / never ready extractions, SOAP Faults (`src/utils/downloader.js`,
   `config.decodeOptions.eurostatAsync`).

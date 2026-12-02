@@ -3,6 +3,7 @@
  * The real mapper runs in a child process on a dedicated MongoDB database (see helpers/harness.js):
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const http = require("http")
 const { connectTestDb, startDmm } = require("./helpers/harness")
@@ -37,7 +38,6 @@ function slowSource(delayMs, payload, status = 200) {
 }
 
 describe("streaming GUI -> mapper (POST transform?streamMode=true + SSE /api/report)", function () {
-    this.timeout(180000)
     let dmm
 
     before(async function () {
@@ -121,7 +121,6 @@ describe("streaming GUI -> mapper (POST transform?streamMode=true + SSE /api/rep
 })
 
 describe("streaming GUI -> mapper with the sessions in MongoDB only (sessionLocation.mongo, no session file)", function () {
-    this.timeout(180000)
     let dmm
 
     before(async function () {

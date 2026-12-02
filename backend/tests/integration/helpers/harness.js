@@ -57,6 +57,9 @@ async function startDmm(mongoUrl, configPatch = {}) {
         httpPort: port,
         authConfig: { disableAuth: true },
         writers: [],
+        // as in the local configurations: with the external validator the JSON Schema 2020-12 of the GUI's data
+        // models is refused ("no schema with key or ref")
+        disableAjv: true,
         forceInitAfterMapping: false,
         manualCheckMaximumSpaceOverflow: true,
         mongoMaxStorageMB: 1e6,

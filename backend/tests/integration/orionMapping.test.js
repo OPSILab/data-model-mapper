@@ -5,6 +5,7 @@
  * The expected values are read from the fixture files themselves, not from the mapper.
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
+const { describe, it, before, after } = require("node:test")
 const assert = require("assert")
 const fs = require("fs")
 const path = require("path")
@@ -34,7 +35,6 @@ const keyOfRow = row => key({ ...row.obs, value: row.value })
 const sorted = list => [...list].sort()
 
 describe("mapping of the Eurostat datasets of Orion (NAMA_10R_3GDP)", function () {
-    this.timeout(180000)
     let dmm, eurostat, url
     const light = {}, full = {}, parsed = {}
 
