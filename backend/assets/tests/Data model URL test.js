@@ -1,4 +1,6 @@
 module.exports = {//NOTE: 3. BikeHireDockingStationMap.json has a BOM char in LOCALITÀ DI INTERVENTO
+    // http://localhost:12345/assets/... : the GUI's assets, served here if the GUI is not running
+    pre: () => require("../testSeeds").serveGuiAssets(),
     body: {
         "sourceDataType": "json",
         "sourceData": [

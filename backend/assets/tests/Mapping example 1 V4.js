@@ -77,18 +77,22 @@ module.exports = {
                 path: "",
                 sourceData
             }
-            response = (await axios.post("http://localhost:5500/api/map/register", insertingMapBody, { headers: { authorization } })).data
+            // registered only if missing: the source can be there while the map is not
+            response = await require("../testSeeds").ensureMap(insertingMapBody)
             let id = response._id
+            if (sourceExists)
+                return
             let insertingSourceBody = {
                 name: "bike_1",
                 id: "bike_1",
                 source: sourceData,
                 mapRef: id
             }
-            response = (await axios.post("http://localhost:5500/api/source", insertingSourceBody, { headers: { authorization } })).data
+            response = (await axios.post("http://localhost:" + config.httpPort + "/api/source", insertingSourceBody, { headers: { authorization } })).data
         }
 
         let response
+        let sourceExists = false
 
         /**
          * {
@@ -107,9 +111,10 @@ module.exports = {
          */
 
         try {
-            response = (await axios.get("http://localhost:5500/api/source?name=bike_1", { headers: { authorization } })).data
-            if (!response)
-                await insertFlow(response)
+            response = (await axios.get("http://localhost:" + config.httpPort + "/api/source?name=bike_1", { headers: { authorization } })).data
+            sourceExists = !!response
+            // the map is checked too (V5 uses it by mapID): insertFlow registers whichever is missing
+            await insertFlow(response)
         }
         catch (error) {
             if (error.response && error.response.status === 404) {

@@ -1,4 +1,6 @@
 module.exports = {
+    // the map bike_1, by mapID: the same pre as V4 (it registers the map and the source if missing)
+    pre: (...args) => require("./Mapping example 1 V4.js").pre(...args),
     body: {
         "sourceDataType": "geojson",
         "sourceDataID": "bike_1",

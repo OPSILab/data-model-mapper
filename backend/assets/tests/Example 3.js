@@ -1,4 +1,6 @@
 module.exports = {//NOTE: since it's not NGSI, the object will not be written to CB and it's expected to fail
+    // http://localhost:12345/assets/... : the GUI's assets, served here if the GUI is not running
+    pre: () => require("../testSeeds").serveGuiAssets(),
     body: {
         "sourceDataType": "csv",
         "sourceDataURL": "http://localhost:12345/assets/bike_ciclabili.csv",
