@@ -179,9 +179,15 @@ function pathBelongsToProtectedSession(p, ignoringOutputId) {
  * lowercased (and pluralized when the id ends with a letter), so comparing collection names with
  * "output" + id, or dropping db.output<id>, missed it whenever the id had capitals (the group is the user's
  * e-mail) or a client-supplied reqId ending with a letter.
+ * Computed as Mongoose does, without compiling the model: Output(id) creates the collection (autoCreate), so the
+ * cleanup recreated, empty, the collections it was checking or had just dropped.
  */
 function outputCollectionName(id) {
-    return Output(id).collection.collectionName
+    const name = "output" + id
+    if (mongoose.models[name])
+        return mongoose.models[name].collection.collectionName
+    const pluralize = mongoose.pluralize()
+    return typeof pluralize === "function" ? pluralize(name) : name
 }
 
 /* With the driver instead of execSync(mongosh): no dependency on a mongosh binary inside the image, and no
@@ -1451,5 +1457,6 @@ module.exports = {
     markSessionActive,
     markSessionEnded,
     hasOwnOutputRows,
-    persistSessionToMongo
+    persistSessionToMongo,
+    outputCollectionName
 };

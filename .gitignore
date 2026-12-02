@@ -89,3 +89,4 @@ backend/src/utils/decoders/cachedData/
 backend/cachedData/
 backend/docs/mapping-open-questions.md
 backend/docs/db-insert-flow.md
+backend/sync.ffs_db
