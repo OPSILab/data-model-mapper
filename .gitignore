@@ -36,6 +36,7 @@ backend/dataModels/schema2.json
 backend/docs/db-insert-flow.md
 backend/docs/mapping-open-questions.md
 backend/docs/tests/.history/
+backend/docs/tests/output/
 backend/docs/tests/NonNGSI/NonNGSI - Copia.bat
 backend/input/1. BikeHireDockingStationSource.geojson
 backend/input/
@@ -47,6 +48,7 @@ backend/sandbox/
 backend/src/utils/common_dev.js
 backend/src/utils/threads.js
 backend/src/utils/decoders/cachedData/
+backend/src/validation.log
 *.sandbox.*
 tools/node-v14.17.0-win-x64.zip
 reports/

@@ -135,7 +135,8 @@ function merge(target, patch) {
  * faults[code] = "<faultstring>" answers /data/<code> with a SOAP Fault.
  * With { fixtures: "orion" } it serves instead tests/fixtures/eurostat/orion (fetch-orion-datasets.js): every SDMX
  * dataset Orion points to, cut to its first observations, at the same paths as the real API, including the
- * metadata distributions (/dataflow/ESTAT/<code>?...&compressed=true).
+ * metadata distributions (/dataflow/ESTAT/<code>?...&compressed=true), and with format=TSV / format=SDMX-CSV the
+ * text tables of orion/tsv, orion/csv (build-tabular-fixtures.js; gzip with compressed=true, as Eurostat).
  */
 const ORION_FIXTURES = path.join(FIXTURES, "orion")
 const orionManifest = () => fs.existsSync(path.join(ORION_FIXTURES, "manifest.json"))
@@ -190,6 +191,12 @@ async function startEurostat({ fixtures = "default" } = {}) {
         }
         if (fixtures === "orion") {
             const code = rest[0] === "data" ? rest[1] : rest[0] === "dataflow" ? rest[2] : null
+            // format=TSV / format=SDMX-CSV: orion/tsv, orion/csv (build-tabular-fixtures.js), 404 when not there
+            const tabular = { "TSV": ["tsv", "text/tab-separated-values"], "SDMX-CSV": ["csv", "text/csv"] }[(url.searchParams.get("format") || "").toUpperCase()]
+            if (rest[0] === "data" && tabular) {
+                const file = path.join(ORION_FIXTURES, tabular[0], `${code}.${tabular[0]}.gz`)
+                return fs.existsSync(file) ? sendGz(file, tabular[1]) : send(404, "not found", "text/plain")
+            }
             if (rest[0] === "data" && fs.existsSync(path.join(ORION_FIXTURES, "data", code + ".xml.gz")))
                 return sendGz(path.join(ORION_FIXTURES, "data", code + ".xml.gz"), "application/xml")
             if (rest[0] === "dataflow" && fs.existsSync(path.join(ORION_FIXTURES, "dataflow", code + ".xml.gz")))

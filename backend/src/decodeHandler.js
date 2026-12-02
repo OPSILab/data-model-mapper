@@ -17,6 +17,9 @@ module.exports = {
         }
         else if (decodeOptions.decodeFrom === 'sdmx-xml')
             return await sdmxDecoder(payload, null, null, null, decodeOptions.fromUrl, id, config);
+        // SDMX-CSV / TSV of Eurostat: the same rows as sdmx-xml, from the text tables (decoders/sdmxTabular.js)
+        else if (decodeOptions.decodeFrom === 'sdmx-csv' || decodeOptions.decodeFrom === 'sdmx-tsv')
+            return await sdmxDecoder.sdmxTabularDecoder(payload, null, null, null, decodeOptions.fromUrl, id, config, decodeOptions.decodeFrom);
         else
             throw new Error("Unsupported decodeFrom option");
     }

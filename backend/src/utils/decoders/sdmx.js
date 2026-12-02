@@ -698,4 +698,40 @@ async function sdmxDecoder(dataset, datastructure, codelists, BASE, fromUrl, id,
   }
 }
 
-module.exports = sdmxDecoder 
+module.exports = sdmxDecoder
+
+/* ---- SDMX-CSV and TSV of Eurostat (decodeFrom "sdmx-csv" / "sdmx-tsv", decodeHandler.js) ----
+ * The same rows as sdmxDecoder above, from the text tables read by ./sdmxTabular.js instead of the XML: same dataflow
+ * and codelists (labels), same enrichRow, same parts. sdmxDecoder and its XML parsers are not used nor changed. */
+const sdmxTabular = require("./sdmxTabular")
+
+async function sdmxTabularDecoder(dataset, datastructure, codelists, BASE, fromUrl, id, requestConfig, format) {
+  const collectedOutput = config.sessionLocation.mongo ? Output(id) : null;
+  try {
+    if (!datastructure && config.decodeOptions.sdmxTryEurostatFlow && String(fromUrl || "").includes("data/")) {
+      const info = await tryEurostatFlow(dataset, BASE, fromUrl);
+      datastructure = info.dataStructureUrl;
+      if (!BASE)
+        BASE = info.BASE;
+    }
+    const translator = await buildEurostatTranslator(datastructure, BASE);
+    const timestamp = new Date().toISOString();
+    const rows = [];
+    let part = 1;
+    for await (const batch of sdmxTabular.batches(dataset, { format })) {
+      const info = sdmxTabular.datasetInfo(batch.info, fromUrl, Boolean(datastructure), timestamp);
+      for (const row of batch.rows)
+        rows.push(translator.enrichRow(row, info));
+      while (rows.length > config.batch)
+        await flushRows(rows, collectedOutput, id, part++, requestConfig);
+    }
+    while (rows.length > 0)
+      await flushRows(rows, collectedOutput, id, part++, requestConfig);
+    return [{ id }];
+  } catch (err) {
+    logger.error(err);
+    throw err;
+  }
+}
+
+module.exports.sdmxTabularDecoder = sdmxTabularDecoder

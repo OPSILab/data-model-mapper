@@ -160,6 +160,30 @@ const processSource = async (sourceData, sourceDataType, mapData, dataModelSchem
                     case 'geojson':
                         geoParser.sourceDataToRowStream(sourceData, map, loadedSchema, processRow, processMappedObject, finalizeProcess, NGSI_entity, minioObj, config, res, rawSourceData);
                         break;
+                    // SDMX-CSV / TSV of Eurostat: the same rows as sdmx-xml, from the text tables
+                    // (utils/decoders/sdmxTabular.js), then the same mapping.
+                    // Before 'sdmx-xml', which has no break and falls through to what follows it
+                    case 'sdmx-csv':
+                    case 'sdmx-tsv':
+                        await sdmxDecoder.sdmxTabularDecoder(
+                            (Array.isArray(rawSourceData) && rawSourceData[0] || rawSourceData),
+                            null,
+                            null,
+                            null,
+                            decodeOptions.fromUrl,
+                            decodeOptions.id,
+                            config,
+                            processRow,
+                            processMappedObject,
+                            finalizeProcess,
+                            NGSI_entity,
+                            minioObj,
+                            res,
+                            map,
+                            loadedSchema,
+                            sourceDataType.toLowerCase()
+                        );
+                        break;
                     case 'sdmx-xml':
                         await await sdmxDecoder(
                             (Array.isArray(rawSourceData) && rawSourceData[0] || rawSourceData),

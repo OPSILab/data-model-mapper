@@ -8,7 +8,7 @@ A single file: `node --test --test-force-exit tests/integration/streaming.test.j
 
 | Command | What |
 |---|---|
-| `npm run test:unit` | `tests/unit`: sessions (response, MongoDB beyond 16 MB, cleanup), no server |
+| `npm run test:unit` | `tests/unit`: sessions (response, MongoDB beyond 16 MB, cleanup), the SDMX-CSV / TSV reader; no server |
 | `npm run test:integration` | `tests/integration`: the real mapper in a child process, a local "Eurostat" |
 | `npm test` / `npm run test-mocha` | the older HTTP tests against a mapper already running (`test.js`) |
 
@@ -37,6 +37,9 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
 - `eurostatAsync.test.js`: the asynchronous answers of Eurostat ("queued" SOAP envelope, `/1.0/async/status`,
   `/1.0/async/data`), expired / never ready extractions, SOAP Faults (`src/utils/downloader.js`,
   `config.decodeOptions.eurostatAsync`).
+- `sdmxTabular.test.js`: SDMX-CSV and TSV of Eurostat (`decodeFrom` / `sourceDataType` `sdmx-csv`, `sdmx-tsv`,
+  `src/utils/decoders/sdmxTabular.js`): BD_HGNACE_R in the three formats of the same extraction must give the rows of
+  `sdmx-xml`, in parse and with the light map; format declared different from the data, 404.
 - `helpers/`: `harness.js` (test database, mapper started from `dmmServer.js` in a temporary working folder, local
   Eurostat), `client.js` (Source-Connector client, map registration as `assets/register-light-maps.mjs`), `gui.js`.
 
@@ -52,6 +55,11 @@ skipped unless `DMM_E2E_BACKEND` points to this folder.
 `tests/fixtures/eurostat/orion/` holds, per dataset, the data cut after 1000 observations (`data/<code>.xml.gz`, as
 Eurostat sends it with `compressed=true`), its structure without codelists and concepts (`dataflow/<code>.xml.gz`, also
 served for the metadata distribution) and the codelists of its dimensions reduced to the codes used (`codelist/`).
+`orion/tsv/<code>.tsv.gz` and `orion/csv/<code>.csv.gz` (only bd_hgnace_r for now) are the same observations as
+`data/<code>.xml.gz` in the TSV and SDMX-CSV of Eurostat, cut from the whole files of the same extraction
+(`format=TSV`, `format=SDMX-CSV`) by
+`node tests/fixtures/eurostat/build-tabular-fixtures.js <code> <file.tsv> <file.csv>`.
+
 They are built by a script without dependencies, which stops each download at the limit:
 
 ```

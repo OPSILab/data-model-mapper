@@ -10,11 +10,12 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const q = encodeURIComponent
 
 // config sent by the Source-Connector: map (newSdmxDecode true) or parse (false), always streamed with feedback
-function sourceConnectorBody(url, { map = false, config = {} } = {}) {
+// format: "sdmx-xml" (the Orion distributions), "sdmx-csv" or "sdmx-tsv"
+function sourceConnectorBody(url, { map = false, config = {}, format = "sdmx-xml" } = {}) {
     return {
-        sourceDataType: "sdmx-xml",
+        sourceDataType: format,
         sourceDataURL: url,
-        decodeOptions: { decodeFrom: "sdmx-xml" },
+        decodeOptions: { decodeFrom: format },
         config: {
             NGSI_entity: false,
             ignoreValidation: true,

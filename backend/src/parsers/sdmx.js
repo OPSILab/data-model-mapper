@@ -779,4 +779,58 @@ async function sdmxDecoder(
   }
 }
 
-module.exports = sdmxDecoder 
+module.exports = sdmxDecoder
+
+/* ---- SDMX-CSV and TSV of Eurostat (sourceDataType "sdmx-csv" / "sdmx-tsv", process.js) ----
+ * The same rows as sdmxDecoder above, from the text tables read by ../utils/decoders/sdmxTabular.js instead of the
+ * XML, then mapped by the same flushRows (light map of assets/maps or full map). sdmxDecoder and its XML parsers are
+ * not used nor changed. */
+const sdmxTabular = require("../utils/decoders/sdmxTabular")
+
+async function sdmxTabularDecoder(
+  dataset, datastructure, codelists, BASE, fromUrl, id, config,
+  processRow, processMappedObject, finalizeProcess, NGSI_entity, minioObj, res, map, schema, format
+) {
+  const funcParams = { dataset, datastructure, codelists, BASE, fromUrl, id, config, processRow, processMappedObject, finalizeProcess, NGSI_entity, minioObj, res, map, schema }
+  const collectedOutput = config.sessionLocation.mongo ? Output(id) : null;
+  try {
+    if (!datastructure && config.decodeOptions.sdmxTryEurostatFlow && String(fromUrl || "").includes("data/")) {
+      const info = await tryEurostatFlow(dataset, BASE, fromUrl);
+      datastructure = info.dataStructureUrl;
+      if (!BASE)
+        BASE = info.BASE;
+    }
+    const translator = await buildEurostatTranslator(datastructure, BASE);
+    const timestamp = new Date().toISOString();
+    const rows = [];
+    let part = 1;
+    for await (const batch of sdmxTabular.batches(dataset, { format })) {
+      const info = sdmxTabular.datasetInfo(batch.info, fromUrl, Boolean(datastructure), timestamp);
+      for (const row of batch.rows)
+        rows.push(translator.enrichRow(row, info));
+      while (rows.length > config.batch)
+        await flushRows(rows, collectedOutput, id, part++, config, funcParams);
+    }
+    while (rows.length > 0)
+      await flushRows(rows, collectedOutput, id, part++, config, funcParams);
+    // as the XML parsers of this file: the final report closes the session
+    try {
+      await utils.printFinalReportAndSendResponse(logger, null, config, res)
+    } catch (error) {
+      logger.error("Error While finalizing the streaming process: ");
+      logger.error(error)
+    }
+    return [{ id }];
+  } catch (err) {
+    logger.error(err);
+    // as sdmxDecoder: closes the session with the error (cli/setup.js would leave it running)
+    try {
+      res?.dmm?.deleteSession?.(err)
+    } catch (error) {
+      logger.error(error)
+    }
+    throw err;
+  }
+}
+
+module.exports.sdmxTabularDecoder = sdmxTabularDecoder
