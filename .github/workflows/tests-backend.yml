@@ -1,0 +1,61 @@
+# Automated tests of the backend: tests/unit (no server) and tests/integration (the real mapper in a child process, a
+# mock of the Eurostat API, the 33 SDMX datasets of Orion cut to 1000 observations). See backend/tests/README.md.
+# config.js is not in git: config.ci.js (config.template.js without writers, authentication, caches) takes its place.
+name: Tests Backend
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'backend/**'
+      - '.github/workflows/tests-backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/tests-backend.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [16, 22] # 16: the image of the Dockerfile; 22: the local machines
+    services:
+      mongo:
+        image: mongo:4.4
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongo --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # a database used only by the tests: dropped at the start of each suite
+      DMM_TEST_MONGO: mongodb://localhost:27017/DataModelMapper_ci_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4 # no LFS: the tests do not use the large geojson / SDMX files
+
+      - name: Setup Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Configuration for the tests
+        run: cp config.ci.js config.js
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Integration tests
+        run: npm run test:integration
