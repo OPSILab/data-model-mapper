@@ -44,8 +44,11 @@ module.exports = async (sourceDataIn, mapPathIn, dataModelIn, schema, NGSI_entit
             await dmmProcess.processSource(sourceData, sourceDataType, mapPath, dataModelPath, schema, NGSI_entity, minioObj, config, res, rawSourceData, decodeOptions)
         } catch (error) {
             logger.error(error)
-            dmmProcess.dataModelMapper.setupError = error
-            return error
+            // Rethrown to the service, which closes the session with it (500 / status error in GET /reportSync).
+            // It used to be `dmmProcess.dataModelMapper.setupError = error; return error`, but utils/process.js has no
+            // dataModelMapper: that line threw a TypeError, which is what the service actually caught and reported
+            // ("Cannot set properties of undefined") instead of the real error.
+            throw error
         }
 
         logger.debug("process.processSource end")
@@ -53,9 +56,9 @@ module.exports = async (sourceDataIn, mapPathIn, dataModelIn, schema, NGSI_entit
     } else {
         //logger.error(sourceDataIn, mapPathIn, dataModelIn, schema, NGSI_entity, minioObj, config, res?.body, res?.dmm)
         logger.error("There was an error while initializing Mapper configuration")
-        if (!dmmProcess.dataModelMapper)
-            dmmProcess.dataModelMapper = {}
-        dmmProcess.dataModelMapper.setupError = "There was an error while initializing Mapper configuration"
+        if (!process.dataModelMapper)
+            process.dataModelMapper = {}
+        process.dataModelMapper.setupError = "There was an error while initializing Mapper configuration"
     }
 };
 

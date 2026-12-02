@@ -426,7 +426,7 @@ function extractDatasetInfoFromHeader(headerFields, datasetAttrs) {
 
 let map = require("../../assets/maps")
 
-const { waitForFeedback } = require("../utils/streamFeedback")
+const { waitForFeedback, noteOutputPartWritten } = require("../utils/streamFeedback")
 
 async function flushRows(rows, collectedOutput, id, part, config, funcParams) {
   logger.debug(config.mappingMode)
@@ -460,11 +460,13 @@ async function flushRows(rows, collectedOutput, id, part, config, funcParams) {
     else
       await collectedOutput.insertMany(snapshot);
   }
+  const json = JSON.stringify(snapshot) // once: written to the part file and measured for the size warning
   if (config.sessionLocation.filesystem) {
     if (!fs.existsSync('./output/' + id + '/'))
       fs.mkdirSync('./output/' + id + '/', { recursive: true });
-    fs.writeFileSync('./output/' + id + '/' + part + '.json', JSON.stringify(snapshot), 'utf8');
+    fs.writeFileSync('./output/' + id + '/' + part + '.json', json, 'utf8');
   }
+  noteOutputPartWritten(id, part, Buffer.byteLength(json, 'utf8'), config)
   config.partsWritten = part // read by GET /reportSync
   if (config.waitForFeedback)
     await waitForFeedback(id, part, config)
@@ -546,12 +548,14 @@ async function parseGenericSdmxRows(buffer, enrichRowFn, timeDimensionId, collec
       const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
       for (let i = 0; i < buf.length; i += CHUNK_SIZE) {
         saxParser.write(buf.slice(i, i + CHUNK_SIZE).toString('utf8'));
-        if (rows.length > config.batch) {
+        // while, not if: a 64 KB chunk can add more rows than one part holds, and flushRows takes one part
+        while (rows.length > config.batch) {
           await flushRows(rows, collectedOutput, id, part++, config, funcParams);
         }
       }
       saxParser.close();
-      if (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, config, funcParams);
+      // all that is left, one part at a time: a single flush wrote at most one part and dropped the rest
+      while (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, config, funcParams);
       try {
         // funcParams.res, not a bare `res`: this function has no res parameter, so the bare
         // identifier threw ReferenceError, the local catch swallowed it and the response was
@@ -633,12 +637,14 @@ async function parseStructureSpecificRows(buffer, enrichRowFn, timeDimensionId, 
       const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
       for (let i = 0; i < buf.length; i += CHUNK_SIZE) {
         saxParser.write(buf.slice(i, i + CHUNK_SIZE).toString('utf8'));
-        if (rows.length > config.batch) {
+        // while, not if: a 64 KB chunk can add more rows than one part holds, and flushRows takes one part
+        while (rows.length > config.batch) {
           await flushRows(rows, collectedOutput, id, part++, config, funcParams);
         }
       }
       saxParser.close();
-      if (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, config, funcParams);
+      // all that is left, one part at a time: a single flush wrote at most one part and dropped the rest
+      while (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, config, funcParams);
       try {
         await utils.printFinalReportAndSendResponse(logger, null, config, funcParams.res)//TODO test this
         //finalizeProcess(minioObj, config, res);

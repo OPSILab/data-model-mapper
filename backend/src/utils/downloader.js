@@ -241,9 +241,62 @@ function logResult(result) {
     }
 }
 
+/* Eurostat may answer a data query asynchronously (fair-use limits, extraction not ready): instead of the data a SOAP
+ * envelope <syncResponse><queued><id>KEY</id><status>SUBMITTED</status></queued>. The data then comes from
+ * <api>/1.0/async/data/KEY once <api>/1.0/async/status/KEY says AVAILABLE
+ * (https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/asynchronous-api).
+ * Read as data, the envelope was an empty dataset: the session ended "done" with 0 datapoints and the Source-Connector
+ * stored the distribution as synchronized, never to be tried again until its byteSize changed.
+ * Errors come as a SOAP Fault (NO_RESULTS, EXTRACTION_TOO_BIG, DATA_NOT_YET_AVAILABLE...): an error, not an empty dataset.
+ * config.decodeOptions.eurostatAsync: { pollIntervalMs, timeoutMs }.
+ */
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+function eurostatAnswer(result) {
+    const data = result?.data
+    const head = Buffer.isBuffer(data) ? data.slice(0, 4096).toString("utf8") : typeof data === "string" ? data.slice(0, 4096) : ""
+    return {
+        fault: head.includes("Fault") ? head.match(/<faultstring>([\s\S]*?)<\/faultstring>/)?.[1] : undefined,
+        queued: /<(?:\w+:)?syncResponse\b/.test(head) ? head.match(/<queued>[\s\S]*?<id>\s*([^<\s]+)\s*<\/id>/)?.[1] : undefined
+    }
+}
+
+async function downloadEurostatAsync(url, key) {
+    const config = require("../../config")
+    const { pollIntervalMs = 10000, timeoutMs = 20 * 60 * 1000 } = config.decodeOptions?.eurostatAsync || {}
+    const base = url.match(/^(.*)\/sdmx\/[\d.]+\//)?.[1]
+    if (!base)
+        throw new Error(`Asynchronous answer (${key}) from ${url}, which is not an url of the Eurostat dissemination API`)
+    const deadline = Date.now() + timeoutMs
+    logger.info(`Eurostat queued the extraction of ${url} (${key}): waiting for it`)
+    while (true) {
+        const answer = await axios.get(`${base}/1.0/async/status/${encodeURIComponent(key)}`, { responseType: "text" })
+        const status = String(answer.data).match(/<(?:\w+:)?status>\s*([A-Z_]+)\s*</)?.[1]
+        logger.debug(`Eurostat extraction ${key}: ${status}`)
+        if (status === "AVAILABLE")
+            break
+        if (["EXPIRED", "UNKNOWN_REQUEST", "ERROR"].includes(status))
+            throw new Error(`Eurostat asynchronous extraction ${key} of ${url}: ${status}`)
+        if (Date.now() > deadline)
+            throw new Error(`Eurostat asynchronous extraction ${key} of ${url} not ready after ${timeoutMs / 1000}s (last status ${status})`)
+        await sleep(pollIntervalMs)
+    }
+    const result = await downloadAndParse(`${base}/1.0/async/data/${encodeURIComponent(key)}`)
+    const answer = eurostatAnswer(result)
+    if (answer.fault || answer.queued)
+        throw new Error(`Eurostat asynchronous extraction ${key} of ${url}: ${answer.fault || "queued again"}`)
+    logger.info(`Eurostat extraction ${key} downloaded`)
+    return result
+}
+
 async function download(url) {
 
-    const result = await downloadAndParse(url);
+    let result = await downloadAndParse(url);
+    const answer = eurostatAnswer(result)
+    if (answer.fault)
+        throw new Error(`Eurostat: ${answer.fault.trim()} (${url})`)
+    if (answer.queued)
+        result = await downloadEurostatAsync(url, answer.queued)
 
     //logResult(result);
     return result

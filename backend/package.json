@@ -61,6 +61,8 @@
     "start:ignore": "nodemon --ignore 'dataModels/*.*' --ignore 'input/*.*' ./mapper.js",
     "start:dev": "nodemon ./mapper.js",
     "test-mocha": "node ./node_modules/mocha/bin/mocha --timeout 0",
-    "test": "node ./test-non-mocha.js"
+    "test": "node ./test-non-mocha.js",
+    "test:unit": "node ./node_modules/mocha/bin/mocha --timeout 120000 --exit tests/unit/*.test.js",
+    "test:integration": "node ./node_modules/mocha/bin/mocha --timeout 300000 --exit tests/integration/*.test.js"
   }
 }

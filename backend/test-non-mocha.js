@@ -97,17 +97,18 @@ function serverError(error) {
 }
 
 function errorHandler(error, name) {//TODO this should go in a utils or in a errorHanlder file
+  fs.mkdirSync("./tests/output", { recursive: true })
   try {
-    fs.writeFileSync("./tests/" + name + " - errorResponse.json", error.actual ? stringify(parse(error.actual), null, 2) : stringify({ message: error.message }))
-    fs.writeFileSync("./tests/" + name + " - expectedResponse.json", error.expected ? stringify(parse(error.expected), null, 2) : "no expected")
+    fs.writeFileSync("./tests/output/" + name + " - errorResponse.json", error.actual ? stringify(parse(error.actual), null, 2) : stringify({ message: error.message }))
+    fs.writeFileSync("./tests/output/" + name + " - expectedResponse.json", error.expected ? stringify(parse(error.expected), null, 2) : "no expected")
     console.error(minify(error.actual), minify(error.expected), error.message)
   } catch (e) {
     console.log("Error writing error files:", e, error?.actual || "no actual", error?.expected || "no expected")
     console.error("Nothing written to error files")
     if (error.actual == undefined)
       error.actual = "undefined"
-    fs.writeFileSync("./tests/" + name + " - errorResponse.json", error.message ? stringify({ message: error.message }) : error.actual)
-    fs.writeFileSync("./tests/" + name + " - expectedResponse.json", error.expected ? stringify(error.expected, null, 2) : "no expected")
+    fs.writeFileSync("./tests/output/" + name + " - errorResponse.json", error.message ? stringify({ message: error.message }) : error.actual)
+    fs.writeFileSync("./tests/output/" + name + " - expectedResponse.json", error.expected ? stringify(error.expected, null, 2) : "no expected")
     error.actual = "trucated because it is written to a errorResponse file"
     error.expected = "truncated because it is written to a expectedResponse file"
     console.error(minify(error.actual), minify(error.expected), error.message)
@@ -340,7 +341,7 @@ async function test10() {
 }
 
 async function runTest() {
-  resetFolderSync("./tests")
+  resetFolderSync("./tests/output") // only the error outputs: ./tests holds the unit / integration tests
   n = 1;
   console.log("Testing started")
   console.log("Test ", n++)
@@ -379,7 +380,7 @@ init().then(async () => {
   await runTest()
 }).catch(async (error) => {
   await handleJwtExpired(error)
-  resetFolderSync("./tests")
+  resetFolderSync("./tests/output") // only the error outputs: ./tests holds the unit / integration tests
   n = 1;
   await runTest()
 });

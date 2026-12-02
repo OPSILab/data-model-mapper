@@ -1,0 +1,229 @@
+BE	Belgium
+BE1	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE10	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE100	Arr. de Bruxelles-Capitale/Arr. Brussel-Hoofdstad
+BE2	Vlaams Gewest
+BE21	Prov. Antwerpen
+BE211	Arr. Antwerpen
+BE212	Arr. Mechelen
+BE213	Arr. Turnhout
+BE22	Prov. Limburg (BE)
+BE221	Arr. Hasselt (NUTS 2016)
+BE222	Arr. Maaseik (NUTS 2016)
+BE223	Arr. Tongeren
+BE224	Arr. Hasselt
+BE225	Arr. Maaseik
+BE23	Prov. Oost-Vlaanderen
+BE231	Arr. Aalst
+BE232	Arr. Dendermonde
+BE233	Arr. Eeklo
+BE234	Arr. Gent
+BE235	Arr. Oudenaarde
+BE24	Prov. Vlaams-Brabant
+BE25	Prov. West-Vlaanderen
+BE3	Région wallonne
+BE31	Prov. Brabant wallon
+BE32	Prov. Hainaut
+BE33	Prov. Liège
+BE34	Prov. Luxembourg (BE)
+BE35	Prov. Namur
+BEZ	Extra-Regio NUTS 1
+BEZZ	Extra-Regio NUTS 2
+BG	Bulgaria
+BG3	Severna i Yugoiztochna Bulgaria
+BG31	Severozapaden
+BG32	Severen tsentralen
+BG33	Severoiztochen
+BG34	Yugoiztochen
+BG4	Yugozapadna i Yuzhna tsentralna Bulgaria
+BG41	Yugozapaden
+BG42	Yuzhen tsentralen
+BGZ	Extra-Regio NUTS 1
+BGZZ	Extra-Regio NUTS 2
+CZ	Czechia
+CZ0	Česko
+CZ01	Praha
+CZ02	Střední Čechy
+CZ03	Jihozápad
+CZ04	Severozápad
+CZ05	Severovýchod
+CZ06	Jihovýchod
+CZ07	Střední Morava
+CZ08	Moravskoslezsko
+CZZ	Extra-Regio NUTS 1
+CZZZ	Extra-Regio NUTS 2
+DK	Denmark
+DK0	Danmark
+DK01	Hovedstaden
+DK02	Sjælland
+DK03	Syddanmark
+DK04	Midtjylland
+DE	Germany
+DE1	Baden-Württemberg
+DE11	Stuttgart
+DE12	Karlsruhe
+DE13	Freiburg
+DE14	Tübingen
+DE2	Bayern
+DE21	Oberbayern
+DE22	Niederbayern
+DE23	Oberpfalz
+DE24	Oberfranken
+DE25	Mittelfranken
+DE26	Unterfranken
+DE27	Schwaben
+DE3	Berlin
+DE30	Berlin
+DE4	Brandenburg
+DE40	Brandenburg
+DE5	Bremen
+DE50	Bremen
+DE6	Hamburg
+DE60	Hamburg
+DE7	Hessen
+DE71	Darmstadt
+DE72	Gießen
+DE73	Kassel
+DE8	Mecklenburg-Vorpommern
+DE80	Mecklenburg-Vorpommern
+DE9	Niedersachsen
+DE91	Braunschweig
+DE92	Hannover
+DE93	Lüneburg
+DE94	Weser-Ems
+DEA	Nordrhein-Westfalen
+DEA1	Düsseldorf
+DEA2	Köln
+DEA3	Münster
+DEA4	Detmold
+DEA5	Arnsberg
+DEB	Rheinland-Pfalz
+DEB1	Koblenz
+DEB2	Trier
+DEB3	Rheinhessen-Pfalz
+DEC	Saarland
+DEC0	Saarland
+DED	Sachsen
+DED2	Dresden
+DED4	Chemnitz
+DED5	Leipzig
+DEE	Sachsen-Anhalt
+DEE0	Sachsen-Anhalt
+DEF	Schleswig-Holstein
+DEF0	Schleswig-Holstein
+DEG	Thüringen
+DEG0	Thüringen
+DEZ	Extra-Regio NUTS 1
+DEZZ	Extra-Regio NUTS 2
+EE	Estonia
+EE0	Eesti
+EE00	Eesti
+EL	Greece
+ES	Spain
+ES1	Noroeste
+ES11	Galicia
+ES12	Principado de Asturias
+ES13	Cantabria
+ES2	Noreste
+ES21	País Vasco
+ES22	Comunidad Foral de Navarra
+ES23	La Rioja
+ES24	Aragón
+ES3	Comunidad de Madrid
+ES30	Comunidad de Madrid
+ES4	Centro (ES)
+ES41	Castilla y León
+ES42	Castilla-La Mancha
+ES43	Extremadura
+ES5	Este
+ES51	Cataluña
+ES52	Comunitat Valenciana
+CY	Cyprus
+CY0	Kýpros
+CY00	Kýpros
+AT	Austria
+AT1	Ostösterreich
+AT11	Burgenland
+AT111	Mittelburgenland
+AT112	Nordburgenland
+AT113	Südburgenland
+AT12	Niederösterreich
+AT121	Mostviertel-Eisenwurzen
+AT122	Niederösterreich-Süd
+AT123	Sankt Pölten
+AT124	Waldviertel
+AT125	Weinviertel
+AT126	Wiener Umland/Nordteil
+AT127	Wiener Umland/Südteil
+AT13	Wien
+AT130	Wien
+AT2	Südösterreich
+AT21	Kärnten
+AT211	Klagenfurt-Villach
+AT212	Oberkärnten
+AT213	Unterkärnten
+AT22	Steiermark
+AT221	Graz
+AT222	Liezen
+AT223	Östliche Obersteiermark
+AT224	Oststeiermark
+AT225	West- und Südsteiermark
+AT226	Westliche Obersteiermark
+AT3	Westösterreich
+AT31	Oberösterreich
+AT311	Innviertel
+AT312	Linz-Wels
+AT313	Mühlviertel
+AT314	Steyr-Kirchdorf
+AT315	Traunviertel
+AT32	Salzburg
+AT321	Lungau
+AT322	Pinzgau-Pongau
+AT323	Salzburg und Umgebung
+AT33	Tirol
+AT331	Außerfern
+AT332	Innsbruck
+AT333	Osttirol
+AT334	Tiroler Oberland
+AT335	Tiroler Unterland
+AT34	Vorarlberg
+AT341	Bludenz-Bregenzer Wald
+AT342	Rheintal-Bodenseegebiet
+ATZ	Extra-Regio NUTS 1
+ATZZ	Extra-Regio NUTS 2
+CH	Switzerland
+CH0	Schweiz/Suisse/Svizzera
+CH01	Région lémanique
+CH02	Espace Mittelland
+CH03	Nordwestschweiz
+CH04	Zürich
+CH05	Ostschweiz
+CH06	Zentralschweiz
+CH07	Ticino
+CHZ	Extra-Regio level 1
+CHZZ	Extra-Regio level 2
+BA	Bosnia and Herzegovina
+BA0	Bosna i Hercegovina
+AL	Albania
+AL0	Shqipëria
+AL01	Veri
+AL011	Dibër
+AL012	Durrës
+AL013	Kukës
+AL014	Lezhë
+AL015	Shkodër
+AL02	Qender
+AL021	Elbasan
+AL022	Tiranë
+AL03	Jug
+AL031	Berat
+AL032	Fier
+AL033	Gjirokastër
+AL034	Korçë
+AL035	Vlorë
+ALX	Not regionalised/Unknown level 1
+ALXX	Not regionalised/Unknown level 2
+ALXXX	Not regionalised/Unknown level 3
+NR	Naoero
+ESTAT	Eurostat
+TOTAL	Total

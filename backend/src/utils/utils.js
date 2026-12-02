@@ -116,11 +116,278 @@ function isFileWriterOutput(p) {
 function sessionIsSelfContained(sessionPath) {
     try {
         const parsed = JSON.parse(fs.readFileSync(sessionPath, 'utf8'));
-        return Array.isArray(parsed?.outputFile) && parsed.outputFile.length > 0;
+        return hasOwnOutputRows(parsed?.outputFile, parsed?.outputID);
     } catch (error) {
         logger.debug(`Could not inspect session ${sessionPath}, treating it as not self-contained: ${error.message}`);
         return false;
     }
+}
+
+/* "Carries its own output" means at least one real row. outputFile.length > 0 was not enough: the SDMX /
+ * json-stat flows leave in it only the { id } placeholder returned by the decoder and/or the final report, so
+ * their sessions looked self-contained and survived forever once their parts were gone (empty folder or
+ * collection). Error entries ({ error, tips }) are content returned to the user, so they count as rows.
+ */
+function hasOwnOutputRows(outputFile, sessionId) {
+    if (!Array.isArray(outputFile))
+        return false;
+    return outputFile.some(o => o && typeof o === 'object' && Object.keys(o).length > 0
+        && !o.MAPPING_REPORT && !o.ORION_REPORT
+        && !(Object.keys(o).length === 1 && o.id !== undefined && o.id == sessionId));
+}
+
+/* Sessions still running. The controller registers them when they start and releases them in deleteSession.
+ * Until its end a streamed session has parts on disk / in its collection but no session file or document yet,
+ * so for the cleanup it looked like an orphan output: a mapping ending (or the manual endpoint) while another
+ * one was streaming removed the parts the client had not read yet. ignoringOutputId only covered the session
+ * being finalized. Entries older than ACTIVE_SESSION_TTL are dropped, so a session that crashed without
+ * reaching deleteSession does not stay protected forever.
+ */
+const activeSessions = new Map()
+const ACTIVE_SESSION_TTL = 24 * 60 * 60 * 1000
+
+function markSessionActive(id) {
+    if (id)
+        activeSessions.set(String(id), Date.now())
+}
+
+function markSessionEnded(id) {
+    activeSessions.delete(String(id))
+}
+
+function protectedSessionIds(ignoringOutputId) {
+    const now = Date.now()
+    for (const [id, startedAt] of activeSessions)
+        if (now - startedAt > ACTIVE_SESSION_TTL)
+            activeSessions.delete(id)
+    const ids = [...activeSessions.keys()]
+    if (ignoringOutputId)
+        ids.push(String(ignoringOutputId))
+    return ids
+}
+
+function isProtectedSession(id, ignoringOutputId) {
+    return id !== undefined && id !== null && protectedSessionIds(ignoringOutputId).includes(String(id))
+}
+
+// Same substring test the filesystem sweep already used for ignoringOutputId, extended to the running sessions.
+function pathBelongsToProtectedSession(p, ignoringOutputId) {
+    return protectedSessionIds(ignoringOutputId).some(id => String(p || "").includes(id))
+}
+
+/* Real name of the output collection of a session. Mongoose derives it from the model name "output" + id
+ * lowercased (and pluralized when the id ends with a letter), so comparing collection names with
+ * "output" + id, or dropping db.output<id>, missed it whenever the id had capitals (the group is the user's
+ * e-mail) or a client-supplied reqId ending with a letter.
+ */
+function outputCollectionName(id) {
+    return Output(id).collection.collectionName
+}
+
+/* With the driver instead of execSync(mongosh): no dependency on a mongosh binary inside the image, and no
+ * shell built from an id that comes from the request (group + reqId). A missing collection is not an error.
+ */
+async function dropOutputCollection(name) {
+    try {
+        await mongoose.connection.db.dropCollection(name)
+        logger.debug(`Collection ${name} dropped successfully.`)
+    } catch (error) {
+        if (error?.codeName === 'NamespaceNotFound' || error?.code === 26)
+            logger.debug(`Collection ${name} already gone`)
+        else
+            throw error
+    }
+}
+
+/* Task: empty output folders go even when their session exists. A folder is empty when it holds no files or
+ * only parts already emptied to "[]" by deleteAckedParts (utils/streamFeedback.js). Its session is not touched
+ * here: once the folder is gone the sweep below sees a session without outputs and deletes it, unless it
+ * carries its own rows (sessionIsSelfContained). Running sessions and the one being finalized are skipped: a
+ * streamed session can legitimately be between two parts with everything acknowledged so far.
+ */
+function outputFolderHasData(folder) {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+        if (!entry.isFile())
+            return true // unexpected content: keep it
+        const file = path.join(folder, entry.name)
+        const size = fs.statSync(file).size
+        if (size > 64)
+            return true
+        const content = fs.readFileSync(file, 'utf8').trim()
+        if (content !== "" && content !== "[]" && content !== "{}")
+            return true
+    }
+    return false
+}
+
+function removeEmptyOutputFolders(ignoringOutputId) {
+    let entries
+    try {
+        entries = fs.readdirSync("./output/", { withFileTypes: true })
+    } catch (error) {
+        logger.debug(`Cannot list ./output/ for empty folders: ${error.message}`)
+        return
+    }
+    for (const entry of entries) {
+        if (!entry.isDirectory())
+            continue
+        const folder = "./output/" + entry.name
+        if (isProtectedSession(entry.name, ignoringOutputId)) {
+            logger.debug(`Keeping folder ${folder}: its session is running or being finalized`)
+            continue
+        }
+        try {
+            if (!outputFolderHasData(folder)) {
+                fs.rmSync(folder, { recursive: true, force: true })
+                logger.info(`Empty output folder ${folder} deleted`)
+            }
+        } catch (error) {
+            logger.error(`Could not check or delete output folder ${folder}:`, error)
+        }
+    }
+}
+
+/* Task: sessions whose output collection is empty or missing are deleted, with the empty collection, unless
+ * they carry their own rows (csv / json / geojson keep everything inside the session). Runs at every check,
+ * not only beyond mongoMaxStorageMB. Empty output collections that no session refers to go as well.
+ * Returns the MB freed, to keep the running total honest.
+ */
+async function removeEmptyMongoOutputs(collections, ignoringOutputId) {
+    let freedMB = 0
+    const dropped = []
+    const byName = new Map(collections.map(coll => [coll.name, coll]))
+    const linked = new Set()
+    const protectedCollections = new Set(protectedSessionIds(ignoringOutputId).map(outputCollectionName))
+    const sessions = await Session.find({}, { sessionId: 1, selfContained: 1, outputCollection: 1 }).lean()
+    for (const session of sessions) {
+        if (!session.sessionId)
+            continue
+        const name = session.outputCollection || outputCollectionName(session.sessionId)
+        linked.add(name)
+        if (isProtectedSession(session.sessionId, ignoringOutputId))
+            continue
+        const coll = byName.get(name)
+        if (coll && coll.stats?.count > 0)
+            continue
+        let selfContained = session.selfContained
+        if (selfContained === undefined) { // stored before the field existed: look inside
+            const full = await Session.findOne({ _id: session._id }, { "data.outputFile": 1 }).lean()
+            selfContained = hasOwnOutputRows(full?.data?.outputFile, session.sessionId)
+        }
+        if (selfContained)
+            continue
+        try {
+            if (coll) {
+                await dropOutputCollection(name)
+                freedMB += coll.storageSize || 0
+                byName.delete(name)
+                dropped.push(name)
+            }
+            await Session.deleteOne({ _id: session._id })
+            logger.info(`Session ${session.sessionId} deleted: its output collection ${name} is ${coll ? "empty" : "missing"}`)
+        } catch (error) {
+            logger.error(`Could not delete session ${session.sessionId} with empty output:`, error)
+        }
+    }
+    for (const [name, coll] of byName)
+        if (name.startsWith("output") && !linked.has(name) && !protectedCollections.has(name) && coll.stats?.count === 0)
+            try {
+                await dropOutputCollection(name)
+                freedMB += coll.storageSize || 0
+                dropped.push(name)
+                logger.info(`Empty output collection ${name} not linked to any session dropped`)
+            } catch (error) {
+                logger.error(`Could not drop empty output collection ${name}:`, error)
+            }
+    // the caller goes on with the same list: what is gone here must not be dropped and subtracted twice
+    for (const name of dropped)
+        collections.splice(collections.findIndex(coll => coll.name == name), 1)
+    return freedMB
+}
+
+/* Task: a session larger than the 16 MB BSON limit. The commit "gestire session > 16MB" moved into the output
+ * collection only the SDMX / json-stat parts: csv / json / geojson (and SDMX in full mode, which also keeps
+ * every row in res.dmm.outputFile) still put the whole output inside the session document, insertMany failed
+ * with a BSON size error and the session was simply not saved.
+ * Beyond the limit the rows go into the output collection of the session (the same one the streamed flows use,
+ * read with GET /api/output), unless they are already there (SDMX), and the session keeps the report plus
+ * outputStoredInCollection / outputCount. Still too big: the heaviest remaining fields are omitted and listed
+ * in omittedFields. res.dmm itself is never modified: the synchronous response still needs its outputFile.
+ * Top-level selfContained / outputCollection let the cleanup decide without loading the session data.
+ */
+const SESSION_MAX_BYTES = 16 * 1024 * 1024 - 512 * 1024 // margin for _id, field names and driver overhead
+
+function bsonSize(doc) {
+    try {
+        return mongoose.mongo.BSON.calculateObjectSize(doc, { ignoreUndefined: true })
+    } catch (error) {
+        logger.warn(`Cannot measure the session size (${error.message}), treating it as too big`)
+        return Infinity
+    }
+}
+
+async function persistSessionToMongo(outputId, dmm, conf) {
+    const outputCollection = outputCollectionName(outputId)
+    const doc = (data, selfContained) => ({ sessionId: outputId, outputCollection, selfContained, data })
+    if (bsonSize(doc(dmm)) <= SESSION_MAX_BYTES)
+        return await Session.insertMany([doc(dmm, hasOwnOutputRows(dmm.outputFile, outputId))])
+
+    logger.warn(`Session ${outputId} exceeds the 16 MB MongoDB document limit: moving its output to ${outputCollection}`)
+    const data = { ...dmm }
+    const outputFile = Array.isArray(dmm.outputFile) ? dmm.outputFile : []
+    const last = outputFile[outputFile.length - 1]
+    const report = last?.MAPPING_REPORT || last?.ORION_REPORT ? last : undefined
+    const rows = outputFile.filter(o => o && typeof o === 'object' && o !== report
+        && !(Object.keys(o).length === 1 && o.id !== undefined && o.id == outputId))
+    const OutputModel = Output(outputId)
+    let outputCount = await OutputModel.estimatedDocumentCount()
+    if (outputCount > 0)
+        logger.debug(`Output of session ${outputId} already in ${outputCollection} (${outputCount} documents): not copied again`)
+    else {
+        const batchSize = Number(conf?.batch || config.batch) || 30000
+        for (let i = 0; i < rows.length; i += batchSize)
+            await OutputModel.insertMany(rows.slice(i, i + batchSize))
+        outputCount = rows.length
+    }
+    data.outputFile = report ? [report] : []
+    data.outputStoredInCollection = true
+    data.outputCount = outputCount
+
+    let size = bsonSize(doc(data))
+    if (size > SESSION_MAX_BYTES) {
+        const keep = ["outputID", "outputFile", "outputStoredInCollection", "outputCount"]
+        const candidates = Object.keys(data)
+            .filter(key => !keep.includes(key) && data[key] !== undefined && typeof data[key] !== 'function')
+            .map(key => ({ key, size: bsonSize({ v: data[key] }) }))
+            .sort((a, b) => b.size - a.size)
+        data.omittedFields = []
+        for (const { key, size: fieldSize } of candidates) {
+            if (size <= SESSION_MAX_BYTES)
+                break
+            data[key] = undefined
+            data.omittedFields.push(key)
+            size -= fieldSize
+            size = bsonSize(doc(data))
+        }
+        logger.warn(`Session ${outputId} still too big after moving the output: omitted ${data.omittedFields.join(", ")}`)
+    }
+    if (size > SESSION_MAX_BYTES) { // the report alone is too big (e.g. huge error details)
+        logger.warn(`Session ${outputId}: even the report exceeds the limit, saving only the references`)
+        return await Session.insertMany([doc({ outputID: dmm.outputID, outputStoredInCollection: true, outputCount, omittedFields: "all" }, false)])
+    }
+    return await Session.insertMany([doc(data, false)])
+}
+
+function folderSizeMB(folder) {
+    let bytes = 0
+    try {
+        for (const entry of fs.readdirSync(folder, { withFileTypes: true }))
+            if (entry.isFile())
+                bytes += fs.statSync(path.join(folder, entry.name)).size
+    } catch (error) {
+        return 0
+    }
+    return bytes / (1024 * 1024)
 }
 
 function pathIsSession(path) {
@@ -154,19 +421,6 @@ function getSessionFromOutputFolderPath(path) {
     return "./output/" + path.substring(2).split("/").join("") + ".json"
 }
 
-function dropOutput(id) {
-    const { execSync } = require("child_process");
-    const os = require('os')
-    let command
-    if (os.platform() == "win32")
-        command = `"C:\\Program Files\\mongosh\\mongosh.exe" ${config.mongo} --eval "db.output${id}.drop()"`
-    else
-        command = `mongosh ${config.mongo} --eval "db.output${id}.drop()"`
-
-    logger.debug(`Dropping collection output${id} with command: ${command}`)
-    execSync(command, { stdio: 'inherit' });
-    logger.debug(`Collection output${id} dropped successfully.`)
-}
 
 async function checkMaximumSpaceOverflow(ignoringOutputId) {
 
@@ -190,61 +444,83 @@ async function checkMaximumSpaceOverflow(ignoringOutputId) {
             })
     );
     logger.debug("Current MongoDB storage size for sessions and outputs: ", usedMB, " MB")
-    if (usedMB > (config.mongoMaxStorageMB || 500)) {
-        logger.warn(`MongoDB storage size is ${usedMB} MB, which exceeds the configured maximum of ${config.mongoMaxStorageMB || 500} MB. Cleaning up sessions...`)
+    try {
+        usedMB -= await removeEmptyMongoOutputs(collections, ignoringOutputId)
+    } catch (error) {
+        logger.error("Error while removing sessions with empty MongoDB outputs: ", error)
+    }
+    const mongoMaxMB = config.mongoMaxStorageMB || 500
+    if (usedMB > mongoMaxMB) {
+        logger.warn(`MongoDB storage size is ${usedMB} MB, which exceeds the configured maximum of ${mongoMaxMB} MB. Cleaning up sessions...`)
         try {
             let sessions = await Session.find().lean();
             logger.debug(`Found ${sessions.length} sessions in the database.`)
+            // Output collections that belong to a session. It used to be rebuilt from
+            // data.outputFile[last].MAPPING_REPORT.outputId, which exists only with mappingReport on: with the report
+            // off no session matched its collection, and the orphan sweep below dropped every output collection,
+            // the one just written included. sessionId is the same id, and is always there.
+            const linked = new Set()
             for (const session of sessions) {
-                // A session written by the older variant (see the commented insertMany in
-                // printFinalReportAndSendResponse) has no `data`, so walking it unguarded threw
-                // TypeError and aborted the whole cleanup, leaving the storage never freed.
-                const outputFile = session.data?.outputFile
-                const outputId = outputFile?.[outputFile.length - 1]?.MAPPING_REPORT?.outputId
                 // Without sessionId the filter below becomes {} and deleteOne would remove an
                 // ARBITRARY session: Mongoose strips undefined from filters even with strict:false.
                 if (!session.sessionId) {
                     logger.warn("Skipping a session document without sessionId: deleting it would match an arbitrary session")
                     continue
                 }
-                const foundCollection = collections.find(coll => coll.name == "output" + outputId)
-                if (outputId && foundCollection)
+                const name = session.outputCollection || outputCollectionName(session.sessionId)
+                linked.add(name)
+                if (usedMB <= mongoMaxMB)
+                    continue // enough freed: keep walking only to complete `linked`
+                // Task: an output requested asynchronously can exceed the limit by itself. The session being
+                // finalized and the running ones are never removed (the client may not have read them yet):
+                // the other sessions are freed instead, and a warning is logged below.
+                if (isProtectedSession(session.sessionId, ignoringOutputId)) {
+                    logger.debug(`Keeping session ${session.sessionId}: running or being finalized`)
+                    continue
+                }
+                const foundCollection = collections.find(coll => coll.name == name)
+                if (foundCollection)
                     try {
-                        dropOutput(outputId)
-                        logger.info(`Dropped collection for session ${session.sessionId} with outputId ${outputId}`)
+                        await dropOutputCollection(name)
+                        logger.info(`Dropped collection ${name} of session ${session.sessionId}`)
                         usedMB -= foundCollection.storageSize
                     }
                     catch (error) {
-                        logger.error(`Error dropping collection for session ${session.sessionId} with outputId ${outputId}:`, error)
+                        logger.error(`Error dropping collection ${name} of session ${session.sessionId}:`, error)
                     }
                 const size = (Buffer.byteLength(JSON.stringify(session), "utf8")) / (1024 * 1024); // Convert to MB
-                await Session.deleteOne({ sessionId: session.sessionId });
+                await Session.deleteOne({ _id: session._id });
                 usedMB -= size;
-                if (usedMB <= (config.mongoMaxStorageMB || 500))
-                    break
             }
-            for (const coll of collections.filter(coll => coll.name.includes("output"))) {
-                const outputId = coll.name.replace("output", "")
-                // Same guard as above: sessions without `data` must not abort the sweep.
-                if (!sessions.find(session => {
-                    const of = session.data?.outputFile
-                    return of?.[of.length - 1]?.MAPPING_REPORT?.outputId == outputId
-                }))
-                    try {
-                        dropOutput(outputId)
-                        logger.info(`Dropped collection output${outputId} not linked to any session.`)
-                    }
-                    catch (error) {
-                        logger.error(`Error dropping collection output${outputId} not linked to any session:`, error)
-                    }
+            const protectedCollections = new Set(protectedSessionIds(ignoringOutputId).map(outputCollectionName))
+            for (const coll of collections.filter(coll => coll.name.startsWith("output"))) {
+                if (linked.has(coll.name) || protectedCollections.has(coll.name))
+                    continue
+                try {
+                    await dropOutputCollection(coll.name)
+                    usedMB -= coll.storageSize
+                    logger.info(`Dropped collection ${coll.name} not linked to any session.`)
+                }
+                catch (error) {
+                    logger.error(`Error dropping collection ${coll.name} not linked to any session:`, error)
+                }
             }
         }
         catch (error) {
             logger.error("Error during MongoDB cleanup: ", error)
         }
+        if (usedMB > mongoMaxMB) {
+            const kept = protectedSessionIds(ignoringOutputId)
+                .map(id => collections.find(coll => coll.name == outputCollectionName(id)))
+                .filter(Boolean)
+                .map(coll => `${coll.name} (${coll.storageSize} MB)`)
+            logger.warn(`MongoDB storage is still about ${Math.round(usedMB)} MB, above mongoMaxStorageMB (${mongoMaxMB} MB)` +
+                (kept.length ? `: kept the output of running / just finished sessions ${kept.join(", ")}` : ""))
+        }
     }
     usedMB = 0
     let cancel = false
+    removeEmptyOutputFolders(ignoringOutputId)
     let files = readDirRecursive("./output/")
     logger.debug(files)
     files = files
@@ -322,7 +598,7 @@ async function checkMaximumSpaceOverflow(ignoringOutputId) {
                     folder = file.path
                 else
                     folder = getFolderFromSession(file.path)
-                if (!ignoringOutputId || (ignoringOutputId && !folder.includes(ignoringOutputId))) {
+                if (!pathBelongsToProtectedSession(folder, ignoringOutputId)) {
                     logger.debug(`Deleting file ${file.path} and folder ${folder} for cleanup...`)
                     fs.rmSync(folder, { recursive: true, force: true });
                     logger.info(`File ${file.path} and folder ${folder} deleted.`);
@@ -352,6 +628,11 @@ async function checkMaximumSpaceOverflow(ignoringOutputId) {
     }
     for (let key in sessionedOutputs)
         if (!sessionedOutputs[key].searchingSessionFound) {
+            // a running streamed session has its parts but no session file yet: not an orphan
+            if (pathBelongsToProtectedSession(sessionedOutputs[key].folderPath, ignoringOutputId)) {
+                logger.debug(`Keeping output ${sessionedOutputs[key].folderPath}: its session is running`)
+                continue
+            }
             logger.warn(`Orphan output detected: ${key}`)
             logger.debug(`Deleting folder ${sessionedOutputs[key].folderPath} for orphan output...`)
             // folderPath is only set for entries first seen as an output file or folder; entries
@@ -372,7 +653,7 @@ async function checkMaximumSpaceOverflow(ignoringOutputId) {
             // uncaught all the way up to printFinalReportAndSendResponse.
             if (!fs.existsSync(sessionedOutputs[key].filePath))
                 logger.debug(`Skipping session ${key}: already removed earlier in this sweep`)
-            else if (ignoringOutputId && String(sessionedOutputs[key].filePath || "").includes(ignoringOutputId))
+            else if (pathBelongsToProtectedSession(sessionedOutputs[key].filePath, ignoringOutputId))
                 logger.debug(`Keeping session ${key}: it belongs to the mapping currently being finalized`)
             // A standalone/legacy session holds its own outputFile, and so does any mapping small
             // enough never to have produced a batched folder: neither is an orphan.
@@ -393,7 +674,17 @@ async function checkMaximumSpaceOverflow(ignoringOutputId) {
     // triggered: it says how much was there, not how much is left. Report it as such, and
     // measure the size that actually remains.
     logger.debug("Filesystem storage size for sessions and outputs before cleanup: ", Number(usedMB.toFixed(3)), " MB")
-    logger.debug("Filesystem storage size for sessions and outputs after cleanup: ", Number(measureOutputMB().toFixed(3)), " MB")
+    const remainingMB = measureOutputMB()
+    logger.debug("Filesystem storage size for sessions and outputs after cleanup: ", Number(remainingMB.toFixed(3)), " MB")
+    // Task: an output requested asynchronously beyond fileMaxStorageMB is kept while its session runs or is
+    // being finalized (the client is still reading it): say so instead of failing silently to stay in the limit.
+    if (remainingMB > (config.fileMaxStorageMB || 500)) {
+        const kept = protectedSessionIds(ignoringOutputId)
+            .filter(id => fs.existsSync("./output/" + id))
+            .map(id => `${id} (${folderSizeMB("./output/" + id).toFixed(1)} MB)`)
+        logger.warn(`Filesystem output storage is still ${remainingMB.toFixed(1)} MB, above fileMaxStorageMB (${config.fileMaxStorageMB || 500} MB)` +
+            (kept.length ? `: kept the output of running / just finished sessions ${kept.join(", ")}` : ""))
+    }
 }
 
 // Walks ./output/ and sums what is on disk right now. Deletions use rmSync on whole folders,
@@ -819,7 +1110,8 @@ const sendOutput = async (config, res) => {
     }
     //if (parseInt((res.dmm.outputFile[res.dmm.outputFile.length - 1].MAPPING_REPORT.Mapped_and_NOT_Validated_Objects)[0].charAt(0))) process.res.status(400).send({ errors: res.dmm.outputFile.errors || "Validation errors", report: res.dmm.outputFile[res.dmm.outputFile.length - 1] })
     //else 
-    if (!config.mappingReport && res.dmm.outputFile[res.dmm.outputFile.length - 1].MAPPING_REPORT)
+    // ?. : rowStart / spaceCleaner can leave outputFile empty, and the throw here skipped deleteSession
+    if (!config.mappingReport && res.dmm.outputFile?.[res.dmm.outputFile.length - 1]?.MAPPING_REPORT)
         res.dmm.outputFile.pop()
     //try {
     //await res.write(res.dmm.outputFile);
@@ -877,10 +1169,11 @@ const sendOutput = async (config, res) => {
         res.set('outputId', outputId);
     else
         logger.debug("Response already sent (e.g. streamMode): skipping the outputId header")
-    if (config.mappingReport)
-        res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"].outputId = outputId
+    const finalReport = res.dmm.outputFile?.[res.dmm.outputFile.length - 1]
+    if (config.mappingReport && finalReport?.MAPPING_REPORT)
+        finalReport.MAPPING_REPORT.outputId = outputId
     else
-        logger.debug(res.dmm.outputFile[res.dmm.outputFile.length - 1])
+        logger.debug(finalReport)
     //await Session.insertMany([{ sessionId: outputId }])
     try {
         if (res.dmm.source.data && res.dmm.source.url)
@@ -901,7 +1194,7 @@ const sendOutput = async (config, res) => {
             // in GET /api/report. Drop already-seen objects instead of failing.
             fs.writeFileSync('./output/output' + outputId + '.json', safeStringify(config.enableSessions ? res.dmm : "Sessions disabled"), "utf8");
         if (config.sessionLocation.mongo)
-            await Session.insertMany([{ sessionId: outputId, data: res.dmm }])
+            await persistSessionToMongo(outputId, res.dmm, config)
     }
     catch (error) {
         // Say WHICH file failed and why: this silence is what turned a write failure into an
@@ -916,7 +1209,7 @@ const sendOutput = async (config, res) => {
     if (!config.manualCheckMaximumSpaceOverflow)
         await checkMaximumSpaceOverflow(outputId)
     //const deleteSession = 
-    logger.debug(res.dmm.outputFile[res.dmm.outputFile.length - 1])
+    logger.debug(res.dmm.outputFile?.[res.dmm.outputFile.length - 1])
     res.dmm.deleteSession()
     if (config.forceInitAfterMapping)
         await init()
@@ -1017,6 +1310,14 @@ const printFinalReportAndSendResponse = async (loggerr, minioObj, config, res) =
             logger.error(error)
             //crash
             res.dmm.outputFile = [];
+            // Without this the session was never closed: no answer for a synchronous client, "running" forever
+            // in GET /reportSync for a streamed one.
+            if (!res.dmm.sessionClosed)
+                try {
+                    res.dmm.deleteSession?.(error)
+                } catch (closeError) {
+                    logger.error(closeError)
+                }
         }
     }
 };
@@ -1146,5 +1447,9 @@ module.exports = {
     waiting,
     createRandId,
     init,
-    checkMaximumSpaceOverflow
+    checkMaximumSpaceOverflow,
+    markSessionActive,
+    markSessionEnded,
+    hasOwnOutputRows,
+    persistSessionToMongo
 };

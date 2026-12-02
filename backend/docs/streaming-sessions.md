@@ -109,6 +109,23 @@ The session can end with the last part already written but not yet read: a clien
 - refreshes its token once when a request is refused (401, or 403 from mappers older than the 401 change);
 - repeats a request at once when the connection is reset (no keep-alive towards the mapper).
 
+## Size, storage and cleanup
+
+- **Synchronous answer (no `streamMode`):** the header `X-Output-Count` carries the number of objects in the body
+  (the final report excluded), so a client can tell a truncated body from a complete one. Streamed sessions get the
+  same information from `/reportSync` (`parts`, and `MAPPING_REPORT.Processed_objects` once completed).
+- **Output beyond the limit:** a streamed output larger than `fileMaxStorageMB` (filesystem) or `mongoMaxStorageMB`
+  (MongoDB only) is **not** interrupted: a warning is logged once (`noteOutputPartWritten` in
+  `utils/streamFeedback.js`; parts emptied by `deleteAckedParts` do not count), and the cleanup never removes the
+  output of a running session or of the one being finalized: it frees the other sessions and logs what it kept.
+  Running sessions are registered by the controller (`utils.markSessionActive` / `markSessionEnded`).
+- **Session in MongoDB beyond 16 MB:** the rows go into the output collection of the session (readable with
+  `GET /api/output`), the session keeps the report with `outputStoredInCollection` and `outputCount`; if still too big,
+  the heaviest fields are omitted and listed in `omittedFields` (`persistSessionToMongo` in `utils/utils.js`).
+- **Empty outputs:** at every check an empty folder `./output/<id>/` (no files, or only parts emptied to `[]`) and an
+  empty or missing output collection are removed together with their session, unless the session carries its own rows
+  (csv / json / geojson) or is running / being finalized.
+
 ## Other session endpoints
 
 | Endpoint | |

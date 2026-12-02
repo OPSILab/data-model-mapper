@@ -1,0 +1,600 @@
+{
+  "datasets": {
+    "bd_hgnace_r": {
+      "survey": "BD_HGNACE_R",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/bd_hgnace_r?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:8d283f78-c325-4164-8c5e-ab5b25d63493",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:96121eab-ecfc-48e7-9e2f-49770f6c2fbd"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_SBS_15.0",
+        "NACE_R2_20.1",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:33.048Z"
+    },
+    "bd_salge1_nace_r": {
+      "survey": "BD_SALGE1_NACE_R",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/bd_salge1_nace_r?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:2b64592b-88cb-463f-adbe-6f60a88f03bc"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_SBS_15.0",
+        "NACE_R2_20.1",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:33.356Z"
+    },
+    "bd_salge1_size_r": {
+      "survey": "BD_SALGE1_SIZE_R",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/bd_salge1_size_r?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:47f0dcbd-efb7-462b-a1ea-145cea9ad1c9",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:983336b3-fce0-42d4-bf0c-08d9230cfa77"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "SIZECLAS_3.2",
+        "INDIC_SBS_15.0",
+        "NACE_R2_20.1",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:33.721Z"
+    },
+    "nama_10r_3gdp": {
+      "survey": "NAMA_10R_3GDP",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:3e5d07f2-2170-41b6-9800-373fbe3f2fa6",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:b169ddda-125c-41f2-b56f-12b865c7f4ce"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_70.0",
+        "GEO_27.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:03.089Z"
+    },
+    "cens_21cobhs_r3": {
+      "survey": "CENS_21COBHS_R3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:a1b0fd09-264c-465f-a1fc-2556fff18de5"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "C_BIRTH_23.2",
+        "HHSTATUS_8.0",
+        "SEX_2.0",
+        "AGE_17.0",
+        "UNIT_83.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:34.901Z"
+    },
+    "cens_21ctz_r3": {
+      "survey": "CENS_21CTZ_R3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:50057bb8-472f-4d23-a913-872859b80c1b"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.7",
+        "CITIZEN_23.2",
+        "SEX_1.13",
+        "AGE_11.0",
+        "UNIT_60.0",
+        "GEO_25.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-02T10:51:36.032Z"
+    },
+    "cens_21lha_r3": {
+      "survey": "CENS_21LHA_R3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:5161eb92-5ee1-42a5-bbb0-f73b862d8ba0"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "HOUSING_3.1",
+        "N_PERSON_2.2",
+        "SEX_2.0",
+        "UNIT_84.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:43.733Z"
+    },
+    "cens_21m_r3": {
+      "survey": "CENS_21M_R3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21m_r3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:4980cbc4-f320-4ee9-8e9a-d7fa0c0f7e14"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.7",
+        "MARSTA_2.2",
+        "AGE_11.0",
+        "SEX_1.13",
+        "UNIT_60.0",
+        "GEO_25.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:46.723Z"
+    },
+    "demo_r_d3dens": {
+      "survey": "DEMO_R_D3DENS",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_d3dens?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:7bfb2bd0-731b-453e-b0c7-22595628976b",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:89707009-512e-49aa-8a92-3ae40df3b9dc"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_71.0",
+        "GEO_27.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:48.374Z"
+    },
+    "demo_r_gind3": {
+      "survey": "DEMO_R_GIND3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_gind3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:17b6fbf1-eed6-42d8-be94-d09199df5aac"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_DE_7.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-02T10:51:36.662Z"
+    },
+    "demo_r_pjanaggr3": {
+      "survey": "DEMO_R_PJANAGGR3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:0d3e1d51-6522-478c-bf4f-c1c94a4e0d16"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_84.0",
+        "SEX_2.0",
+        "AGE_18.0",
+        "GEO_28.1"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:49.281Z"
+    },
+    "demo_r_pjangrp3": {
+      "survey": "DEMO_R_PJANGRP3",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:edfb600e-2401-442a-922d-7562398981e7"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "SEX_2.0",
+        "UNIT_84.0",
+        "AGE_18.0",
+        "GEO_28.1"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:49.626Z"
+    },
+    "edat_lfse_22": {
+      "survey": "EDAT_LFSE_22",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/edat_lfse_22?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:a1a1ce68-311b-45e4-bef2-16a5489f50d8"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "SEX_2.0",
+        "AGE_17.0",
+        "TRAINING_5.0",
+        "WSTATUS_15.0",
+        "UNIT_84.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:50.093Z"
+    },
+    "educ_uoe_enra14": {
+      "survey": "EDUC_UOE_ENRA14",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/educ_uoe_enra14?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:3ba4924e-ff3a-4f04-bae6-df5eef557719",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:bd0f212e-4c4c-4dd8-b7e7-cf58f73f6d99"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_84.0",
+        "AGE_18.0",
+        "GEO_28.1"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:50.383Z"
+    },
+    "educ_uoe_enrt06": {
+      "survey": "EDUC_UOE_ENRT06",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/educ_uoe_enrt06?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:46225260-9d04-4a84-9291-a711d79d220b"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_84.0",
+        "ISCED11_5.0",
+        "SEX_2.0",
+        "GEO_28.1"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:50.801Z"
+    },
+    "ef_lus_allcrops": {
+      "survey": "EF_LUS_ALLCROPS",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:ee622d12-7d62-4ca8-82da-f1638cdbe25c",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:fc9c6e52-38b0-42da-9e9b-679433f961d8"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "STATINFO_16.0",
+        "SO_EUR_8.0",
+        "UAAREA_5.0",
+        "CROPS_16.0",
+        "UNIT_75.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:52.676Z"
+    },
+    "env_wasfac": {
+      "survey": "ENV_WASFAC",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/env_wasfac?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:16a463da-7e29-462f-8cb0-0191525e0f4f",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:da9eec91-c1e9-476e-b762-8096b3c5e98b"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_ENV_12.0",
+        "WST_OPER_4.0",
+        "GEO_29.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:53.815Z"
+    },
+    "hlth_co_disch1t": {
+      "survey": "HLTH_CO_DISCH1T",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/hlth_co_disch1t?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:c1a4c9ed-ad93-4737-87ab-f4ff72c0d15b"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.7",
+        "AGE_11.0",
+        "INDIC_HE_3.2",
+        "UNIT_62.0",
+        "SEX_1.13",
+        "ICD10_5.4",
+        "GEO_25.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:55.652Z"
+    },
+    "isoc_r_blt12_i": {
+      "survey": "ISOC_R_BLT12_I",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_blt12_i?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:8b8566b2-bbc9-4459-afa0-5d8260722dcc",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:fefb679d-c6e7-436d-ae00-5c9385643506"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_IS_26.0",
+        "UNIT_73.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:57.122Z"
+    },
+    "isoc_r_ci_it_en2": {
+      "survey": "ISOC_R_CI_IT_EN2",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_ci_it_en2?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:3ea6d472-1e2a-4b9f-aa5a-17e4aa1eadae"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "NACE_R2_19.2",
+        "SIZE_EMP_7.0",
+        "INDIC_IS_26.0",
+        "UNIT_75.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:35:59.828Z"
+    },
+    "isoc_r_gov_i": {
+      "survey": "ISOC_R_GOV_I",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:9e3d6271-2f0f-4c34-95e7-ddc27ba2165d",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:afdb6624-024a-4c57-acff-d8f15de0359f"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_IS_26.0",
+        "UNIT_73.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:00.122Z"
+    },
+    "isoc_r_iacc_h": {
+      "survey": "ISOC_R_IACC_H",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:d837cf49-2d1e-484f-9c8b-8b5575d6a493"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_78.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:00.809Z"
+    },
+    "isoc_r_iuse_i": {
+      "survey": "ISOC_R_IUSE_I",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:2bf67067-5d06-4c26-945f-ac48f0fa889a",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:c57cef40-5ac7-4236-af74-b0b660006551"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "INDIC_IS_26.0",
+        "UNIT_73.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:01.066Z"
+    },
+    "nama_10r_3empers": {
+      "survey": "NAMA_10R_3EMPERS",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:890f69f9-2218-4b34-890c-9bde20508ce9"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_82.0",
+        "WSTATUS_14.0",
+        "NACE_R2_19.2",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:02.121Z"
+    },
+    "nama_10r_3gva": {
+      "survey": "NAMA_10R_3GVA",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:21943857-9828-4cb0-829b-b0174fa484ef"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_72.0",
+        "NACE_R2_18.0",
+        "GEO_27.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:04.637Z"
+    },
+    "nama_10r_3nlp": {
+      "survey": "NAMA_10R_3NLP",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:5c8b7982-1277-42b7-b94d-ee3f6433c91a"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "NA_ITEM_30.0",
+        "UNIT_78.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:06.700Z"
+    },
+    "nrg_chddr2_a": {
+      "survey": "NRG_CHDDR2_A",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:f5c37a2e-b863-4484-a0d1-12c5da83c9ce"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_73.0",
+        "INDIC_NRG_5.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:07.147Z"
+    },
+    "pat_ep_tot": {
+      "survey": "PAT_EP_TOT",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:a247cc84-9bf6-40ed-97ce-eea9709a7f52",
+        "urn:ngsi-ld:DistributionDCAT-AP:id:c3a7f8bb-ade9-4998-bdc1-ac3ce7c129ef"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "COOP_PTN_4.1",
+        "UNIT_72.0",
+        "GEO_27.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:07.589Z"
+    },
+    "rd_e_gerdreg": {
+      "survey": "RD_E_GERDREG",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:c03a7cc1-204b-4c72-9f31-288c4265fa5f"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "SECTPERF_2.2",
+        "UNIT_82.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:07.991Z"
+    },
+    "road_go_na_rl3g": {
+      "survey": "ROAD_GO_NA_RL3G",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:14daf62d-9806-43d4-a0d2-bc07eafc721c"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "NST07_1.4",
+        "UNIT_82.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:08.382Z"
+    },
+    "road_go_na_ru3g": {
+      "survey": "ROAD_GO_NA_RU3G",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:420d801f-cae3-4a7b-975d-ac772357e69b"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "NST07_1.4",
+        "UNIT_82.0",
+        "GEO_28.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:08.700Z"
+    },
+    "tran_r_elvehst": {
+      "survey": "TRAN_R_ELVEHST",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:64b8fe2a-3240-436f-b483-b7cbf235cfbb"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "VEHICLE_14.0",
+        "UNIT_84.0",
+        "GEO_28.1"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:09.119Z"
+    },
+    "tran_r_rapa": {
+      "survey": "TRAN_R_RAPA",
+      "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=sdmx_2.1_structured&compressed=true",
+      "distributions": [
+        "urn:ngsi-ld:DistributionDCAT-AP:id:b90aff90-455b-4c03-881d-780185d8d033"
+      ],
+      "format": "structurespecific",
+      "observations": 1000,
+      "codelists": [
+        "FREQ_3.9",
+        "UNIT_72.0",
+        "C_UNLOAD_26.0",
+        "C_LOAD_26.0",
+        "GEO_27.0"
+      ],
+      "source": "eurostat",
+      "fetchedAt": "2026-12-01T15:36:10.676Z"
+    }
+  },
+  "limit": 1000,
+  "distributions": "orion-sdmx-distributions.json"
+}

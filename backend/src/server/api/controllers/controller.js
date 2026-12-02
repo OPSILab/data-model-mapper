@@ -9,6 +9,7 @@ const fs = require("fs");
 const EventEmitter = require('events');
 const globalConfig = require("../../../../config.js")
 const Session = require("../models/session.js");
+const Output = require("../models/output.js");
 
 // Sessions already ended (done or error). this[id] is deleted when a session ends, so without this a client
 // polling GET /reportSync could not tell "finished" from "never existed". Kept for a while, then dropped.
@@ -27,6 +28,58 @@ function buildMappingReport(config, ended) {
     }
 }
 
+// Output for a synchronous client (no streamMode). sendOutput (utils.js) has already dropped the report when
+// mappingReport is off, so it is only re-checked here. The old inline expression read
+// outputFile[length - 1]["MAPPING_REPORT"] unguarded: with the report off and nothing else in the output (e.g.
+// SDMX in light mode, whose rows are all in the parts, or a mapping with no rows) outputFile was [] and the
+// TypeError was thrown inside the 'message' listener. It went back through deleteSession into
+// printFinalReportAndSendResponse, whose catch swallowed it: the client never got an answer.
+function outputForResponse(res, requestConfig) {
+    const outputFile = Array.isArray(res.dmm?.outputFile) ? res.dmm.outputFile : []
+    const config = res.dmm?.config || requestConfig
+    if (!config?.mappingReport && outputFile[outputFile.length - 1]?.MAPPING_REPORT)
+        return outputFile.slice(0, outputFile.length - 1)
+    return outputFile
+}
+
+// X-Output-Count: how many objects the body carries (the final report excluded), so a client can tell a
+// truncated or partially parsed body from a complete one without a second call. It costs nothing (the output
+// is already in memory) and clients that do not need it simply ignore it. Streamed sessions have their own
+// count in GET /reportSync (parts, MAPPING_REPORT.Processed_objects once completed).
+function sendOutputWithCount(res, output) {
+    if (!res.headersSent) {
+        const last = output[output.length - 1]
+        const count = output.length - (last?.MAPPING_REPORT || last?.ORION_REPORT ? 1 : 0)
+        res.set('X-Output-Count', String(count))
+        res.append('Access-Control-Expose-Headers', 'X-Output-Count')
+    }
+    res.send(output)
+}
+
+// Errors reach deleteSession as Error, string or plain object ({ error: "No map found" }): toString() of the last one
+// is "[object Object]", which is what GET /reportSync and the 500 body used to say.
+function errorText(error) {
+    if (typeof error === "string")
+        return error
+    if (error instanceof Error)
+        return error.toString()
+    return error?.message || error?.error || JSON.stringify(error)
+}
+
+// The output of an ended session for GET /api/report when there is no session file: with sessionLocation.mongo only,
+// the session is a document (utils.persistSessionToMongo). If it was beyond 16 MB its rows are in the output
+// collection and the document keeps only the report: they are put back together, as the session file would have them.
+async function outputFromMongoSession(id) {
+    const session = await Session.findOne({ sessionId: id }).lean()
+    const data = session?.data
+    if (!data)
+        return undefined
+    if (!data.outputStoredInCollection)
+        return data.outputFile
+    const rows = await Output(id).find({}, { _id: 0 }).sort({ _id: 1 }).lean()
+    return rows.concat(data.outputFile || [])
+}
+
 function rememberEndedSession(id, config, error) {
     if (!id || endedSessions.has(id)) // the first end wins (a session can be closed twice on error)
         return
@@ -37,7 +90,7 @@ function rememberEndedSession(id, config, error) {
     endedSessions.set(id, {
         endedAt: now,
         status: error ? "error" : "done",
-        error: error ? error.toString() : undefined,
+        error: error ? errorText(error) : undefined,
         parts: config?.partsWritten || 0,
         MAPPING_REPORT: buildMappingReport(config, true)
     })
@@ -46,6 +99,9 @@ function rememberEndedSession(id, config, error) {
 }
 
 module.exports = {
+
+    // not routes: exposed for tests/unit/sessionsCleanup.test.js
+    _internals: { outputForResponse, sendOutputWithCount },
 
     // The client of a streamed mapping (config.waitForFeedback) has stored a part and lets the session go on.
     // ?id=<outputId>&part=<n>: the highest part acknowledged is kept, so a repeated feedback (a client retry after
@@ -83,9 +139,14 @@ module.exports = {
             if (message == "delete") {
                 logger.info("Deleting session ", id)
                 //this[id] = null
-                if (!req.query.streamMode) {
-                    let outputFile = ((req.body.config.mappingReport !== false && globalConfig.mappingReport) || !res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"]) ? res.dmm.outputFile : res.dmm.outputFile.slice(0, res.dmm.outputFile.length - 1)
-                    res.send(outputFile);
+                if (!req.query.streamMode && !responseSent) {
+                    try {
+                        sendOutputWithCount(res, outputForResponse(res, req.body.config))
+                    } catch (error) { // a throw here would end up swallowed upstream and leave the client hanging
+                        logger.error(error)
+                        if (!res.headersSent)
+                            res.status(500).send(error.toString())
+                    }
                     responseSent = true
                 }
                 /*Session.insertMany({ sessionId: id }).then(result => {
@@ -109,9 +170,7 @@ module.exports = {
                 logger.info("Not recognized message for session ", id, ": ", message)
                 //this[id] = null
                 if (!responseSent) {
-                    let outputFile = ((req.body.config.mappingReport !== false && globalConfig.mappingReport) || !res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"]) ? res.dmm.outputFile : res.dmm.outputFile.slice(0, res.dmm.outputFile.length - 1)
-                    outputFile.push(message)
-                    res.send(outputFile);
+                    sendOutputWithCount(res, outputForResponse(res, req.body.config).concat([message]))
                     responseSent = true
                 }
                 else {
@@ -144,10 +203,12 @@ module.exports = {
             function deleteSession(error) {
                 logger.info("Emitting delete for session ", id)
                 rememberEndedSession(id, res.dmm?.config, error)
+                res.dmm.sessionClosed = true
+                utils.markSessionEnded(id)
                 process.dataModelMapper.map = undefined
                 process.dataModelMapper.resetConfig = undefined
                 if (error)
-                    emitter.emit('message', "error" + error.toString())
+                    emitter.emit('message', "error" + errorText(error))
                 else
                     emitter.emit('message', "delete");
             }
@@ -157,6 +218,7 @@ module.exports = {
                 id
             ] = { res }//TODO .push instead?
             res.dmm = { outputID: id }
+            utils.markSessionActive(id)
             res.dmm.deleteSession = deleteSession
             if (req.query.streamMode && !responseSent) {
                 res.send({ id })
@@ -168,6 +230,11 @@ module.exports = {
                 res.status(404).send(process.dataModelMapper.setupError + ".\nMaybe the files name you specified are not correct.")
                 responseSent = true
             }
+            // In streamMode the answer ({ id }) is already gone, so the block above does nothing: the session was never
+            // closed and stayed "starting" in GET /reportSync, the client polling until its own timeout (30 min for the
+            // Source-Connector). Ending it with the error makes /reportSync answer completed / error at once.
+            if (process.dataModelMapper.setupError && !res.dmm.sessionClosed)
+                deleteSession(process.dataModelMapper.setupError)
         }
         catch (error) {
             //TODO here should be catched errors from process.js too. Actually there is a workaround in process.js with res.status(500) but it should be fixed properly. The error was genereted from mapHandler
@@ -184,6 +251,14 @@ module.exports = {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
+            // e.g. the dataset download failing (404 from Eurostat): with streamMode the session was left "starting"
+            // forever in GET /reportSync. Closed here with the error (after the answer above, so nothing is sent twice).
+            if (res.dmm?.deleteSession && !res.dmm.sessionClosed)
+                try {
+                    res.dmm.deleteSession(error.response ? new Error(`${error.message}: ${error.config?.url}`) : error)
+                } catch (closeError) {
+                    logger.error(closeError)
+                }
         }
         process.dataModelMapper.setupError = null
         logger.info("controller.parse end");
@@ -213,6 +288,13 @@ module.exports = {
             if (req.query.id === "undefined" && req.query.lastId === "undefined" || !req.query.id)
                 return res.status(400).send("id and lastId query parameters are required")
             logger.debug("Fetching output for session ", req.query.id, " with lastId ", req.query.lastId)
+            // A part is readable only once it is completely written (partsWritten is set after insertMany / writeFileSync).
+            // Read while being written, MongoDB gave the rows inserted so far (64 of 500), the client acknowledged them
+            // as a whole part and from then on its feedback ran one part ahead of the mapper (waitForFeedback no longer
+            // held anything back); the filesystem could give a truncated JSON. Ended sessions have all their parts.
+            const runningConfig = this[req.query.id]?.res?.dmm?.config
+            if (runningConfig && req.query.index + 1 > Number(runningConfig.partsWritten || 0))
+                return res.send([])
             if (req.query.lastId != "undefined" || req.query.index === 0 || !globalConfig.sessionLocation.mongo)
                 if (globalConfig.sessionLocation.mongo)
                     return res.send(await service.getOutput(req.query.id, req.query.lastId, parseInt(req.query.index)))
@@ -326,16 +408,31 @@ module.exports = {
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
         let end = false
+        req.on("close", () => { end = true }) // the GUI closed the EventSource: stop polling the session
         while (!end) {
             await common.sleep(1000, "Report")
             //const intervalId = setInterval(() => {
 
-            if (!this[req.query.id]) {
+            const ended = endedSessions.get(req.query.id)
+            if (!this[req.query.id] && ended?.status === "error") {
+                // the session file is not written when the mapping fails: without this the GUI got "Strange, no data"
+                res.write(`data: ${JSON.stringify({ message: { error: ended.error, MAPPING_REPORT: ended.MAPPING_REPORT } })}\n\n`)
+                res.write(`data: ${JSON.stringify({ close: "now closing" })}\n\n`)
+                res.end()
+                end = true
+            }
+            else if (!this[req.query.id]) {
                 let output, jsonOutput //JSON.parse(await new Promise(function (resolve, reject) {
+                const sessionFile = "./output/output" + req.query.id + ".json"
                 try {
                     //resolve(
-                    output = fs.readFileSync("./output/output" + req.query.id + ".json", 'utf-8')
-                    jsonOutput = JSON.parse(output)//);
+                    // the file is there only with sessionLocation.filesystem: read it only then, MongoDB below otherwise
+                    if (!globalConfig.sessionLocation?.mongo || fs.existsSync(sessionFile)) {
+                        output = fs.readFileSync(sessionFile, 'utf-8')
+                        jsonOutput = JSON.parse(output)//);
+                    }
+                    else
+                        jsonOutput = { outputFile: await outputFromMongoSession(req.query.id) }
                 }
                 catch (error) {
                     logger.error(error)
@@ -359,8 +456,11 @@ module.exports = {
             }
             else {
                 let config = this[req.query.id]?.res.dmm.config
-                if (!config)
-                    res.write(JSON.stringify({ data: "No data" }))
+                if (!config) // still downloading / setting up
+                    // It was written without the "data: " field and the blank line that end an SSE event: the
+                    // EventSource glued it to the next event, which it then could not recognize either, and the
+                    // GUI lost the final output of any mapping whose source took more than a second to arrive.
+                    res.write(`data: ${JSON.stringify({ message: { status: "starting", MAPPING_REPORT: buildMappingReport(null, false) } })}\n\n`)
                 else {
                     let message = {
                         MAPPING_REPORT: buildMappingReport(config, false),
@@ -396,8 +496,13 @@ module.exports = {
                 logger.info("Deleting session ", id)
                 //this[id] = null
                 if (!req.query.streamMode && !responseSent) {
-                    let outputFile = ((req.body.config.mappingReport !== false && globalConfig.mappingReport) || !res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"]) ? res.dmm.outputFile : res.dmm.outputFile.slice(0, res.dmm.outputFile.length - 1)
-                    res.send(outputFile);
+                    try {
+                        sendOutputWithCount(res, outputForResponse(res, req.body.config))
+                    } catch (error) { // a throw here would end up swallowed upstream and leave the client hanging
+                        logger.error(error)
+                        if (!res.headersSent)
+                            res.status(500).send(error.toString())
+                    }
                     responseSent = true
                 }
                 /*Session.insertMany({ sessionId: id }).then(result => {
@@ -421,8 +526,7 @@ module.exports = {
                 logger.info("Not recognized message for session ", id, ": ", message)
                 //this[id] = null
                 if (!responseSent) {
-                    let outputFile = ((req.body.config.mappingReport !== false && globalConfig.mappingReport) || !res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"]) ? res.dmm.outputFile : res.dmm.outputFile.slice(0, res.dmm.outputFile.length - 1)
-                    res.send(outputFile);
+                    sendOutputWithCount(res, outputForResponse(res, req.body.config))
                     responseSent = true
                 }
                 else {
@@ -439,7 +543,7 @@ module.exports = {
             if (error.response) {
                 logger.error(error.response.data)
                 logger.error(error.request)
-                if (responseSent) {
+                if (!req.query.streamMode && !responseSent) { // was `if (responseSent)`: answered only when it could not
                     res.status(error.response.status).send(error.response.data)
                     responseSent = true
                 }
@@ -454,10 +558,12 @@ module.exports = {
             function deleteSession(error) {
                 logger.info("Emitting delete for session ", id)
                 rememberEndedSession(id, res.dmm?.config, error)
+                res.dmm.sessionClosed = true
+                utils.markSessionEnded(id)
                 process.dataModelMapper.map = undefined
                 process.dataModelMapper.resetConfig = undefined
                 if (error)
-                    emitter.emit('message', "error" + error.toString())
+                    emitter.emit('message', "error" + errorText(error))
                 else
                     emitter.emit('message', "delete");
             }
@@ -467,6 +573,7 @@ module.exports = {
                 id
             ] = { res }//TODO .push instead?
             res.dmm = { outputID: id }
+            utils.markSessionActive(id)
             res.dmm.deleteSession = deleteSession
             if (req.query.streamMode && !responseSent) {
                 res.send({ id })
@@ -478,6 +585,11 @@ module.exports = {
                 res.status(404).send(process.dataModelMapper.setupError + ".\nMaybe the files name you specified are not correct.")
                 responseSent = true
             }
+            // In streamMode the answer ({ id }) is already gone, so the block above does nothing: the session was never
+            // closed and stayed "starting" in GET /reportSync, the client polling until its own timeout (30 min for the
+            // Source-Connector). Ending it with the error makes /reportSync answer completed / error at once.
+            if (process.dataModelMapper.setupError && !res.dmm.sessionClosed)
+                deleteSession(process.dataModelMapper.setupError)
         }
         catch (error) {
             //TODO here should be catched errors from process.js too. Actually there is a workaround in process.js with res.status(500) but it should be fixed properly. The error was genereted from mapHandler
@@ -494,6 +606,14 @@ module.exports = {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
+            // e.g. the dataset download failing (404 from Eurostat): with streamMode the session was left "starting"
+            // forever in GET /reportSync. Closed here with the error (after the answer above, so nothing is sent twice).
+            if (res.dmm?.deleteSession && !res.dmm.sessionClosed)
+                try {
+                    res.dmm.deleteSession(error.response ? new Error(`${error.message}: ${error.config?.url}`) : error)
+                } catch (closeError) {
+                    logger.error(closeError)
+                }
         }
         process.dataModelMapper.setupError = null
         logger.info("controller.mapData end");

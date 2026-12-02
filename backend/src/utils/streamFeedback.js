@@ -43,12 +43,35 @@ function emptyAckedPart(id, part, config) {
     return
   const file = "./output/" + id + "/" + part + ".json"
   try {
-    if (fs.existsSync(file))
+    if (fs.existsSync(file)) {
+      const size = fs.statSync(file).size
       fs.writeFileSync(file, "[]", "utf8")
+      config.outputBytesStored = Math.max(0, Number(config.outputBytesStored || 0) - size + 2)
+    }
   } catch (error) {
     // the data is already stored by the client: a part left on disk is only space, not a reason to fail
     logger.warn(`Session ${id}: could not empty acknowledged part ${part}:`, error.message)
   }
 }
 
-module.exports = { waitForFeedback }
+// Task: an output requested asynchronously (streamMode) that grows beyond the configured maximum
+// (fileMaxStorageMB with sessionLocation.filesystem, mongoMaxStorageMB with mongo only). Decided behaviour:
+// the mapping goes on and its output is never removed by the cleanup while the session runs (utils.js,
+// activeSessions), but it is logged, once per session, so an unexpected cleanup of the other sessions has an
+// explanation. Only the space still taken counts: parts emptied by deleteAckedParts are subtracted.
+// Called by both flushRows after writing a part; bytes = size of the part just written.
+function noteOutputPartWritten(id, part, bytes, config) {
+  if (!config)
+    return
+  config.outputBytesStored = Number(config.outputBytesStored || 0) + Number(bytes || 0)
+  const maxMB = config.sessionLocation?.filesystem ? (config.fileMaxStorageMB || 500) : (config.mongoMaxStorageMB || 500)
+  const storedMB = config.outputBytesStored / (1024 * 1024)
+  if (storedMB > maxMB && !config.outputOverLimitWarned) {
+    config.outputOverLimitWarned = true
+    logger.warn(`Session ${id}: after part ${part} its output takes ${storedMB.toFixed(1)} MB, above the configured ` +
+      `maximum of ${maxMB} MB (${config.sessionLocation?.filesystem ? "fileMaxStorageMB" : "mongoMaxStorageMB"}). ` +
+      `The mapping goes on and this output is kept until the session ends; the cleanup will free other sessions instead.`)
+  }
+}
+
+module.exports = { waitForFeedback, noteOutputPartWritten }

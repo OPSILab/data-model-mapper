@@ -144,7 +144,11 @@ var config = {
     /*********************************************************************/
     
     decodeOptions: {
-        sdmxTryEurostatFlow: true 
+        sdmxTryEurostatFlow: true,
+        // Eurostat may answer a data query asynchronously (a "queued" SOAP envelope): the mapper asks for the status every
+        // pollIntervalMs and downloads the data once AVAILABLE, for at most timeoutMs, then the session ends with an error.
+        // Keep timeoutMs below dmmNoProgressTimeoutMs of the Source-Connector (30 min), which waits meanwhile.
+        eurostatAsync: { pollIntervalMs: 10000, timeoutMs: 1200000 }
     }
 
 };

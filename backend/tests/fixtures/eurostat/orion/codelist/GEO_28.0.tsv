@@ -1,0 +1,1195 @@
+EUR	Europe
+EU	European Union (EU6-1958, EU9-1973, EU10-1981, EU12-1986, EU15-1995, EU25-2004, EU27-2007, EU28-2013, EU27-2020)
+EU27_2020	European Union - 27 countries (from 2020)
+EA	Euro area (EA11-1999, EA12-2001, EA13-2007, EA15-2008, EA16-2009, EA17-2011, EA18-2014, EA19-2015, EA20-2023, EA21-2026)
+BE	Belgium
+BE1	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE10	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE100	Arr. de Bruxelles-Capitale/Arr. Brussel-Hoofdstad
+BE2	Vlaams Gewest
+BE21	Prov. Antwerpen
+BE211	Arr. Antwerpen
+BE212	Arr. Mechelen
+BE213	Arr. Turnhout
+BE22	Prov. Limburg (BE)
+BE221	Arr. Hasselt (NUTS 2016)
+BE222	Arr. Maaseik (NUTS 2016)
+BE223	Arr. Tongeren
+BE224	Arr. Hasselt
+BE225	Arr. Maaseik
+BE23	Prov. Oost-Vlaanderen
+BE231	Arr. Aalst
+BE232	Arr. Dendermonde
+BE233	Arr. Eeklo
+BE234	Arr. Gent
+BE235	Arr. Oudenaarde
+BE236	Arr. Sint-Niklaas
+BE24	Prov. Vlaams-Brabant
+BE241	Arr. Halle-Vilvoorde
+BE242	Arr. Leuven
+BE25	Prov. West-Vlaanderen
+BE251	Arr. Brugge
+BE252	Arr. Diksmuide
+BE253	Arr. Ieper
+BE254	Arr. Kortrijk
+BE255	Arr. Oostende
+BE256	Arr. Roeselare
+BE257	Arr. Tielt
+BE258	Arr. Veurne
+BE3	Région wallonne
+BE31	Prov. Brabant wallon
+BE310	Arr. Nivelles
+BE32	Prov. Hainaut
+BE323	Arr. Mons
+BE328	Arr. Tournai-Mouscron
+BE329	Arr. La Louvière
+BE32A	Arr. Ath
+BE32B	Arr. Charleroi
+BE32C	Arr. Soignies
+BE32D	Arr. Thuin
+BE33	Prov. Liège
+BE331	Arr. Huy
+BE332	Arr. Liège
+BE334	Arr. Waremme
+BE335	Arr. Verviers — communes francophones
+BE336	Bezirk Verviers — Deutschsprachige Gemeinschaft
+BE34	Prov. Luxembourg (BE)
+BE341	Arr. Arlon
+BE342	Arr. Bastogne
+BE343	Arr. Marche-en-Famenne
+BE344	Arr. Neufchâteau
+BE345	Arr. Virton
+BE35	Prov. Namur
+BE351	Arr. Dinant
+BE352	Arr. Namur
+BE353	Arr. Philippeville
+BEZ	Extra-Regio NUTS 1
+BEZZ	Extra-Regio NUTS 2
+BEZZZ	Extra-Regio NUTS 3
+BG	Bulgaria
+BG3	Severna i Yugoiztochna Bulgaria
+BG31	Severozapaden
+BG311	Vidin
+BG312	Montana
+BG313	Vratsa
+BG314	Pleven
+BG315	Lovech
+BG32	Severen tsentralen
+BG321	Veliko Tarnovo
+BG322	Gabrovo
+BG323	Ruse
+BG324	Razgrad
+BG325	Silistra
+BG33	Severoiztochen
+BG331	Varna
+BG332	Dobrich
+BG333	Shumen
+BG334	Targovishte
+BG34	Yugoiztochen
+BG341	Burgas
+BG342	Sliven
+BG343	Yambol
+BG344	Stara Zagora
+BG4	Yugozapadna i Yuzhna tsentralna Bulgaria
+BG41	Yugozapaden
+BG411	Sofia (stolitsa)
+BG412	Sofia
+BG413	Blagoevgrad
+BG414	Pernik
+BG415	Kyustendil
+BG42	Yuzhen tsentralen
+BG421	Plovdiv
+BG422	Haskovo
+BG423	Pazardzhik
+BG424	Smolyan
+BG425	Kardzhali
+BGZ	Extra-Regio NUTS 1
+BGZZ	Extra-Regio NUTS 2
+BGZZZ	Extra-Regio NUTS 3
+CZ	Czechia
+CZ0	Česko
+CZ01	Praha
+CZ010	Hlavní město Praha
+CZ02	Střední Čechy
+CZ020	Středočeský kraj
+CZ03	Jihozápad
+CZ031	Jihočeský kraj
+CZ032	Plzeňský kraj
+CZ04	Severozápad
+CZ041	Karlovarský kraj
+CZ042	Ústecký kraj
+CZ05	Severovýchod
+CZ051	Liberecký kraj
+CZ052	Královéhradecký kraj
+CZ053	Pardubický kraj
+CZ06	Jihovýchod
+CZ063	Kraj Vysočina
+CZ064	Jihomoravský kraj
+CZ07	Střední Morava
+CZ071	Olomoucký kraj
+CZ072	Zlínský kraj
+CZ08	Moravskoslezsko
+CZ080	Moravskoslezský kraj
+CZZ	Extra-Regio NUTS 1
+CZZZ	Extra-Regio NUTS 2
+CZZZZ	Extra-Regio NUTS 3
+DK	Denmark
+DK0	Danmark
+DK01	Hovedstaden
+DK011	Byen København
+DK012	Københavns omegn
+DK013	Nordsjælland
+DK014	Bornholm
+DK02	Sjælland
+DK021	Østsjælland
+DK022	Vest- og Sydsjælland
+DK03	Syddanmark
+DK031	Fyn
+DK032	Sydjylland
+DK04	Midtjylland
+DK041	Vestjylland
+DK042	Østjylland
+DK05	Nordjylland
+DK050	Nordjylland
+DKZ	Extra-Regio NUTS 1
+DKZZ	Extra-Regio NUTS 2
+DKZZZ	Extra-Regio NUTS 3
+DE	Germany
+DE1	Baden-Württemberg
+DE11	Stuttgart
+DE111	Stuttgart, Stadtkreis
+DE112	Böblingen
+DE113	Esslingen
+DE114	Göppingen
+DE115	Ludwigsburg
+DE116	Rems-Murr-Kreis
+DE117	Heilbronn, Stadtkreis
+DE118	Heilbronn, Landkreis
+DE119	Hohenlohekreis
+DE11A	Schwäbisch Hall
+DE11B	Main-Tauber-Kreis
+DE11C	Heidenheim
+DE11D	Ostalbkreis
+DE12	Karlsruhe
+DE121	Baden-Baden, Stadtkreis
+DE122	Karlsruhe, Stadtkreis
+DE123	Karlsruhe, Landkreis
+DE124	Rastatt
+DE125	Heidelberg, Stadtkreis
+DE126	Mannheim, Stadtkreis
+DE127	Neckar-Odenwald-Kreis
+DE128	Rhein-Neckar-Kreis
+DE129	Pforzheim, Stadtkreis
+DE12A	Calw
+DE12B	Enzkreis
+DE12C	Freudenstadt
+DE13	Freiburg
+DE131	Freiburg im Breisgau, Stadtkreis
+DE132	Breisgau-Hochschwarzwald
+DE133	Emmendingen
+DE134	Ortenaukreis
+DE135	Rottweil
+DE136	Schwarzwald-Baar-Kreis
+DE137	Tuttlingen
+DE138	Konstanz
+DE139	Lörrach
+DE13A	Waldshut
+DE14	Tübingen
+DE141	Reutlingen
+DE142	Tübingen, Landkreis
+DE143	Zollernalbkreis
+DE144	Ulm, Stadtkreis
+DE145	Alb-Donau-Kreis
+DE146	Biberach
+DE147	Bodenseekreis
+DE148	Ravensburg
+DE149	Sigmaringen
+DE2	Bayern
+DE21	Oberbayern
+DE211	Ingolstadt, Kreisfreie Stadt
+DE212	München, Kreisfreie Stadt
+DE213	Rosenheim, Kreisfreie Stadt
+DE214	Altötting
+DE215	Berchtesgadener Land
+DE216	Bad Tölz-Wolfratshausen
+DE217	Dachau
+DE218	Ebersberg
+DE219	Eichstätt
+DE21A	Erding
+DE21B	Freising
+DE21C	Fürstenfeldbruck
+DE21D	Garmisch-Partenkirchen
+DE21E	Landsberg am Lech
+DE21F	Miesbach
+DE21G	Mühldorf a. Inn
+DE21H	München, Landkreis
+DE21I	Neuburg-Schrobenhausen
+DE21J	Pfaffenhofen a. d. Ilm
+DE21K	Rosenheim, Landkreis
+DE21L	Starnberg
+DE21M	Traunstein
+DE21N	Weilheim-Schongau
+DE22	Niederbayern
+DE221	Landshut, Kreisfreie Stadt
+DE222	Passau, Kreisfreie Stadt
+DE223	Straubing, Kreisfreie Stadt
+DE224	Deggendorf
+DE225	Freyung-Grafenau
+DE226	Kelheim
+DE227	Landshut, Landkreis
+DE228	Passau, Landkreis
+DE229	Regen
+DE22A	Rottal-Inn
+DE22B	Straubing-Bogen
+DE22C	Dingolfing-Landau
+DE23	Oberpfalz
+DE231	Amberg, Kreisfreie Stadt
+DE232	Regensburg, Kreisfreie Stadt
+DE233	Weiden i. d. Opf, Kreisfreie Stadt
+DE234	Amberg-Sulzbach
+DE235	Cham
+DE236	Neumarkt i. d. OPf.
+DE237	Neustadt a. d. Waldnaab
+DE238	Regensburg, Landkreis
+DE239	Schwandorf
+DE23A	Tirschenreuth
+DE24	Oberfranken
+DE241	Bamberg, Kreisfreie Stadt
+DE242	Bayreuth, Kreisfreie Stadt
+DE243	Coburg, Kreisfreie Stadt
+DE244	Hof, Kreisfreie Stadt
+DE245	Bamberg, Landkreis
+DE246	Bayreuth, Landkreis
+DE247	Coburg, Landkreis
+DE248	Forchheim
+DE249	Hof, Landkreis
+DE24A	Kronach
+DE24B	Kulmbach
+DE24C	Lichtenfels
+DE24D	Wunsiedel i. Fichtelgebirge
+DE25	Mittelfranken
+DE251	Ansbach, Kreisfreie Stadt
+DE252	Erlangen, Kreisfreie Stadt
+DE253	Fürth, Kreisfreie Stadt
+DE254	Nürnberg, Kreisfreie Stadt
+DE255	Schwabach, Kreisfreie Stadt
+DE256	Ansbach, Landkreis
+DE257	Erlangen-Höchstadt
+DE258	Fürth, Landkreis
+DE259	Nürnberger Land
+DE25A	Neustadt a. d. Aisch-Bad Windsheim
+DE25B	Roth
+DE25C	Weißenburg-Gunzenhausen
+DE26	Unterfranken
+DE261	Aschaffenburg, Kreisfreie Stadt
+DE262	Schweinfurt, Kreisfreie Stadt
+DE263	Würzburg, Kreisfreie Stadt
+DE264	Aschaffenburg, Landkreis
+DE265	Bad Kissingen
+DE266	Rhön-Grabfeld
+DE267	Haßberge
+DE268	Kitzingen
+DE269	Miltenberg
+DE26A	Main-Spessart
+DE26B	Schweinfurt, Landkreis
+DE26C	Würzburg, Landkreis
+DE27	Schwaben
+DE271	Augsburg, Kreisfreie Stadt
+DE272	Kaufbeuren, Kreisfreie Stadt
+DE273	Kempten (Allgäu), Kreisfreie Stadt
+DE274	Memmingen, Kreisfreie Stadt
+DE275	Aichach-Friedberg
+DE276	Augsburg, Landkreis
+DE277	Dillingen a.d. Donau
+DE278	Günzburg
+DE279	Neu-Ulm
+DE27A	Lindau (Bodensee)
+DE27B	Ostallgäu
+DE27C	Unterallgäu
+DE27D	Donau-Ries
+DE27E	Oberallgäu
+DE3	Berlin
+DE30	Berlin
+DE300	Berlin
+DE4	Brandenburg
+DE40	Brandenburg
+DE401	Brandenburg an der Havel, Kreisfreie Stadt
+DE402	Cottbus, Kreisfreie Stadt
+DE403	Frankfurt (Oder), Kreisfreie Stadt
+DE404	Potsdam, Kreisfreie Stadt
+DE405	Barnim
+DE406	Dahme-Spreewald
+DE407	Elbe-Elster
+DE408	Havelland
+DE409	Märkisch-Oderland
+DE40A	Oberhavel
+DE40B	Oberspreewald-Lausitz
+DE40C	Oder-Spree
+DE40D	Ostprignitz-Ruppin
+DE40E	Potsdam-Mittelmark
+DE40F	Prignitz
+DE40G	Spree-Neiße
+DE40H	Teltow-Fläming
+DE40I	Uckermark
+DE41	Brandenburg - Nordost (NUTS 2006)
+DE5	Bremen
+DE50	Bremen
+DE501	Bremen, Kreisfreie Stadt
+DE502	Bremerhaven, Kreisfreie Stadt
+DE6	Hamburg
+DE60	Hamburg
+DE600	Hamburg
+DE7	Hessen
+DE71	Darmstadt
+DE711	Darmstadt, Kreisfreie Stadt
+DE712	Frankfurt am Main, Kreisfreie Stadt
+DE713	Offenbach am Main, Kreisfreie Stadt
+DE714	Wiesbaden, Kreisfreie Stadt
+DE715	Bergstraße
+DE716	Darmstadt-Dieburg
+DE717	Groß-Gerau
+DE718	Hochtaunuskreis
+DE719	Main-Kinzig-Kreis
+DE71A	Main-Taunus-Kreis
+DE71B	Odenwaldkreis
+DE71C	Offenbach, Landkreis
+DE71D	Rheingau-Taunus-Kreis
+DE71E	Wetteraukreis
+DE72	Gießen
+DE721	Gießen, Landkreis
+DE722	Lahn-Dill-Kreis
+DE723	Limburg-Weilburg
+DE724	Marburg-Biedenkopf
+DE725	Vogelsbergkreis
+DE73	Kassel
+DE731	Kassel, Kreisfreie Stadt
+DE732	Fulda
+DE733	Hersfeld-Rotenburg
+DE734	Kassel, Landkreis
+DE735	Schwalm-Eder-Kreis
+DE736	Waldeck-Frankenberg
+DE737	Werra-Meißner-Kreis
+DE8	Mecklenburg-Vorpommern
+DE80	Mecklenburg-Vorpommern
+DE803	Rostock, Kreisfreie Stadt
+DE804	Schwerin, Kreisfreie Stadt
+DE80J	Mecklenburgische Seenplatte
+DE80K	Landkreis Rostock
+DE80L	Vorpommern-Rügen
+DE80M	Nordwestmecklenburg
+DE80N	Vorpommern-Greifswald
+DE80O	Ludwigslust-Parchim
+DE9	Niedersachsen
+DE91	Braunschweig
+DE911	Braunschweig, Kreisfreie Stadt
+DE912	Salzgitter, Kreisfreie Stadt
+DE913	Wolfsburg, Kreisfreie Stadt
+DE914	Gifhorn
+DE916	Goslar
+DE917	Helmstedt
+DE918	Northeim
+DE91A	Peine
+DE91B	Wolfenbüttel
+DE91C	Göttingen
+DE92	Hannover
+DE922	Diepholz
+DE923	Hameln-Pyrmont
+DE925	Hildesheim
+DE926	Holzminden
+DE927	Nienburg (Weser)
+DE928	Schaumburg
+DE929	Region Hannover
+DE93	Lüneburg
+DE931	Celle
+DE932	Cuxhaven
+DE933	Harburg
+DE934	Lüchow-Dannenberg
+DE935	Lüneburg, Landkreis
+DE936	Osterholz
+DE937	Rotenburg (Wümme)
+DE938	Heidekreis
+DE939	Stade
+DE93A	Uelzen
+DE93B	Verden
+DE94	Weser-Ems
+DE941	Delmenhorst, Kreisfreie Stadt
+DE942	Emden, Kreisfreie Stadt
+DE943	Oldenburg (Oldenburg), Kreisfreie Stadt
+DE944	Osnabrück, Kreisfreie Stadt
+DE945	Wilhelmshaven, Kreisfreie Stadt
+DE946	Ammerland
+DE947	Aurich
+DE948	Cloppenburg
+DE949	Emsland
+DE94A	Friesland (DE)
+DE94B	Grafschaft Bentheim
+DE94C	Leer
+DE94D	Oldenburg, Landkreis
+DE94E	Osnabrück, Landkreis
+DE94F	Vechta
+DE94G	Wesermarsch
+DE94H	Wittmund
+DEA	Nordrhein-Westfalen
+DEA1	Düsseldorf
+DEA11	Düsseldorf, Kreisfreie Stadt
+DEA12	Duisburg, Kreisfreie Stadt
+DEA13	Essen, Kreisfreie Stadt
+DEA14	Krefeld, Kreisfreie Stadt
+DEA15	Mönchengladbach, Kreisfreie Stadt
+DEA16	Mülheim an der Ruhr, Kreisfreie Stadt
+DEA17	Oberhausen, Kreisfreie Stadt
+DEA18	Remscheid, Kreisfreie Stadt
+DEA19	Solingen, Kreisfreie Stadt
+DEA1A	Wuppertal, Kreisfreie Stadt
+DEA1B	Kleve
+DEA1C	Mettmann
+DEA1D	Rhein-Kreis Neuss
+DEA1E	Viersen
+DEA1F	Wesel
+DEA2	Köln
+DEA22	Bonn, Kreisfreie Stadt
+DEA23	Köln, Kreisfreie Stadt
+DEA24	Leverkusen, Kreisfreie Stadt
+DEA26	Düren
+DEA27	Rhein-Erft-Kreis
+DEA28	Euskirchen
+DEA29	Heinsberg
+DEA2A	Oberbergischer Kreis
+DEA2B	Rheinisch-Bergischer Kreis
+DEA2C	Rhein-Sieg-Kreis
+DEA2D	Städteregion Aachen
+DEA3	Münster
+DEA31	Bottrop, Kreisfreie Stadt
+DEA32	Gelsenkirchen, Kreisfreie Stadt
+DEA33	Münster, Kreisfreie Stadt
+DEA34	Borken
+DEA35	Coesfeld
+DEA36	Recklinghausen
+DEA37	Steinfurt
+DEA38	Warendorf
+DEA4	Detmold
+DEA41	Bielefeld, Kreisfreie Stadt
+DEA42	Gütersloh
+DEA43	Herford
+DEA44	Höxter
+DEA45	Lippe
+DEA46	Minden-Lübbecke
+DEA47	Paderborn
+DEA5	Arnsberg
+DEA51	Bochum, Kreisfreie Stadt
+DEA52	Dortmund, Kreisfreie Stadt
+DEA53	Hagen, Kreisfreie Stadt
+DEA54	Hamm, Kreisfreie Stadt
+DEA55	Herne, Kreisfreie Stadt
+DEA56	Ennepe-Ruhr-Kreis
+DEA57	Hochsauerlandkreis
+DEA58	Märkischer Kreis
+DEA59	Olpe
+DEA5A	Siegen-Wittgenstein
+DEA5B	Soest
+DEA5C	Unna
+DEB	Rheinland-Pfalz
+DEB1	Koblenz
+DEB11	Koblenz, Kreisfreie Stadt
+DEB12	Ahrweiler
+DEB13	Altenkirchen (Westerwald)
+DEB14	Bad Kreuznach
+DEB15	Birkenfeld
+DEB17	Mayen-Koblenz
+DEB18	Neuwied
+DEB1A	Rhein-Lahn-Kreis
+DEB1B	Westerwaldkreis
+DEB1C	Cochem-Zell
+DEB1D	Rhein-Hunsrück-Kreis
+DEB2	Trier
+DEB21	Trier, Kreisfreie Stadt
+DEB22	Bernkastel-Wittlich
+DEB23	Eifelkreis Bitburg-Prüm
+DEB24	Vulkaneifel
+DEB25	Trier-Saarburg
+DEB3	Rheinhessen-Pfalz
+DEB31	Frankenthal (Pfalz), Kreisfreie Stadt
+DEB32	Kaiserslautern, Kreisfreie Stadt
+DEB33	Landau in der Pfalz, Kreisfreie Stadt
+DEB34	Ludwigshafen am Rhein, Kreisfreie Stadt
+DEB35	Mainz, Kreisfreie Stadt
+DEB36	Neustadt an der Weinstraße, Kreisfreie Stadt
+DEB37	Pirmasens, Kreisfreie Stadt
+DEB38	Speyer, Kreisfreie Stadt
+DEB39	Worms, Kreisfreie Stadt
+DEB3A	Zweibrücken, Kreisfreie Stadt
+DEB3B	Alzey-Worms
+DEB3C	Bad Dürkheim
+DEB3D	Donnersbergkreis
+DEB3E	Germersheim
+DEB3F	Kaiserslautern, Landkreis
+DEB3G	Kusel
+DEB3H	Südliche Weinstraße
+DEB3I	Rhein-Pfalz-Kreis
+DEB3J	Mainz-Bingen
+DEB3K	Südwestpfalz
+DEC	Saarland
+DEC0	Saarland
+DEC01	Regionalverband Saarbrücken
+DEC02	Merzig-Wadern
+DEC03	Neunkirchen
+DEC04	Saarlouis
+DEC05	Saarpfalz-Kreis
+DEC06	St. Wendel
+DED	Sachsen
+DED2	Dresden
+DED21	Dresden, Kreisfreie Stadt
+DED2C	Bautzen
+DED2D	Görlitz
+DED2E	Meißen
+DED2F	Sächsische Schweiz-Osterzgebirge
+DED4	Chemnitz
+DED41	Chemnitz, Kreisfreie Stadt
+DED42	Erzgebirgskreis
+DED43	Mittelsachsen
+DED44	Vogtlandkreis
+DED45	Zwickau
+DED5	Leipzig
+DED51	Leipzig, Kreisfreie Stadt
+DED52	Leipzig
+DED53	Nordsachsen
+DEE	Sachsen-Anhalt
+DEE0	Sachsen-Anhalt
+DEE01	Dessau-Roßlau, Kreisfreie Stadt
+DEE02	Halle (Saale), Kreisfreie Stadt
+DEE03	Magdeburg, Kreisfreie Stadt
+DEE04	Altmarkkreis Salzwedel
+DEE05	Anhalt-Bitterfeld
+DEE06	Jerichower Land
+DEE07	Börde
+DEE08	Burgenlandkreis
+DEE09	Harz
+DEE0A	Mansfeld-Südharz
+DEE0B	Saalekreis
+DEE0C	Salzlandkreis
+DEE0D	Stendal
+DEE0E	Wittenberg
+DEF	Schleswig-Holstein
+DEF0	Schleswig-Holstein
+DEF01	Flensburg, Kreisfreie Stadt
+DEF02	Kiel, Kreisfreie Stadt
+DEF03	Lübeck, Kreisfreie Stadt
+DEF04	Neumünster, Kreisfreie Stadt
+DEF05	Dithmarschen
+DEF06	Herzogtum Lauenburg
+DEF07	Nordfriesland
+DEF08	Ostholstein
+DEF09	Pinneberg
+DEF0A	Plön
+DEF0B	Rendsburg-Eckernförde
+DEF0C	Schleswig-Flensburg
+DEF0D	Segeberg
+DEF0E	Steinburg
+DEF0F	Stormarn
+DEG	Thüringen
+DEG0	Thüringen
+DEG01	Erfurt, Kreisfreie Stadt
+DEG02	Gera, Kreisfreie Stadt
+DEG03	Jena, Kreisfreie Stadt
+DEG04	Suhl, Kreisfreie Stadt (NUTS 2021)
+DEG05	Weimar, Kreisfreie Stadt
+DEG06	Eichsfeld
+DEG07	Nordhausen
+DEG09	Unstrut-Hainich-Kreis
+DEG0A	Kyffhäuserkreis
+DEG0B	Schmalkalden-Meiningen (NUTS 2021)
+DEG0C	Gotha
+DEG0D	Sömmerda
+DEG0E	Hildburghausen
+DEG0F	Ilm-Kreis (NUTS 2021)
+DEG0G	Weimarer Land
+DEG0H	Sonneberg (NUTS 2021)
+DEG0I	Saalfeld-Rudolstadt (NUTS 2021)
+DEG0J	Saale-Holzland-Kreis
+DEG0K	Saale-Orla-Kreis
+DEG0L	Greiz
+DEG0M	Altenburger Land
+DEG0N	Eisenach, Kreisfreie Stadt (NUTS 2021)
+DEG0P	Wartburgkreis (NUTS 2021)
+DEZ	Extra-Regio NUTS 1
+DEZZ	Extra-Regio NUTS 2
+DEZZZ	Extra-Regio NUTS 3
+EE	Estonia
+EE0	Eesti
+EE00	Eesti
+EE001	Põhja-Eesti
+EE004	Lääne-Eesti
+EE008	Lõuna-Eesti
+EE009	Kesk-Eesti
+EE00A	Kirde-Eesti
+EEZ	Extra-Regio NUTS 1
+EEZZ	Extra-Regio NUTS 2
+EEZZZ	Extra-Regio NUTS 3
+IE	Ireland
+IE04	Northern and Western
+IE05	Southern
+IE06	Eastern and Midland
+IE01	Border, Midland and Western (NUTS 2013)
+IE02	Southern and Eastern (NUTS 2013)
+EL	Greece
+EL1	Voreia Ellada (NUTS 2010)
+EL11	Anatoliki Makedonia, Thraki (NUTS 2010)
+EL12	Kentriki Makedonia (NUTS 2010)
+EL13	Dytiki Makedonia (NUTS 2010)
+EL14	Thessalia (NUTS 2010)
+EL2	Kentriki Ellada (NUTS 2010)
+EL21	Ipeiros (NUTS 2010)
+EL22	Ionia Nisia (NUTS 2010)
+EL23	Dytiki Ellada (NUTS 2010)
+EL24	Sterea Ellada (NUTS 2010)
+EL25	Peloponnisos (NUTS 2010)
+EL3	Attiki
+EL30	Attiki
+EL301	Voreios Tomeas Athinon
+EL302	Dytikos Tomeas Athinon
+EL303	Kentrikos Tomeas Athinon
+EL304	Notios Tomeas Athinon
+EL305	Anatoliki Attiki
+EL306	Dytiki Attiki
+EL307	Peiraias, Nisoi
+EL4	Nisia Aigaiou, Kriti
+EL41	Voreio Aigaio
+EL411	Lesvos, Limnos
+EL412	Ikaria, Samos
+EL413	Chios
+EL42	Notio Aigaio
+EL421	Kalymnos, Karpathos – Iroiki Nisos Kasos, Kos, Rodos
+EL422	Andros, Thira, Kea, Milos, Mykonos, Naxos, Paros, Syros, Tinos
+EL43	Kriti
+EL431	Irakleio
+EL432	Lasithi
+EL433	Rethymni
+EL434	Chania
+EL5	Voreia Elláda
+EL51	Anatoliki Makedonia, Thraki
+EL511	Evros
+EL512	Xanthi
+EL513	Rodopi
+EL514	Drama
+EL515	Thasos, Kavala
+EL52	Kentriki Makedonia
+EL521	Imathia
+EL522	Thessaloniki
+EL523	Kilkis
+EL524	Pella
+EL525	Pieria
+EL526	Serres
+EL527	Chalkidiki
+EL53	Dytiki Makedonia
+EL531	Grevena, Kozani
+EL532	Kastoria
+EL533	Florina
+EL54	Ipeiros
+EL541	Arta, Preveza
+EL542	Thesprotia
+EL543	Ioannina
+EL6	Kentriki Elláda
+EL61	Thessalia
+EL611	Karditsa, Trikala
+EL612	Larisa
+EL613	Magnisia, Sporades
+EL62	Ionia Nisia
+EL621	Zakynthos
+EL622	Kerkyra
+EL623	Ithaki, Kefallinia
+EL624	Lefkada
+EL63	Dytiki Elláda
+EL631	Aitoloakarnania
+EL632	Achaia
+EL633	Ileia
+EL64	Sterea Elláda
+EL641	Voiotia
+EL642	Evvoia
+EL643	Evrytania
+EL644	Fthiotida
+EL645	Fokida
+EL65	Peloponnisos
+EL651	Argolida, Arkadia
+EL652	Korinthia
+EL653	Lakonia, Messinia
+ELZ	Extra-Regio NUTS 1
+ELZZ	Extra-Regio NUTS 2
+ELZZZ	Extra-Regio NUTS 3
+ES	Spain
+ES1	Noroeste
+ES11	Galicia
+ES111	A Coruña
+ES112	Lugo
+ES113	Ourense
+ES114	Pontevedra
+ES12	Principado de Asturias
+ES120	Asturias
+ES13	Cantabria
+ES130	Cantabria
+ES2	Noreste
+ES21	País Vasco
+ES211	Araba/Álava
+ES212	Gipuzkoa
+ES213	Bizkaia
+ES22	Comunidad Foral de Navarra
+ES220	Navarra
+ES23	La Rioja
+ES230	La Rioja
+ES24	Aragón
+ES241	Huesca
+ES242	Teruel
+ES243	Zaragoza
+ES3	Comunidad de Madrid
+ES30	Comunidad de Madrid
+ES300	Madrid
+ES4	Centro (ES)
+ES41	Castilla y León
+ES411	Ávila
+ES412	Burgos
+ES413	León
+ES414	Palencia
+ES415	Salamanca
+ES416	Segovia
+ES417	Soria
+ES418	Valladolid
+ES419	Zamora
+ES42	Castilla-La Mancha
+ES421	Albacete
+ES422	Ciudad Real
+ES423	Cuenca
+ES424	Guadalajara
+ES425	Toledo
+ES43	Extremadura
+ES431	Badajoz
+ES432	Cáceres
+ES5	Este
+ES51	Cataluña
+ES511	Barcelona
+ES512	Girona
+ES513	Lleida
+ES514	Tarragona
+ES52	Comunitat Valenciana
+ES521	Alicante/Alacant
+ES522	Castellón/Castelló
+ES523	Valencia/València
+ES53	Illes Balears
+ES531	Eivissa y Formentera
+ES532	Mallorca
+ES533	Menorca
+ES6	Sur
+ES61	Andalucía
+ES611	Almería
+ES612	Cádiz
+ES613	Córdoba
+ES614	Granada
+ES615	Huelva
+ES616	Jaén
+ES617	Málaga
+ES618	Sevilla
+ES62	Región de Murcia
+ES620	Murcia
+ES63	Ciudad de Ceuta
+ES630	Ceuta
+ES64	Ciudad de Melilla
+ES640	Melilla
+ES7	Canarias
+ES70	Canarias
+ES703	El Hierro
+ES704	Fuerteventura
+ES705	Gran Canaria
+ES706	La Gomera
+ES707	La Palma
+ES708	Lanzarote
+ES709	Tenerife
+ESZ	Extra-Regio NUTS 1
+ESZZ	Extra-Regio NUTS 2
+ESZZZ	Extra-Regio NUTS 3
+FR	France
+FR1	Ile de France
+FR10	Ile de France
+FR101	Paris
+FR102	Seine-et-Marne
+FR103	Yvelines
+FR104	Essonne
+FR105	Hauts-de-Seine
+FR106	Seine-Saint-Denis
+FR107	Val-de-Marne
+FR108	Val-d'Oise
+FRB	Centre — Val de Loire
+FRB0	Centre — Val de Loire
+FRB01	Cher
+FRB02	Eure-et-Loir
+FRB03	Indre
+FRB04	Indre-et-Loire
+FRB05	Loir-et-Cher
+FRB06	Loiret
+FRC	Bourgogne-Franche-Comté
+FRC1	Bourgogne
+FRC11	Côte-d’Or
+FRC12	Nièvre
+FRC13	Saône-et-Loire
+FRC14	Yonne
+FRC2	Franche-Comté
+FRC21	Doubs
+FRC22	Jura
+FRC23	Haute-Saône
+FRC24	Territoire de Belfort
+FRD	Normandie
+FRD1	Basse-Normandie
+FRD11	Calvados
+FRD12	Manche
+FRD13	Orne
+FRD2	Haute-Normandie
+FRD21	Eure
+FRD22	Seine-Maritime
+FRE	Hauts-de-France
+FRE1	Nord-Pas de Calais
+FRE11	Nord
+FRE12	Pas-de-Calais
+FRE2	Picardie
+FRE21	Aisne
+FRE22	Oise
+FRE23	Somme
+FRF	Grand Est
+FRF1	Alsace
+FRF11	Bas-Rhin
+FRF12	Haut-Rhin
+FRF2	Champagne-Ardenne
+FRF21	Ardennes
+FRF22	Aube
+FRF23	Marne
+FRF24	Haute-Marne
+FRF3	Lorraine
+FRF31	Meurthe-et-Moselle
+FRF32	Meuse
+FRF33	Moselle
+FRF34	Vosges
+FRG	Pays de la Loire
+FRG0	Pays de la Loire
+FRG01	Loire-Atlantique
+FRG02	Maine-et-Loire
+FRG03	Mayenne
+FRG04	Sarthe
+FRG05	Vendée
+FRH	Bretagne
+FRH0	Bretagne
+FRH01	Côtes-d’Armor
+FRH02	Finistère
+FRH03	Ille-et-Vilaine
+FRH04	Morbihan
+FRI	Nouvelle-Aquitaine
+FRI1	Aquitaine
+FRI11	Dordogne
+FRI12	Gironde
+FRI13	Landes
+FRI14	Lot-et-Garonne
+FRI15	Pyrénées-Atlantiques
+FRI2	Limousin
+FRI21	Corrèze
+FRI22	Creuse
+FRI23	Haute-Vienne
+FRI3	Poitou-Charentes
+FRI31	Charente
+FRI32	Charente-Maritime
+FRI33	Deux-Sèvres
+FRI34	Vienne
+FRJ	Occitanie
+FRJ1	Languedoc-Roussillon
+FRJ2	Midi-Pyrénées
+FRK1	Auvergne
+FRK2	Rhône-Alpes
+FRL0	Provence-Alpes-Côte d’Azur
+FRM0	Corse
+FRY1	Guadeloupe
+FRY2	Martinique
+FRY4	La Réunion
+FR21	Champagne-Ardenne (NUTS 2013)
+FR22	Picardie (NUTS 2013)
+FR23	Haute-Normandie (NUTS 2013)
+FR24	Centre (FR) (NUTS 2013)
+FR25	Basse-Normandie (NUTS 2013)
+FR26	Bourgogne (NUTS 2013)
+FR30	Nord-Pas-de-Calais (NUTS 2013)
+FR41	Lorraine (NUTS 2013)
+FR42	Alsace (NUTS 2013)
+FR43	Franche-Comté (NUTS 2013)
+FR51	Pays de la Loire (NUTS 2013)
+FR52	Bretagne (NUTS 2013)
+FR53	Poitou-Charentes (NUTS 2013)
+FR61	Aquitaine (NUTS 2013)
+FR62	Midi-Pyrénées (NUTS 2013)
+FR63	Limousin (NUTS 2013)
+FR71	Rhône-Alpes (NUTS 2013)
+FR72	Auvergne (NUTS 2013)
+FR81	Languedoc-Roussillon (NUTS 2013)
+FR82	Provence-Alpes-Côte d'Azur (NUTS 2013)
+FR83	Corse (NUTS 2013)
+FRA2	Martinique (NUTS 2013)
+FRA4	La Réunion (NUTS 2013)
+FR91	Guadeloupe (NUTS 2010)
+FR92	Martinique (NUTS 2010)
+FR93	Guyane (NUTS 2010)
+FR94	Réunion (NUTS 2010)
+HR	Croatia
+HR0	Hrvatska
+HR02	Panonska Hrvatska
+HR03	Jadranska Hrvatska
+HR04	Kontinentalna Hrvatska (NUTS 2016)
+HR05	Grad Zagreb
+HR06	Sjeverna Hrvatska
+IT	Italy
+ITC1	Piemonte
+ITC2	Valle d’Aosta/Vallée d’Aoste
+ITC3	Liguria
+ITC4	Lombardia
+ITD3	Veneto (NUTS 2006)
+ITD5	Emilia-Romagna (NUTS 2006)
+ITF1	Abruzzo
+ITF2	Molise
+CY	Cyprus
+CY0	Kýpros
+CY00	Kýpros
+CY000	Kýpros
+CYZ	Extra-Regio NUTS 1
+CYZZ	Extra-Regio NUTS 2
+CYZZZ	Extra-Regio NUTS 3
+LV	Latvia
+LT	Lithuania
+LT0	Lietuva
+LT01	Sostinės regionas
+LT02	Vidurio ir vakarų Lietuvos regionas
+LU	Luxembourg
+HU	Hungary
+HU1	Közép-Magyarország
+HU11	Budapest
+HU12	Pest
+HU10	Közép-Magyarország (NUTS 2013)
+HU2	Dunántúl
+HU21	Közép-Dunántúl
+HU22	Nyugat-Dunántúl
+HU23	Dél-Dunántúl
+HU3	Alföld és Észak
+HU31	Észak-Magyarország
+HU32	Észak-Alföld
+HU33	Dél-Alföld
+MT	Malta
+NL	Netherlands
+AT	Austria
+AT1	Ostösterreich
+AT11	Burgenland
+AT111	Mittelburgenland
+AT112	Nordburgenland
+AT113	Südburgenland
+AT12	Niederösterreich
+AT121	Mostviertel-Eisenwurzen
+AT122	Niederösterreich-Süd
+AT123	Sankt Pölten
+AT124	Waldviertel
+AT125	Weinviertel
+AT126	Wiener Umland/Nordteil
+AT127	Wiener Umland/Südteil
+AT13	Wien
+AT130	Wien
+AT2	Südösterreich
+AT21	Kärnten
+AT211	Klagenfurt-Villach
+AT212	Oberkärnten
+AT213	Unterkärnten
+AT22	Steiermark
+AT221	Graz
+AT222	Liezen
+AT223	Östliche Obersteiermark
+AT224	Oststeiermark
+AT225	West- und Südsteiermark
+AT226	Westliche Obersteiermark
+AT3	Westösterreich
+AT31	Oberösterreich
+AT311	Innviertel
+AT312	Linz-Wels
+AT313	Mühlviertel
+AT314	Steyr-Kirchdorf
+AT315	Traunviertel
+AT32	Salzburg
+AT321	Lungau
+AT322	Pinzgau-Pongau
+AT323	Salzburg und Umgebung
+AT33	Tirol
+AT331	Außerfern
+AT332	Innsbruck
+AT333	Osttirol
+AT334	Tiroler Oberland
+AT335	Tiroler Unterland
+AT34	Vorarlberg
+AT341	Bludenz-Bregenzer Wald
+AT342	Rheintal-Bodenseegebiet
+ATZ	Extra-Regio NUTS 1
+ATZZ	Extra-Regio NUTS 2
+ATZZZ	Extra-Regio NUTS 3
+PL	Poland
+PL2	Makroregion południowy
+PL21	Małopolskie
+PL22	Śląskie
+PL4	Makroregion północno-zachodni
+PL41	Wielkopolskie
+PL42	Zachodniopomorskie
+PL43	Lubuskie
+PL5	Makroregion południowo-zachodni
+PL51	Dolnośląskie
+PL52	Opolskie
+PL6	Makroregion północny
+PL61	Kujawsko-pomorskie
+PL62	Warmińsko-mazurskie
+PL63	Pomorskie
+PL7	Makroregion centralny
+PL71	Łódzkie
+PL72	Świętokrzyskie
+PL8	Makroregion wschodni
+PL81	Lubelskie
+PL82	Podkarpackie
+PL84	Podlaskie
+PL9	Makroregion województwo mazowieckie
+PL91	Warszawski stołeczny
+PL92	Mazowiecki regionalny
+PT	Portugal
+RO	Romania
+RO1	Macroregiunea Unu
+RO11	Nord-Vest
+RO12	Centru
+RO2	Macroregiunea Doi
+RO21	Nord-Est
+RO22	Sud-Est
+RO3	Macroregiunea Trei
+RO31	Sud-Muntenia
+RO32	Bucureşti-Ilfov
+RO4	Macroregiunea Patru
+RO41	Sud-Vest Oltenia
+RO42	Vest
+SI	Slovenia
+SI0	Slovenija
+SI03	Vzhodna Slovenija
+SI04	Zahodna Slovenija
+SK	Slovakia
+SK0	Slovensko
+SK01	Bratislavský kraj
+SK02	Západné Slovensko
+SK03	Stredné Slovensko
+SK04	Východné Slovensko
+FI	Finland
+FI1	Manner-Suomi
+FI13	Itä-Suomi (NUTS 2006)
+FI18	Etelä-Suomi (NUTS 2006)
+FI19	Länsi-Suomi
+FI193	Keski-Suomi (NUTS 2021)
+FI194	Etelä-Pohjanmaa (NUTS 2021)
+FI195	Pohjanmaa (NUTS 2021)
+FI196	Satakunta
+FI197	Pirkanmaa (NUTS 2021)
+FI1A	Pohjois-Suomi (NUTS 2006)
+FI1B	Helsinki-Uusimaa
+FI1B1	Helsinki-Uusimaa
+FI1C	Etelä-Suomi
+FI1C1	Varsinais-Suomi
+FI1C2	Kanta-Häme
+FI1C3	Päijät-Häme (NUTS 2021)
+FI1C4	Kymenlaakso (NUTS 2021)
+FI1C5	Etelä-Karjala
+FI1D	Pohjois- ja Itä-Suomi
+FI1D1	Etelä-Savo (NUTS 2021)
+FI1D2	Pohjois-Savo (NUTS 2021)
+FI1D3	Pohjois-Karjala (NUTS 2021)
+FI1D5	Keski-Pohjanmaa
+FI1D7	Lappi
+FI1D8	Kainuu
+FI1D9	Pohjois-Pohjanmaa
+FI2	Åland
+FI20	Åland
+FI200	Åland
+FIZ	Extra-Regio NUTS 1
+FIZZ	Extra-Regio NUTS 2
+FIZZZ	Extra-Regio NUTS 3
+SE	Sweden
+SE1	Östra Sverige
+SE11	Stockholm
+SE12	Östra Mellansverige
+SE2	Södra Sverige
+SE21	Småland med öarna
+SE22	Sydsverige
+SE23	Västsverige
+SE3	Norra Sverige
+SE31	Norra Mellansverige
+SE32	Mellersta Norrland
+SE33	Övre Norrland
+EU_OTH	Other EU countries
+IS	Iceland
+IS00	Ísland
+NO	Norway
+NO0	Norge
+NO02	Innlandet
+NO06	Trøndelag
+NO07	Nord-Norge
+NO08	Oslo og Viken
+NO09	Agder og Sør-Østlandet
+NO0A	Vestlandet
+CH	Switzerland
+CH0	Schweiz/Suisse/Svizzera
+CH01	Région lémanique
+CH011	Vaud
+CH012	Valais / Wallis
+CH013	Genève
+CH02	Espace Mittelland
+CH021	Bern / Berne
+CH022	Fribourg / Freiburg
+CH023	Solothurn
+CH024	Neuchâtel
+CH025	Jura
+CH03	Nordwestschweiz
+CH031	Basel-Stadt
+CH032	Basel-Landschaft
+CH033	Aargau
+CH04	Zürich
+CH040	Zürich
+CH05	Ostschweiz
+CH051	Glarus
+CH052	Schaffhausen
+CH053	Appenzell Ausserrhoden
+CH054	Appenzell Innerrhoden
+CH055	St. Gallen
+CH056	Graubünden / Grigioni / Grischun
+CH057	Thurgau
+CH06	Zentralschweiz
+CH061	Luzern
+CH062	Uri
+CH063	Schwyz
+CH064	Obwalden
+CH065	Nidwalden
+CH066	Zug
+CH07	Ticino
+CH070	Ticino
+CHZ	Extra-Regio level 1
+CHZZ	Extra-Regio level 2
+CHZZZ	Extra-Regio level 3
+BA	Bosnia and Herzegovina
+ME	Montenegro
+AL	Albania
+RS	Serbia
+TR	Türkiye
+CN_X_HK	China except Hong Kong
+NR	Nauru
+ESTAT	Eurostat
+TOTAL	Total
+AL0	Shqipëria
+AL01	Veri
+AL011	Dibër
+AL012	Durrës
+AL013	Kukës
+AL014	Lezhë
+AL015	Shkodër
+AL02	Qender
+AL021	Elbasan
+AL022	Tiranë
+AL03	Jug
+AL031	Berat
+AL032	Fier
+AL033	Gjirokastër
+AL034	Korçë
+AL035	Vlorë

@@ -657,7 +657,7 @@ module.exports = {
         logger.error(`Errore durante l'eliminazione del file ${res.dmm.sourceTempName}:`);
         logger.error(error)
       }
-      res.dmm.deleteSession("error" + error.toString())
+      res.dmm.deleteSession(error) // deleteSession adds the "error" prefix of the message itself
       process.dataModelMapper.map = undefined
       process.dataModelMapper.resetConfig = undefined
       //throw error
@@ -854,7 +854,7 @@ module.exports = {
         logger.error(`Errore durante l'eliminazione del file ${res.dmm.sourceTempName}:`);
         logger.error(error)
       }
-      res.dmm.deleteSession("error" + error.toString())
+      res.dmm.deleteSession(error) // deleteSession adds the "error" prefix of the message itself
       process.dataModelMapper.map = undefined
       process.dataModelMapper.resetConfig = undefined
       //throw error

@@ -73,7 +73,7 @@ backend/config.waze.js
 *errorResponse.json
 *expectedResponse.json
 frontend/src/assets/TrafficFlowObservedWaze.json
-backend/tests/
+backend/tests/output/
 technical documentation
 backend/sandbox/
 backend/config.docker.js

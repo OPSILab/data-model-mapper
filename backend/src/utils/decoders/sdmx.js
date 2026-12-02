@@ -13,7 +13,7 @@ const Output = require('../../server/api/models/output');
 const log = require('../logger')//.app(module);
 const { Logger } = log
 const logger = require('percocologger')
-const { waitForFeedback } = require("../streamFeedback")
+const { waitForFeedback, noteOutputPartWritten } = require("../streamFeedback")
 
 const nuts = {
   "NUTS-2024": JSON.parse(fs.readFileSync('./src/utils/decoders/lighterGeojson/lighter-NUTS_RG_60M_2024_3035.geojson', 'utf-8')),
@@ -436,13 +436,15 @@ async function flushRows(rows, collectedOutput, id, part, requestConfig) {
     else
       await collectedOutput.insertMany(snapshot);
   }
+  const json = JSON.stringify(snapshot) // once: written to the part file and measured for the size warning
   if (config.sessionLocation.filesystem) {
     if (!fs.existsSync('./output/' + id + '/'))
       fs.mkdirSync('./output/' + id + '/', { recursive: true });
-    fs.writeFileSync('./output/' + id + '/' + part + '.json', JSON.stringify(snapshot), 'utf8');
+    fs.writeFileSync('./output/' + id + '/' + part + '.json', json, 'utf8');
   }
   logger.debug(snapshot.length + " Datapoints salvati nel database.");
   if (requestConfig) {
+    noteOutputPartWritten(id, part, Buffer.byteLength(json, 'utf8'), requestConfig)
     requestConfig.rowNumber = Number(requestConfig.rowNumber || 0) + snapshot.length
     requestConfig.partsWritten = part
     if (requestConfig.waitForFeedback)
@@ -524,12 +526,14 @@ async function parseGenericSdmxRows(buffer, enrichRowFn, timeDimensionId, collec
       const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
       for (let i = 0; i < buf.length; i += CHUNK_SIZE) {
         saxParser.write(buf.slice(i, i + CHUNK_SIZE).toString('utf8'));
-        if (rows.length > config.batch) {
+        // while, not if: a 64 KB chunk can add more rows than one part holds, and flushRows takes one part
+        while (rows.length > config.batch) {
           await flushRows(rows, collectedOutput, id, part++, requestConfig);
         }
       }
       saxParser.close();
-      if (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, requestConfig);
+      // all that is left, one part at a time: a single flush wrote at most one part and dropped the rest
+      while (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, requestConfig);
       resolve();
     } catch (err) { reject(err); }
   });
@@ -600,12 +604,14 @@ async function parseStructureSpecificRows(buffer, enrichRowFn, timeDimensionId, 
       const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
       for (let i = 0; i < buf.length; i += CHUNK_SIZE) {
         saxParser.write(buf.slice(i, i + CHUNK_SIZE).toString('utf8'));
-        if (rows.length > config.batch) {
+        // while, not if: a 64 KB chunk can add more rows than one part holds, and flushRows takes one part
+        while (rows.length > config.batch) {
           await flushRows(rows, collectedOutput, id, part++, requestConfig);
         }
       }
       saxParser.close();
-      if (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, requestConfig);
+      // all that is left, one part at a time: a single flush wrote at most one part and dropped the rest
+      while (rows.length > 0) await flushRows(rows, collectedOutput, id, part++, requestConfig);
       resolve();
     } catch (err) { reject(err); }
   });

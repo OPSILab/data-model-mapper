@@ -12,16 +12,17 @@ const multipartTestFile = fs.readFileSync('./assets/multipartTestFile.json', 'ut
 let n = 1;
 
 function errorHandler(error, name) {//TODO this should go in a utils or in a errorHanlder file
+  fs.mkdirSync("./tests/output", { recursive: true })
   try {
-    fs.writeFileSync("./tests/" + name + " - errorResponse.json", JSON.stringify(JSON.parse(error.actual), null, 2))
-    fs.writeFileSync("./tests/" + name + " - expectedResponse.json", JSON.stringify(JSON.parse(error.expected), null, 2))
+    fs.writeFileSync("./tests/output/" + name + " - errorResponse.json", JSON.stringify(JSON.parse(error.actual), null, 2))
+    fs.writeFileSync("./tests/output/" + name + " - expectedResponse.json", JSON.stringify(JSON.parse(error.expected), null, 2))
   } catch (e) {
     console.log("Error writing error files:", e, error.actual, error.expected)
     console.error("Nothing written to error files")
     if (error.actual == undefined)
       error.actual = "undefined"
-    fs.writeFileSync("./tests/" + name + " - errorResponse.json", error.actual)
-    fs.writeFileSync("./tests/" + name + " - expectedResponse.json", error.expected == undefined ? "undefined" : JSON.stringify(JSON.parse(error.expected), null, 2))
+    fs.writeFileSync("./tests/output/" + name + " - errorResponse.json", error.actual)
+    fs.writeFileSync("./tests/output/" + name + " - expectedResponse.json", error.expected == undefined ? "undefined" : JSON.stringify(JSON.parse(error.expected), null, 2))
     error.actual = "trucated because it is written to a errorResponse file"
     error.expected = "truncated because it is written to a expectedResponse file"
   }
@@ -209,7 +210,7 @@ function test10() {
 
 function runTest() {
   describe("test", async function () {
-    resetFolderSync("./tests")
+    resetFolderSync("./tests/output") // only the error outputs: ./tests holds the unit / integration tests
     n = 1;
     before(() => console.log("Testing started"));
     after(() => console.log("Testing finished"));

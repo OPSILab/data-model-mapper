@@ -1,0 +1,104 @@
+BE	Belgium
+BE1	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE10	Région de Bruxelles-Capitale/Brussels Hoofdstedelijk Gewest
+BE2	Vlaams Gewest
+BE21	Prov. Antwerpen
+BE22	Prov. Limburg (BE)
+BE23	Prov. Oost-Vlaanderen
+BE24	Prov. Vlaams-Brabant
+BE25	Prov. West-Vlaanderen
+BE3	Région wallonne
+BE31	Prov. Brabant wallon
+BE32	Prov. Hainaut
+BE33	Prov. Liège
+BE34	Prov. Luxembourg (BE)
+BE35	Prov. Namur
+BG	Bulgaria
+BG3	Severna i Yugoiztochna Bulgaria
+BG31	Severozapaden
+BG32	Severen tsentralen
+BG33	Severoiztochen
+BG34	Yugoiztochen
+BG4	Yugozapadna i Yuzhna tsentralna Bulgaria
+BG41	Yugozapaden
+BG42	Yuzhen tsentralen
+BG1	Severna Bulgaria (statistical region 2005)
+BG11	Severozapaden (statistical region 2005)
+BG12	Severen tsentralen (statistical region 2005)
+BG13	Severoiztochen (statistical region 2005)
+BG2	Yuzhna Bulgaria (statistical region 2005)
+BG21	Yugozapaden (statistical region 2005)
+BG22	Yuzhen tsentralen (statistical region 2005)
+BG23	Yugoiztochen (statistical region 2005)
+CZ	Czechia
+CZ0	Česko
+CZ01	Praha
+CZ02	Střední Čechy
+CZ03	Jihozápad
+CZ04	Severozápad
+CZ05	Severovýchod
+CZ06	Jihovýchod
+CZ07	Střední Morava
+CZ08	Moravskoslezsko
+DE	Germany
+DE1	Baden-Württemberg
+DE11	Stuttgart
+DE12	Karlsruhe
+DE13	Freiburg
+DE14	Tübingen
+DE2	Bayern
+DE21	Oberbayern
+DE22	Niederbayern
+DE23	Oberpfalz
+DE24	Oberfranken
+DE25	Mittelfranken
+DE26	Unterfranken
+DE27	Schwaben
+DE3	Berlin
+DE30	Berlin
+DE4	Brandenburg
+DE40	Brandenburg
+DE41	Brandenburg - Nordost (NUTS 2006)
+DE42	Brandenburg - Südwest (NUTS 2006)
+DE5	Bremen
+DE50	Bremen
+DE6	Hamburg
+DE60	Hamburg
+DE7	Hessen
+DE71	Darmstadt
+DE72	Gießen
+DE73	Kassel
+DE8	Mecklenburg-Vorpommern
+DE80	Mecklenburg-Vorpommern
+DE9	Niedersachsen
+DE91	Braunschweig
+DE92	Hannover
+DE93	Lüneburg
+DE94	Weser-Ems
+DEA	Nordrhein-Westfalen
+DEA1	Düsseldorf
+DEA2	Köln
+DEA3	Münster
+DEA4	Detmold
+DEA5	Arnsberg
+DEB	Rheinland-Pfalz
+DEB1	Koblenz
+DEB2	Trier
+DEB3	Rheinhessen-Pfalz
+CY	Cyprus
+CY0	Kýpros
+CY00	Kýpros
+AT	Austria
+AT1	Ostösterreich
+AT11	Burgenland
+AT12	Niederösterreich
+AT13	Wien
+AT2	Südösterreich
+AT21	Kärnten
+AT22	Steiermark
+AT3	Westösterreich
+AT31	Oberösterreich
+AT32	Salzburg
+AT33	Tirol
+AT34	Vorarlberg
+ESTAT	Eurostat
