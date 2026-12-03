@@ -11,7 +11,6 @@ import { ErrorDialogMapperRecordService } from './error-dialog-mapperRecord.serv
   imports: [TranslateModule.forChild({}), NbAccordionModule, CommonModule, NbCardModule, TranslateModule.forChild()],
   declarations: [ErrorDialogComponent, ErrorDialogMapperRecordComponent],
   exports: [ErrorDialogComponent, ErrorDialogMapperRecordComponent],
-  entryComponents: [ErrorDialogComponent, ErrorDialogMapperRecordComponent],
   providers: [ErrorDialogService, ErrorDialogMapperRecordService, Location],
 })
 export class ErrorDialogModule {}

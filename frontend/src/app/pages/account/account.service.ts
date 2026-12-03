@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Account, AccountInfo } from '../../model/account/account.model';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../../model/appConfig';
@@ -10,7 +10,7 @@ export class AccountService {
   private accountUrl: string;
   private config: AppConfig;
 
-  constructor(configService: NgxConfigureService, private http: HttpClient) {
+  constructor(configService: ConfigService, private http: HttpClient) {
     this.config = configService.config as AppConfig;
   }
 

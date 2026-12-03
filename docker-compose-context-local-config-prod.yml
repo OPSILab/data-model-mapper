@@ -1,45 +1,39 @@
-version: "3.8"
+# Built from this checkout: backend/Dockerfile and frontend/Dockerfile (the only Dockerfiles of the two images).
+# GUI with frontend/src/assets/config.prod.json; backend with backend/config.js, mounted as config.host.js: the entrypoint
+# copies it inside the container replacing localhost with host.docker.internal (MongoDB, Orion... on the host; the
+# extra_hosts line makes the name work on Linux too). The file of the host is not modified.
 services:
   data-model-mapper-gui:
     image: engineeringopsilab/data-model-mapper-gui
     build:
-      context: .
-      dockerfile: ./gui
+      context: ./frontend
       args:
         BASE_HREF: /data-model-mapper-gui/
     ports:
-      - "127.0.0.1:12345:12345"
+      - "127.0.0.1:12345:80"
     volumes:
-      - ./frontend/src/assets/config.prod.json:/app/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/pages/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/pages/home/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/pages/account/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/pages/dmm-editor/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/login/assets/config.json
-      - ./frontend/src/assets/config.prod.json:/app/data-model-mapper-gui/login/loginPopup/assets/config.json
+      - ./frontend/src/assets/config.prod.json:/usr/share/nginx/html/assets/config.json:ro
   data-model-mapper-backend:
-    image: engineeringopsilab/data-model-mapper-backend
-    build: 
-      context: .
-      dockerfile: ./server
+    image: engineeringopsilab/data-model-mapper-backend:latest
+    build:
+      context: ./backend
     container_name: data-model-mapper-backend
     depends_on:
-      - db     
+      - db
     ports:
-     - 127.0.0.1:5500:5500
+      - 127.0.0.1:5500:5500
     restart: always
+    environment:
+      CONFIG_LOCALHOST_TO: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - ./backend/config.js:/app/config.js
-    #command: >
-    #  sh -c "sed -i 's/localhost/host.docker.internal/g' /app/config.js && npm start"
+      - ./backend/config.js:/app/config.host.js:ro
   db:
     image: mongo:4.4
     container_name: data-model-mapper-db
-       #ports:
-       #  - 27017:27017
     volumes:
-         - db_data:/data/db
+      - db_data:/data/db
     restart: unless-stopped
 
 volumes:

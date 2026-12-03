@@ -1,5 +1,5 @@
 import { Injectable, TemplateRef } from '@angular/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { NbDialogService } from '@nebular/theme';
 import { AppConfig, System } from '../../model/appConfig';
 import { TranslateService } from '@ngx-translate/core';
@@ -15,7 +15,7 @@ export class LoginService {
   private serviceEditorUrl: string;
 
   constructor(
-    private configService: NgxConfigureService,
+    private configService: ConfigService,
     private dialogService: NbDialogService,
     private authService: NbAuthService,
     private translateService: TranslateService,

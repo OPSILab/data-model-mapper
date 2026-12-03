@@ -2,6 +2,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'ngx-switcher',
   styleUrls: ['./switcher.component.scss'],
   template: `

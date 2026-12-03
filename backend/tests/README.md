@@ -40,6 +40,9 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
 - `sdmxTabular.test.js`: SDMX-CSV and TSV of Eurostat (`decodeFrom` / `sourceDataType` `sdmx-csv`, `sdmx-tsv`,
   `src/utils/decoders/sdmxTabular.js`): BD_HGNACE_R in the three formats of the same extraction must give the rows of
   `sdmx-xml`, in parse and with the light map; format declared different from the data, 404.
+- `guiSdmx.test.js`: the GUI with an SDMX source (`frontend/.../dmm.service.ts` `previewSdmx`, `transform`): the
+  preview reads the first part and stops the session (`GET /api/feedback?id=..&stop=true`), the transform maps the URL
+  with the map and the schema of the page (`newSdmxDecode`, `mappingMode: "full"`), sdmx-xml and sdmx-tsv.
 - `helpers/`: `harness.js` (test database, mapper started from `dmmServer.js` in a temporary working folder, local
   Eurostat), `client.js` (Source-Connector client, map registration as `assets/register-light-maps.mjs`), `gui.js`.
 

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { NbDialogRef } from '@nebular/theme';
 
 @Component({
+  standalone: false,
   selector: 'export-file',
   templateUrl: './export-file.component.html',
   styleUrls: ['./export-file.component.css'],

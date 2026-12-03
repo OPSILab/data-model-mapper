@@ -5,7 +5,7 @@ import { LandingRoutingModule } from './landing-routing.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NbMenuModule, NbCardModule, NbSelectModule, NbAccordionModule, NbButtonModule, NbSpinnerModule, NbIconModule, NbToastrModule, NbContextMenuModule, NbInputModule, NbCheckboxModule, NbTagModule, NbRadioModule, NbTabsetModule, NbAutocompleteModule } from '@nebular/theme';
 import { TranslateModule } from '@ngx-translate/core';
-import { Ng2SmartTableModule } from 'ng2-smart-table';
+import { Angular2SmartTableModule } from 'angular2-smart-table';
 import { ThemeModule } from '../../@theme/theme.module';
 import { HomeRoutingModule } from '../home/home-routing.module';
 import { PagesRoutingModule } from '../pages-routing.module';
@@ -22,7 +22,7 @@ import { PagesRoutingModule } from '../pages-routing.module';
     ThemeModule,
     NbMenuModule,
     CommonModule,
-    Ng2SmartTableModule,
+    Angular2SmartTableModule,
     NbCardModule,
     NbSelectModule,
     NbAccordionModule,

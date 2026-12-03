@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnInit } from '@ang
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
   selector: 'landing',
   templateUrl: './land.component.html',
   styleUrls: ['./land.component.css']

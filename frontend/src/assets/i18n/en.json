@@ -108,6 +108,14 @@
       "validationErrors": "There are validation errors in the mapper description."
     },
     "dmm" : {
+      "mock_schema_file": "Schema from file",
+      "mock_schema_db": "schema of the DB",
+      "schema_editor": "Schema editor",
+      "mock_generate": "Generate mock source",
+      "mock_hint": "No source yet? Mock rows from a schema of the source:",
+      "sdmx_hint": "The URL of the SDMX source (SDMX-ML, SDMX-CSV or the TSV of Eurostat): the mapper downloads and decodes it. Load preview reads its first rows, used for the map and the test; Transform runs on the whole source.",
+      "sdmx_preview": "Load preview",
+      "sdmx_rows": "rows",
       "reset_config" : "Reset config",
       "update_config" : "Update config",
       "transform" : "Transform",

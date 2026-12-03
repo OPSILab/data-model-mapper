@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { NbDialogService, NbThemeService } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
-import { LocalDataSource } from 'ng2-smart-table';
-import { NgxConfigureService } from 'ngx-configure';
+import { LocalDataSource } from 'angular2-smart-table';
+import { ConfigService } from '../../services/config.service';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { System, AppConfig } from '../../model/appConfig';
@@ -16,6 +16,7 @@ import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component'
 //import { DOCUMENT } from '@angular/common';
 
 @Component({
+  standalone: false,
   selector: 'home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
@@ -53,7 +54,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private errorService: ErrorDialogService,
     private dmmService: DMMService,
     private translate: TranslateService,
-    private configService: NgxConfigureService,
+    private configService: ConfigService,
     private dialogService: NbDialogService,
     private themeService: NbThemeService,
     public route: ActivatedRoute //@Inject(DOCUMENT) public document: Document,
@@ -149,7 +150,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       attr: {
         class: 'table table-bordered',
       },
-      pagination: {
+      pager: {
         perPage: 7, // variabile che puoi aggiornare dinamicamente
       },
       actions: {
@@ -164,7 +165,8 @@ export class HomeComponent implements OnInit, OnDestroy {
           type: 'text',
           width: '25%',
           sortDirection: 'asc',
-          valuePrepareFunction: (cell, row) => row.name,
+          // angular2-smart-table: (value, cell), the row is cell.getRow().getData()
+          valuePrepareFunction: (value, cell) => cell.getRow().getData().name,
         },
         description: {
           title: this.descriptionLabel,
@@ -172,7 +174,7 @@ export class HomeComponent implements OnInit, OnDestroy {
             type: 'textarea',
           },
           width: '60%',
-          valuePrepareFunction: (cell, row) => row.description,
+          valuePrepareFunction: (value, cell) => cell.getRow().getData().description,
         },
         /*
         details: {
@@ -186,22 +188,25 @@ export class HomeComponent implements OnInit, OnDestroy {
         },*/
         status: {
           title: this.statusLabel,
-          sort: false,
-          filter: false,
+          isSortable: false,
+          isFilterable: false,
           width: '5%',
           type: 'custom',
-          valuePrepareFunction: (cell, row) => row.status,
           renderComponent: StatusComponent,
+          // angular2-smart-table gives the custom renderers nothing by itself: the value is set here
+          componentInitFunction: (instance, cell) => {
+            instance.value = cell.getRow().getData().status;
+          },
         },
         actions: {
           title: this.actionsLabel,
-          sort: false,
+          isSortable: false,
           width: '25%',
-          filter: false,
+          isFilterable: false,
           type: 'custom',
-          valuePrepareFunction: (cell, row) => row,
           renderComponent: ActionsComponent,
-          onComponentInitFunction: (instance) => {
+          componentInitFunction: (instance, cell) => {
+            instance.value = cell.getRow().getData();
             // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unused-vars
             instance?.updateResult?.pipe(takeUntil(this.unsubscribe)).subscribe(() => this.ngOnInit());
           },

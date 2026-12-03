@@ -12,6 +12,7 @@ function click(id){
 }
 
 @Component({
+  standalone: false,
   selector: 'export-file-test',
   templateUrl: './export-file.component.html',
   styleUrls: ['./export-file.component.css']

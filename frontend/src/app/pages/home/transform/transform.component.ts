@@ -4,12 +4,13 @@ import { NbDialogRef, NbDialogService, NbThemeService, NbToastrService, NbWindow
 import * as _ from 'lodash';
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 import { DMMService } from '../../data-model-mapper/dmm.service';
 import { ErrorDialogMapperRecordService } from '../../error-dialog/error-dialog-mapperRecord.service';
 
 @Component({
+  standalone: false,
   selector: 'transform',
   //templateUrl: './transform.component.html',
   templateUrl: '../../data-model-mapper/dmm.component.html',
@@ -25,7 +26,7 @@ export class TransformComponent extends DMMComponent implements OnInit, OnChange
     public toastrService: NbToastrService,
     public route: ActivatedRoute,
     public themeService: NbThemeService,
-    public configService: NgxConfigureService,
+    public configService: ConfigService,
     public ref: NbDialogRef<TransformComponent>
   ) {
     super(document, dialogService, windowService, errorService, dmmService, toastrService, route, themeService, configService);

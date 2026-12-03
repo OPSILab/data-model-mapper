@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { ConfigService } from '@ngx-config/core';
+import { ConfigService } from '../../services/config.service';
 import { OidcJWTToken, UserClaims } from '../model/oidc';
-import { of as observableOf } from 'rxjs/observable/of';
+import { of as observableOf } from 'rxjs';
 import { NbAuthService } from '@nebular/auth';
 
 @Injectable({

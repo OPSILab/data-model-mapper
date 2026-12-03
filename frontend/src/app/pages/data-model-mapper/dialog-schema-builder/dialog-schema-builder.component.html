@@ -1,0 +1,163 @@
+<nb-card class="schema-builder">
+  <nb-card-header class="d-flex align-content-center justify-content-between">
+    <h5>Schema editor</h5>
+    <button nbButton appearance="outline" shape="semi-round" size="tiny" status="info" (click)="cancel()">
+      <i class="material-icons">close</i>
+    </button>
+  </nb-card-header>
+
+  <nb-card-body>
+    <p class="hint">
+      The schema describes the output: add its fields, choose a type and the properties that make sense for it.
+      The result is a JSON Schema 2020-12{{ imported ? ', opened from the Schema step: what this editor does not handle is kept as it is' : '' }}.
+    </p>
+
+    <div class="root-options">
+      <input nbInput fieldSize="small" placeholder="Title" [(ngModel)]="options.title" />
+      <input nbInput fieldSize="small" class="wide" placeholder="Description" [(ngModel)]="options.description" />
+      <label>Other properties
+        <nb-select size="small" [(ngModel)]="additional" (click)="fixBrokenPageBug()">
+          <nb-option value="unset">not specified</nb-option>
+          <nb-option value="true">allowed</nb-option>
+          <nb-option value="false">not allowed</nb-option>
+        </nb-select>
+      </label>
+    </div>
+
+    <div class="columns">
+      <div class="fields">
+        <ng-container *ngTemplateOutlet="fieldList; context: { $implicit: fields, depth: 0 }"></ng-container>
+        <button nbButton size="small" status="primary" appearance="outline" (click)="addField(fields)">
+          <i class="material-icons">add</i> Add field
+        </button>
+      </div>
+
+      <div class="preview" *ngIf="showJson">
+        <div class="problems" *ngIf="problems.length">
+          <b>To fix before applying</b>
+          <div *ngFor="let p of problems">{{ p.path }}: {{ p.message }}</div>
+        </div>
+        <pre>{{ result | json }}</pre>
+      </div>
+    </div>
+  </nb-card-body>
+
+  <nb-card-footer class="d-flex justify-content-between">
+    <div>
+      <button nbButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="cancel()">Cancel</button>
+      &nbsp;
+      <button nbButton appearance="ghost" size="medium" status="basic" (click)="showJson = !showJson">
+        {{ showJson ? 'Hide' : 'Show' }} JSON
+      </button>
+    </div>
+    <button nbButton shape="semi-round" size="medium" status="primary" [disabled]="problems.length > 0" (click)="apply()">
+      Apply to the Schema step
+    </button>
+  </nb-card-footer>
+</nb-card>
+
+<!-- the fields of an object (or of the root) -->
+<ng-template #fieldList let-list let-depth="depth">
+  <div *ngFor="let field of list; let i = index; let first = first; let last = last" class="field" [style.margin-left.px]="depth ? 18 : 0">
+    <div class="row-line">
+      <button class="icon" nbButton ghost size="tiny" (click)="toggle(field)" [title]="open.has(field) ? 'Close' : 'Properties of the field'">
+        <i class="material-icons">{{ open.has(field) ? 'expand_more' : 'chevron_right' }}</i>
+      </button>
+      <input nbInput fieldSize="small" class="name" placeholder="name" [(ngModel)]="field.name" />
+      <nb-select size="small" class="type" [ngModel]="field.type" (ngModelChange)="changeType(field, $event)" (click)="fixBrokenPageBug()">
+        <nb-option *ngFor="let t of types" [value]="t.value">{{ t.label }}</nb-option>
+      </nb-select>
+      <nb-checkbox [(ngModel)]="field.required">required</nb-checkbox>
+      <span class="summary" *ngIf="!open.has(field)">{{ summary(field) }}</span>
+      <span class="spacer"></span>
+      <button class="icon" nbButton ghost size="tiny" [disabled]="first" (click)="move(list, i, -1)" title="Up"><i class="material-icons">arrow_upward</i></button>
+      <button class="icon" nbButton ghost size="tiny" [disabled]="last" (click)="move(list, i, 1)" title="Down"><i class="material-icons">arrow_downward</i></button>
+      <button class="icon" nbButton ghost size="tiny" (click)="duplicate(list, i)" title="Duplicate"><i class="material-icons">content_copy</i></button>
+      <button class="icon" nbButton ghost size="tiny" status="danger" (click)="remove(list, i)" title="Remove"><i class="material-icons">delete</i></button>
+    </div>
+
+    <div class="details" *ngIf="open.has(field)">
+      <ng-container *ngTemplateOutlet="fieldDetails; context: { $implicit: field }"></ng-container>
+    </div>
+
+    <div *ngIf="field.type === 'object'" class="children">
+      <ng-container *ngTemplateOutlet="fieldList; context: { $implicit: field.fields, depth: depth + 1 }"></ng-container>
+      <button nbButton size="tiny" appearance="outline" status="primary" [style.margin-left.px]="18" (click)="addField(field.fields)">
+        <i class="material-icons">add</i> field of {{ field.name || 'object' }}
+      </button>
+    </div>
+
+    <div *ngIf="field.type === 'array' && field.items" class="children">
+      <ng-container *ngTemplateOutlet="itemsOf; context: { $implicit: field.items, depth: depth + 1 }"></ng-container>
+    </div>
+  </div>
+</ng-template>
+
+<!-- the items of an array: a field without name -->
+<ng-template #itemsOf let-items let-depth="depth">
+  <div class="field" [style.margin-left.px]="18">
+    <div class="row-line">
+      <button class="icon" nbButton ghost size="tiny" (click)="toggle(items)">
+        <i class="material-icons">{{ open.has(items) ? 'expand_more' : 'chevron_right' }}</i>
+      </button>
+      <span class="items-label">items</span>
+      <nb-select size="small" class="type" [ngModel]="items.type" (ngModelChange)="changeType(items, $event)" (click)="fixBrokenPageBug()">
+        <nb-option *ngFor="let t of types" [value]="t.value">{{ t.label }}</nb-option>
+      </nb-select>
+      <span class="summary" *ngIf="!open.has(items)">{{ summary(items) }}</span>
+    </div>
+    <div class="details" *ngIf="open.has(items)">
+      <ng-container *ngTemplateOutlet="fieldDetails; context: { $implicit: items }"></ng-container>
+    </div>
+    <div *ngIf="items.type === 'object'" class="children">
+      <ng-container *ngTemplateOutlet="fieldList; context: { $implicit: items.fields, depth: depth + 1 }"></ng-container>
+      <button nbButton size="tiny" appearance="outline" status="primary" [style.margin-left.px]="18" (click)="addField(items.fields)">
+        <i class="material-icons">add</i> field of the items
+      </button>
+    </div>
+    <div *ngIf="items.type === 'array' && items.items" class="children">
+      <ng-container *ngTemplateOutlet="itemsOf; context: { $implicit: items.items, depth: depth + 1 }"></ng-container>
+    </div>
+  </div>
+</ng-template>
+
+<!-- title, description and the keywords of the type -->
+<ng-template #fieldDetails let-field>
+  <ng-container *ngIf="field.type !== 'raw'; else rawSchema">
+    <div class="grid">
+      <label>Title <input nbInput fieldSize="small" [(ngModel)]="field.title" /></label>
+      <label class="wide">Description <input nbInput fieldSize="small" [(ngModel)]="field.description" /></label>
+      <label *ngIf="field.type === 'object'">Other properties
+        <nb-select size="small" [ngModel]="additionalOf(field)" (ngModelChange)="setAdditional(field, $event)" (click)="fixBrokenPageBug()">
+          <nb-option value="unset">not specified</nb-option>
+          <nb-option value="true">allowed</nb-option>
+          <nb-option value="false">not allowed</nb-option>
+        </nb-select>
+      </label>
+      <ng-container *ngFor="let spec of specs(field)">
+        <label *ngIf="spec.input === 'text' || spec.input === 'json'" [title]="spec.hint || ''">{{ spec.label }}
+          <input nbInput fieldSize="small" [(ngModel)]="field.keywords[spec.key]" [placeholder]="spec.hint || ''" />
+        </label>
+        <label *ngIf="spec.input === 'number' || spec.input === 'integer'">{{ spec.label }}
+          <input nbInput fieldSize="small" type="number" [step]="spec.input === 'integer' ? 1 : 'any'" [(ngModel)]="field.keywords[spec.key]" />
+        </label>
+        <label *ngIf="spec.input === 'select'">{{ spec.label }}
+          <nb-select size="small" [(ngModel)]="field.keywords[spec.key]" placeholder="none" (click)="fixBrokenPageBug()">
+            <nb-option [value]="undefined">none</nb-option>
+            <nb-option *ngFor="let option of spec.options" [value]="option">{{ option }}</nb-option>
+          </nb-select>
+        </label>
+        <label *ngIf="spec.input === 'list'" class="wide" [title]="spec.hint || ''">{{ spec.label }}
+          <textarea nbInput rows="2" [(ngModel)]="field.keywords[spec.key]" [placeholder]="spec.hint || ''"></textarea>
+        </label>
+        <nb-checkbox *ngIf="spec.input === 'boolean'" [(ngModel)]="field.keywords[spec.key]">{{ spec.label }}</nb-checkbox>
+      </ng-container>
+    </div>
+    <div class="extra" *ngIf="field.extra">Kept as they are: {{ field.extra | json }}</div>
+  </ng-container>
+  <ng-template #rawSchema>
+    <label class="wide">JSON Schema of the property (any keyword: $ref, oneOf, type lists...)
+      <textarea nbInput fullWidth rows="6" class="mono" [(ngModel)]="field.raw"></textarea>
+    </label>
+  </ng-template>
+</ng-template>

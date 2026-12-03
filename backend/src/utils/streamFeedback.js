@@ -20,6 +20,12 @@ async function waitForFeedback(id, part, config) {
   logger.debug(`Session ${id}: part ${part} written, waiting for feedback to continue processing...`)
   const acknowledged = () => feedback["*"] || feedback[id] === true || (typeof feedback[id] === "number" && feedback[id] >= part)
   while (!acknowledged()) {
+    // GET /api/feedback?id=<id>&stop=true: the client has what it wanted (the GUI's preview of an SDMX source reads
+    // only the first part) and the session ends here instead of decoding the rest
+    if (process.dmm.stopped?.has(id)) {
+      process.dmm.stopped.delete(id)
+      throw new Error(`Session ${id}: stopped by the client after part ${part}`)
+    }
     if (Date.now() - start > timeout)
       throw new Error(`Session ${id}: no feedback for part ${part} after ${timeout / 1000}s, the client stopped reading the output`)
     await sleep(500)

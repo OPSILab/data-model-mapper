@@ -1,5 +1,5 @@
 import { Component, ViewChild, TemplateRef, OnDestroy, AfterViewInit } from '@angular/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../../services/config.service';
 
 import { ActivatedRoute, Params } from '@angular/router';
 import { NbAuthOAuth2JWTToken, NbAuthService } from '@nebular/auth';
@@ -9,6 +9,7 @@ import { OidcJWTToken } from '../../model/oidc';
 import { AppConfig } from '../../../model/appConfig';
 import { ErrorResponse } from '../../../model/errorResponse';
 @Component({
+  standalone: false,
   selector: 'login-popup',
   styleUrls: ['./loginPopup.component.scss'],
   templateUrl: './loginPopup.component.html',
@@ -26,7 +27,7 @@ export class LoginPopupComponent implements AfterViewInit, OnDestroy {
   private queryParams: Params;
 
   constructor(
-    private configService: NgxConfigureService,
+    private configService: ConfigService,
     private authService: NbAuthService,
     private activatedRoute: ActivatedRoute,
     private dialogService: NbDialogService

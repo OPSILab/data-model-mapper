@@ -96,6 +96,7 @@ function rememberEndedSession(id, config, error) {
     })
     if (process.dmm?.feedback)
         delete process.dmm.feedback[id]
+    process.dmm?.stopped?.delete(id)
 }
 
 module.exports = {
@@ -107,9 +108,20 @@ module.exports = {
     // ?id=<outputId>&part=<n>: the highest part acknowledged is kept, so a repeated feedback (a client retry after
     // a connection reset whose first attempt did arrive) is harmless and never unblocks the following part.
     // Without part: acknowledges whatever part is waiting (older clients); without id: any session.
+    // &stop=true: the client does not want the rest (the GUI's preview of an SDMX source): the session waiting for
+    // this feedback ends with the error "stopped by the client" (streamFeedback.waitForFeedback)
     feedback: async (req, res) => {
         const id = req.query.id
         const part = Number(req.query.part)
+        if (id && String(req.query.stop) === "true") {
+            if (!process.dmm)
+                process.dmm = {}
+            if (!process.dmm.stopped)
+                process.dmm.stopped = new Set()
+            process.dmm.stopped.add(id)
+            logger.info("Stop received for session " + id)
+            return res.send({ message: "Stop received" })
+        }
         logger.info("Feedback received" + (id ? " for session " + id : " without session id") + (part ? ", part " + part : ""))
         if (!process.dmm)
             process.dmm = {}

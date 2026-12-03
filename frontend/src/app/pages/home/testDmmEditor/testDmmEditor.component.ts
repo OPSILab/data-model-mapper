@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnChanges, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NbDialogService, NbWindowService, NbToastrService, NbDialogRef, NbThemeService } from '@nebular/theme';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 import { DMMComponent } from '../../data-model-mapper/dmm.component';
 import { DMMService } from '../../data-model-mapper/dmm.service';
@@ -18,6 +18,7 @@ function click(id){
 }
 
 @Component({
+  standalone: false,
   selector: 'app-testDmmEditor',
   templateUrl: '../../data-model-mapper/dmm.component.html',
   styleUrls: ['./testDmmEditor.component.scss'],
@@ -32,7 +33,7 @@ export class TestDmmEditorComponent extends DMMComponent implements OnInit, OnCh
     public toastrService: NbToastrService,
     public route: ActivatedRoute,
     public themeService: NbThemeService,
-    public configService: NgxConfigureService,
+    public configService: ConfigService,
     public ref: NbDialogRef<TestDmmEditorComponent>
   ) {
     super(document, dialogService, windowService, errorService, dmmService, toastrService, route, themeService, configService);

@@ -1,50 +1,15 @@
-# compiled output
-/dist
-/tmp
-/out-tsc
-
-
-# dependencies
-/node_modules
-
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# IDE - VSCode
-.vs/
-.vscode/
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-
-# misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-testem.log
-/typings
-/docs
-
-# e2e
-/e2e
-*.zip
+node_modules/
+dist/
+.angular/
+.git/
+.github/
+coverage/
+target/
+docs/
 *.md
-
-# System Files
-.DS_Store
-Thumbs.db
-
-.gitignore
-.git
-
-**/config.json
-**/config.js
+Dockerfile
+docker-compose*.yml
+.dockerignore
+# mounted by the composes, never baked into the image
+src/assets/config.json
+src/assets/config.prod.json

@@ -22,21 +22,21 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DMMComponent } from './dmm.component';
 import { DialogImportComponent } from './dialog-import/dialog-import.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { DMMService } from './dmm.service';
 import { DialogDataMapComponent } from './dialog-dataMap/dialog-dataMap.component';
 import { CreateMapComponent } from './create-map/create-map.component';
-import { Ng2SmartTableModule } from 'ng2-smart-table';
+import { Angular2SmartTableModule } from 'angular2-smart-table';
 import { ExportFileComponent } from './export-file/export-file.component';
 import { DialogComponent } from './create-map/dialog/dialog.component';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { HttpConfigInterceptor } from '../../http.interceptor';
 import { DmmTestComponent } from './dmm-test.component';
 import { ExportFileTestComponent } from './export-file/export-file-test.component';
+import { DialogSchemaBuilderComponent } from './dialog-schema-builder/dialog-schema-builder.component';
 
 @NgModule({
   imports: [
-    Ng2SmartTableModule,
+    Angular2SmartTableModule,
     CommonModule,
     HttpClientModule,
     DMMRoutingModule,
@@ -48,8 +48,6 @@ import { ExportFileTestComponent } from './export-file/export-file-test.componen
     NbTabsetModule,
     NbToggleModule,
     FormsModule,
-    NgbDropdownModule,
-    NgbCollapseModule,
     NbSelectModule,
     NbInputModule,
     NbRadioModule,
@@ -62,7 +60,7 @@ import { ExportFileTestComponent } from './export-file/export-file-test.componen
     NbStepperModule,
     NbAutocompleteModule,
   ],
-  declarations: [DialogImportComponent, DialogDataMapComponent, CreateMapComponent, ExportFileComponent, DMMComponent, DialogComponent, DmmTestComponent, ExportFileTestComponent],
+  declarations: [DialogImportComponent, DialogDataMapComponent, CreateMapComponent, ExportFileComponent, DMMComponent, DialogComponent, DmmTestComponent, ExportFileTestComponent, DialogSchemaBuilderComponent],
   providers: [
     DMMService,
     {
@@ -71,6 +69,5 @@ import { ExportFileTestComponent } from './export-file/export-file-test.componen
       multi: true,
     },
   ],
-  entryComponents: [DialogImportComponent, DialogDataMapComponent],
 })
 export class DMMModule { }

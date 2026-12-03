@@ -1,20 +1,25 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    //"strict":true,
-    "resolveJsonModule": true,
-    "importHelpers": true,
-    "module": "es2020",
+    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
     "downlevelIteration": true,
-    "target": "es2015",
-    "typeRoots": [],
-    "lib": ["es2017", "dom", "es2015.collection", "es2015.iterable", "es2017.object", "es2020"],
-    "plugins": [{ "name": "typescript-tslint-plugin" }]
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "es2020",
+    "lib": ["ES2022", "dom"],
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "useDefineForClassFields": false
+  },
+  "angularCompilerOptions": {
+    "fullTemplateTypeCheck": true,
+    "strictInjectionParameters": true
   }
 }

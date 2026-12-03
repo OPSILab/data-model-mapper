@@ -32,7 +32,7 @@
         </button>
       </div>
     </div>
-    <ng2-smart-table [settings]="settings" [source]="source"> </ng2-smart-table>
+    <angular2-smart-table [settings]="settings" [source]="source"> </angular2-smart-table>
     <nb-select [(selected)]="pageSize" (selectedChange)="onPageSizeChange($event)">
       <nb-option *ngFor="let size of [5, 7, 10, 20, 50]" [value]="size">{{ size }}</nb-option>
     </nb-select>

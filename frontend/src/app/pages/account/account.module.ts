@@ -18,7 +18,6 @@ import { AccountRoutingModule } from './account-routing.module';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { AccountComponent } from './account.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import { AccountService } from './account.service';
 import { HttpClient } from '@angular/common/http';
 
@@ -34,8 +33,6 @@ import { HttpClient } from '@angular/common/http';
     NbTabsetModule,
     NbToggleModule,
     FormsModule,
-    NgbDropdownModule,
-    NgbCollapseModule,
     NbSelectModule,
     NbInputModule,
     NbRadioModule,

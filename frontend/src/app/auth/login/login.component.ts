@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { AppConfig, System } from '../../model/appConfig';
 import { Subject } from 'rxjs';
@@ -9,6 +9,7 @@ import { ErrorResponse } from '../../model/errorResponse';
 import { OidcJWTToken } from '../model/oidc';
 
 @Component({
+  standalone: false,
   selector: 'login',
   styleUrls: ['./login.component.scss'],
   templateUrl: './login.component.html',
@@ -28,7 +29,7 @@ export class LoginComponent {
   private queryParams: Params;
 
   constructor(
-    private configService: NgxConfigureService,
+    private configService: ConfigService,
     private route: ActivatedRoute,
     private router: Router,
     private authService: NbAuthService,

@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { NbDialogRef } from '@nebular/theme';
-import { Observable } from 'rxjs-compat/Observable';
-import { LocalDataSource } from 'ng2-smart-table';
+import { Observable } from 'rxjs';
+import { LocalDataSource } from 'angular2-smart-table';
 
 @Component({
+  standalone: false,
   selector: 'ngx-dialog-import-prompt',
   templateUrl: 'dialog-dataMap.component.html',
   styleUrls: ['dialog-dataMap.component.scss'],

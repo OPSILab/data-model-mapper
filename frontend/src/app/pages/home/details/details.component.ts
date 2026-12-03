@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ErrorDialogService } from '../../error-dialog/error-dialog.service';
 
 @Component({
+  standalone: false,
   selector: 'details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],

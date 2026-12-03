@@ -1,20 +1,12 @@
-version: "3.8"
+# The GUI alone, built from this folder (Dockerfile: Node 24 + nginx), with src/assets/config.json.
 services:
   data-model-mapper-gui:
     image: engineeringopsilab/data-model-mapper-gui
     build:
       context: .
-      dockerfile: Dockerfile.prod
       args:
         BASE_HREF: /data-model-mapper-gui/
     ports:
-      - "12345:12345"
+      - "127.0.0.1:12345:80"
     volumes:
-      - ./src/assets/config.json:/app/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/pages/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/pages/home/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/pages/account/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/pages/dmm-editor/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/login/assets/config.json
-      - ./src/assets/config.json:/app/data-model-mapper-gui/login/loginPopup/assets/config.json
+      - ./src/assets/config.json:/usr/share/nginx/html/assets/config.json:ro

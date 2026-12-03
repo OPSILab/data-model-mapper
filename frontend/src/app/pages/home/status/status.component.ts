@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'status',
   templateUrl: './status.component.html',
   styleUrls: ['./status.component.scss'],

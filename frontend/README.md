@@ -22,7 +22,7 @@ configured:
 
 | Framework                                                                                                      | Version                | Licence                                 |
 | -------------------------------------------------------------------------------------------------------------- | ---------------------- |---------------------------------------- |
-| [NodeJS with NPM](https://nodejs.org/en/)                                                                      | >=14.15                | MIT                                     |
+| [NodeJS with NPM](https://nodejs.org/en/)                                                                      | 24 (or ^20.19, ^22.12) | MIT                                     |
 | [Apache](https://httpd.apache.org) or [Nginx](https://nginx.org/en) Web server                                 | 2.4.43 / 1.18.0        | Apache License v.2.0 /  2-clause BSD    |
 
 &nbsp;
@@ -144,9 +144,14 @@ You must install of course:
 
 ### Configuration
 
-The provided `docker-compose.yml` file has also directives to mount the provided `nginx.conf` file, needed to correctly handle deep-linking on deployed Dashboard Angular application.
+The image (`Dockerfile`) builds the GUI with Node 24 and serves it with nginx on port 80 (published on 12345 by the
+composes). `nginx.conf` is part of the image: the base path of the build (`BASE_HREF`, default
+`/data-model-mapper-gui/`) replaces its `@BASE_PATH@` placeholder, and the files are served both under that path and
+from the root, so deep links work whether the reverse proxy strips the prefix or not. Do not mount `nginx.conf` over
+the one of the image.
 
-It contains also the mount to the `src/assets/config.json` file, which allows to configure the Dashboard as described in the [Deployment and Configuration](#deployment-and-configuration) section.
+The composes mount `src/assets/config.json` (or `config.prod.json`) as `/usr/share/nginx/html/assets/config.json`,
+which configures the GUI as described in the [Deployment and Configuration](#deployment-and-configuration) section.
 
 
 ### Start it up with Docker Compose
@@ -154,7 +159,7 @@ It contains also the mount to the `src/assets/config.json` file, which allows to
 - Firstly, move into **`frontend`** folder and build an image :
 
 ```bash
-docker build . -t data-model-mapper-gui
+docker build . -t data-model-mapper-gui --build-arg BASE_HREF=/data-model-mapper-gui/
 ```
   
 - Ensure you modified `config.json` file properly, as described in the section above.
@@ -162,7 +167,7 @@ docker build . -t data-model-mapper-gui
 -  Run the docker-compose file with:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 The containers will be automatically started and attached to the created network.

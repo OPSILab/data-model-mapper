@@ -69,7 +69,7 @@
       <div class="step-content">
         <div class="step-panel" [style.display]="steps[currentStep].label === 'Source' ? 'block' : 'none'"
           [attr.data-step]="0" [id]="'step-' + 0">
-          <p>To get started, select the type of input (CSV or JSON) and upload or paste your data.</p>
+          <p>To get started, select the type of input (CSV or JSON) and upload or paste your data, or an SDMX source by URL.</p>
           <p *ngIf="source.sourceRef !== '' && source.sourceRefFormat === 'url'">
             URL:
             <a class="mb-3" href="{{ source.sourceRef }}" target="_blank">
@@ -83,16 +83,51 @@
               (selectedChange)="onUpdateInputType($event)" (click)="fixBrokenPageBug()">
               <nb-option value="csv">CSV</nb-option>
               <nb-option value="json">JSON</nb-option>
+              <nb-option value="sdmx-xml">SDMX-ML (URL)</nb-option>
+              <nb-option value="sdmx-csv">SDMX-CSV (URL)</nb-option>
+              <nb-option value="sdmx-tsv">TSV Eurostat (URL)</nb-option>
             </nb-select>
           </div>
+          <div class="mb-2 mock-source" *ngIf="!dialog">
+            <span>{{ 'general.dmm.mock_hint' | translate }}</span>
+            <nb-select size="tiny" [placeholder]="'general.dmm.mock_schema_db' | translate" [ngModel]="mockSchemaId"
+              (ngModelChange)="mockSchemaChanged($event)" (click)="fixBrokenPageBug()">
+              <nb-option *ngFor="let schema of schemas" [value]="schema._id">{{ schema.name }}</nb-option>
+            </nb-select>
+            <button nbButton size="tiny" status="basic" (click)="uploadMockSchema()">
+              {{ 'general.dmm.mock_schema_file' | translate }}
+              <i class="mx-1 fas fa-file-import"></i>
+            </button>
+            <i *ngIf="mockSchemaFile">{{ mockSchemaName }}</i>
+            <input nbInput fieldSize="tiny" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="mockCount" title="rows" />
+            <button nbButton size="tiny" status="primary" [disabled]="!mockSchemaId && !mockSchemaFile" (click)="generateMockSource()">
+              {{ 'general.dmm.mock_generate' | translate }}
+              <i class="mx-1 material-icons">shuffle</i>
+            </button>
+          </div>
+          <!-- SDMX by URL: the mapper downloads and decodes it; the editor below shows its first rows -->
+          <div class="mb-2" style="display: none" id="sdmx-input">
+            <p>{{ 'general.dmm.sdmx_hint' | translate }}</p>
+            <input nbInput fullWidth fieldSize="small" placeholder="https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/<dataset>?format=..."
+              [(ngModel)]="source.sourceDataURL" />
+            <div class="mt-2 d-flex align-items-center">
+              <button nbButton size="small" status="primary" class="mr-2" [disabled]="sdmxLoading" [nbSpinner]="sdmxLoading"
+                (click)="loadSdmxPreview()">
+                {{ 'general.dmm.sdmx_preview' | translate }}
+                <i class="mx-1 material-icons">visibility</i>
+              </button>
+              <span class="mr-2">{{ 'general.dmm.sdmx_rows' | translate }}</span>
+              <input nbInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="sdmxPreviewRows" />
+            </div>
+          </div>
           <div style="padding-top: 30px" *ngIf="!dialog"></div>
-          <p *ngIf="!dialog">Select a source file or upload your source file.</p>
+          <p *ngIf="!dialog && !isSdmx()">Select a source file or upload your source file.</p>
           <!--
             <br><br><br>
             <div style="padding-top:10px"></div>
 -->
           <div class="mb-1" style="display: none" id="json-input">
-            <div class="mb-2">
+            <div class="mb-2" [hidden]="isSdmx()">
               <br *ngIf="!dialog" /><br *ngIf="!dialog" />
               <nb-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
                 size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)"
@@ -244,6 +279,11 @@
             (click)="generateMapper(getSchema())">
             {{ 'general.editor.generate_mapper' | translate }}
             <i class="mx-1 fas fa-lg"></i>
+          </button>
+          <button id="schemaBuilder" nbButton class="mr-2" shape="rectangle" size="small" status="primary"
+            (click)="openSchemaBuilder()">
+            {{ 'general.dmm.schema_editor' | translate }}
+            <i class="mx-1 material-icons">device_hub</i>
           </button>
           <br />
         </div>

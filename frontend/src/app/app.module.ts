@@ -11,9 +11,7 @@ import { ThemeModule } from './@theme/theme.module';
 import { NbEvaIconsModule } from '@nebular/eva-icons';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
-import { NgxConfigureModule, NgxConfigureOptions } from 'ngx-configure';
-import { AppOptions } from './app.options';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { CONFIG_PROVIDERS } from './services/config.service';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -69,9 +67,7 @@ export function createTranslateLoader(http: HttpClient): TranslateHttpLoader {
     NbDialogModule.forRoot(),
     NbWindowModule.forRoot(),
     NbToastrModule.forRoot(),
-    NgxConfigureModule.forRoot(),
     LoginModule,
-    NgbModule,
     ErrorDialogModule,
     NbBadgeModule,
     ReactiveFormsModule,
@@ -95,7 +91,7 @@ export function createTranslateLoader(http: HttpClient): TranslateHttpLoader {
     }),
   ],
   providers: [
-    { provide: NgxConfigureOptions, useClass: AppOptions },
+    CONFIG_PROVIDERS,
     { provide: NbRoleProvider, useClass: OidcUserInformationService },
     AuthGuard,
     {

@@ -3,7 +3,7 @@ import { Component, OnInit, Inject, OnChanges, SimpleChanges, ChangeDetectionStr
 import { DMMService } from './dmm.service';
 import { NbComponentStatus, NbDialogService, NbGlobalPhysicalPosition, NbThemeService, NbToastrConfig, NbToastrService, NbWindowService } from '@nebular/theme';
 import * as _ from 'lodash';
-import * as JSONEditor from '../../../../node_modules/jsoneditor/dist/jsoneditor.js';
+import JSONEditor from 'jsoneditor';
 import { DOCUMENT } from '@angular/common';
 import { DialogImportComponent } from './dialog-import/dialog-import.component';
 import { DialogDataMapComponent } from './dialog-dataMap/dialog-dataMap.component';
@@ -11,8 +11,10 @@ import { CreateMapComponent } from './create-map/create-map.component';
 import { ExportFileComponent } from './export-file/export-file.component';
 import { ErrorDialogMapperRecordService } from '../error-dialog/error-dialog-mapperRecord.service';
 import { ActivatedRoute } from '@angular/router';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import editor from './mapperEditor';
+import { DialogSchemaBuilderComponent } from './dialog-schema-builder/dialog-schema-builder.component';
+import { generateMock } from './schema-builder/mock-data';
 
 let mapOptionsGl,
   mapGl = 'Set your mapping fields here'; //, mapperEditor
@@ -22,6 +24,7 @@ function o(obj) {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-root',
   templateUrl: './dmm.component.html',//'./stepper_test.html',// './dmm.component.html',
   styleUrls: ['./stepper_test.scss', './dmm.component.scss'], //,
@@ -87,6 +90,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
   schemaOptions: any;
   importedSchema: any;
   test
+  ref?: any; // set when the page is opened as a dialog (the close button of the template)
 
   openDialog = editor.openDialog;
   exampleSchema = {
@@ -135,7 +139,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     public toastrService: NbToastrService,
     public route: ActivatedRoute,
     public themeService: NbThemeService,
-    public configService: NgxConfigureService //public ref : any //public ref: NbDialogRef<any>,
+    public configService: ConfigService //public ref : any //public ref: NbDialogRef<any>,
   ) {
     this.config = configService.config as AppConfig;
   }
@@ -354,7 +358,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
 
     setSource: (source, limit) => {
       console.debug({ sourceIsArray: Array.isArray(source), typeOfSource: (typeof source), limit, input: this.source.inputType, path: this.selectedPath })
-      if ((Array.isArray(source) || typeof source == 'object') && limit && this.source.inputType == 'json') {
+      if ((Array.isArray(source) || typeof source == 'object') && limit && (this.source.inputType == 'json' || this.isSdmx())) {
         if (this.source.selectedPath && this.source.selectedPath != '.root$$$')
           source[this.source.selectedPath] = source[this.source.selectedPath].slice(0, 3);
         else if (Array.isArray(source))
@@ -506,7 +510,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       sourceDataType: this.source.inputType,
       jsonMap: map,
       schema: unsaved.schema || this.rawSchema() ? JSON.parse(this.schemaEditor.getText()) : undefined,
-      config: this.transformSettings,
+      config: this.isSdmx() ? this.sdmxConfig() : this.transformSettings,
       sourceDataURL: this.source.sourceDataURL,
       sourceDataID: this.minioObjName ? undefined : this.source.selectedSource,
       dataModelURL: this.dataModelURL,
@@ -881,7 +885,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       console.debug(this.transformSettings.EPSG_code)
       if (source[this.source.selectedPath]) source = source[this.source.selectedPath];
       output = await this.dmmService.transform(
-        this.source.inputType,
+        this.isSdmx() ? 'json' : this.source.inputType, // SDMX: the test maps the rows of the preview
         this.minioObjName,
         this.bucket,
         this.etag,
@@ -933,17 +937,20 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       console.debug(this.transformSettings.EPSG_code)
       if (source[this.source.selectedPath]) source = source[this.source.selectedPath];
 
-      output = await this.dmmService.transform(
-        this.source.inputType,
-        this.minioObjName,
-        this.bucket,
-        this.etag,
-        source,
-        m,
-        this.schemaJson,
-        this.transformSettings,
-        true
-      );
+      output = this.isSdmx()
+        ? await this.dmmService.transform(this.source.inputType, undefined, undefined, undefined, { url: this.source.sourceDataURL }, m, this.schemaJson,
+          this.sdmxConfig(), true, { decodeFrom: this.source.inputType })
+        : await this.dmmService.transform(
+          this.source.inputType,
+          this.minioObjName,
+          this.bucket,
+          this.etag,
+          source,
+          m,
+          this.schemaJson,
+          this.transformSettings,
+          true
+        );
       let token;
       try {
         token = await this.dmmService.getToken();
@@ -1100,19 +1107,171 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
   onUpdateInputType(event) {
     const divJsonElement = document.getElementById('json-input');
     const divCSVElement = document.getElementById('csv-input');
+    const divSdmxElement = document.getElementById('sdmx-input');
 
     this.source.inputType = event;
+    if (divSdmxElement) divSdmxElement.style.display = this.isSdmx(event) ? 'block' : 'none';
 
     if (event === 'csv') {
       divCSVElement.style.display = 'block';
       divJsonElement.style.display = 'none';
-    } else if (event == 'json') {
+    } else if (event == 'json' || this.isSdmx(event)) {
+      // SDMX: the editor shows the first rows decoded by the mapper (Load preview)
       divCSVElement.style.display = 'none';
       divJsonElement.style.display = 'block';
     } else {
       divCSVElement.style.display = 'none';
       divJsonElement.style.display = 'none';
     }
+  }
+
+  /* ---- SDMX sources (sdmx-xml, sdmx-csv, sdmx-tsv): a URL decoded by the mapper, as from the Source-Connector ----
+   * The editor of the source holds the first rows (previewSdmx): they are the fields of the map modal and the source
+   * of the test (Preview, sent as JSON); the transform, the body and the saved map use the URL with decodeOptions. */
+  readonly sdmxTypes = ['sdmx-xml', 'sdmx-csv', 'sdmx-tsv'];
+  sdmxPreviewRows = 20;
+  sdmxLoading = false;
+
+  isSdmx(type = this.source?.inputType): boolean {
+    return this.sdmxTypes.indexOf(type) >= 0;
+  }
+
+  // the config of an SDMX run: decoded and mapped with the map of this page (not the light maps of assets/maps.js)
+  sdmxConfig() {
+    return { ...this.transformSettings, newSdmxDecode: true, mappingMode: 'full' };
+  }
+
+  sdmxSource() {
+    return { sourceDataType: this.source.inputType, sourceDataURL: this.source.sourceDataURL, decodeOptions: { decodeFrom: this.source.inputType } };
+  }
+
+  async loadSdmxPreview() {
+    const url = (this.source.sourceDataURL || '').trim();
+    if (!url) {
+      this.showToast('warning', 'URL missing', 'Set the URL of the SDMX source', false);
+      return;
+    }
+    this.source.sourceDataURL = url;
+    this.source.selectedSource = undefined;
+    this.minioObjName = this.bucket = this.etag = undefined;
+    this.sdmxLoading = true;
+    try {
+      this.updateConfigSettings(false);
+      const rows = await this.dmmService.previewSdmx(url, this.source.inputType, this.transformSettings, Number(this.sdmxPreviewRows) || 20);
+      if (!rows.length) this.showToast('warning', 'No rows', 'The source has no observations', false);
+      this.source.sourceJson = rows.length ? rows : [{ info: 'the source has no observations' }];
+      this.source.sourceEditor.update(this.source.sourceJson);
+      this.source.sourceBeforeChanges = o(this.source.sourceJson);
+      this.source.selectedPath = '';
+      this.source.onUpdatePathForDataMap('', true);
+      if (rows.length) this.showToast('primary', 'SDMX preview loaded', rows.length + ' rows', false);
+    } catch (error) {
+      if (!error?.error?.message && error?.message) error.error = { message: error.message };
+      this.handleError(error, true, 'Error while reading the SDMX source');
+    }
+    this.sdmxLoading = false;
+  }
+
+  /* ---- guided editor of the output schema (dialog-schema-builder) ---- */
+  openSchemaBuilder() {
+    let current;
+    try {
+      current = JSON.parse(this.schemaEditor.getText());
+    } catch (error) {
+      current = undefined;
+    }
+    if (current && current.info && !current.properties) current = undefined; // the placeholder of an empty step
+    this.fixBrokenPageBug();
+    this.dialogService
+      .open(DialogSchemaBuilderComponent, { context: { schema: current }, closeOnBackdropClick: false })
+      .onClose.subscribe((schema) => {
+        if (schema) this.useBuiltSchema(schema);
+      });
+  }
+
+  // the schema of the editor goes in the Schema step as a raw schema (no longer the one of the DB or of a URL)
+  useBuiltSchema(schema) {
+    this.selectedSchema = '---select schema---';
+    this.dataModelURL = undefined;
+    this.tempSchema = undefined;
+    this.schemaRef = '';
+    this.schemaJson = this.selectedDataModel = schema;
+    this.schemaEditor.update(schema);
+    this.onKeydownMain(undefined);
+    this.generateMapper(o(schema));
+    this.showToast('primary', 'Schema applied', 'The map has the fields of the new schema', false);
+  }
+
+  /* ---- mock source, for when there is no source yet (as the EU LDT Data Modeller) ----
+   * N objects that follow a schema OF THE INPUT, chosen among the data models of the DB or loaded from a file (or URL),
+   * put in the source as JSON. Not the schema of the Schema step: that one describes the output, and a source built
+   * from it would have the same structure as the output, a map from a thing to itself. */
+  mockCount = 10;
+  mockSchemaId: string; // a data model of the DB
+  mockSchemaFile: any; // a schema loaded from a file / URL
+  mockSchemaName = '';
+
+  mockSchemaChanged(id) {
+    this.mockSchemaId = id;
+    this.mockSchemaFile = undefined;
+    this.mockSchemaName = this.schemas?.find((schema) => schema._id == id)?.name || '';
+  }
+
+  uploadMockSchema() {
+    this.fixBrokenPageBug();
+    this.dialogService
+      .open(DialogImportComponent, { context: { type: 'json schema of the source' } })
+      .onClose.subscribe((result: { content: string; source: string }) => {
+        if (!result?.content) return;
+        try {
+          const schema = typeof result.content == 'string' ? JSON.parse(result.content) : result.content;
+          this.mockSchemaFile = Array.isArray(schema) ? schema[0] : schema;
+          this.mockSchemaId = undefined;
+          this.mockSchemaName = result.source || 'file';
+          this.showToast('primary', 'Schema of the source loaded', this.mockSchemaName, false);
+        } catch (error) {
+          this.handleError(error, true, 'The file is not a JSON schema');
+        }
+      });
+  }
+
+  private async mockSchema() {
+    if (this.mockSchemaFile) return this.mockSchemaFile;
+    if (!this.mockSchemaId) return undefined;
+    const dataModel = this.schemas?.find((schema) => schema._id == this.mockSchemaId)?.dataModel;
+    return dataModel ? await this.dmmService.cleanSchema(o(dataModel)) : undefined; // as schemaChanged does for the DB
+  }
+
+  async generateMockSource() {
+    let schema;
+    try {
+      schema = await this.mockSchema();
+    } catch (error) {
+      this.handleError(error, true, 'The schema of the source could not be loaded');
+      return;
+    }
+    if (!schema || (!schema.properties && !schema.allOf && !schema.$ref && !schema.items)) {
+      this.showToast('warning', 'No schema of the source', 'Choose a schema of the DB or load one from a file', false);
+      return;
+    }
+    try {
+      if (/"\$ref"\s*:\s*"(?!#)/.test(JSON.stringify(schema))) schema = await this.dmmService.refParse(o(schema)); // remote $ref
+    } catch (error) {
+      this.handleError(error, false, false); // local $ref only, the others give strings
+    }
+    // a schema of an array of objects: the rows follow its items
+    const rowSchema = schema.type == 'array' && schema.items ? { ...schema.items, $defs: schema.$defs, definitions: schema.definitions } : schema;
+    const rows = generateMock(rowSchema, Math.min(Math.max(Number(this.mockCount) || 10, 1), 1000), { seed: Date.now() % 100000 });
+    this.onUpdateInputType('json');
+    this.source.selectedSource = undefined;
+    this.source.sourceDataURL = undefined;
+    this.source.sourceRef = '';
+    this.minioObjName = this.bucket = this.etag = undefined;
+    this.source.sourceJson = rows;
+    this.source.sourceEditor.update(rows);
+    this.source.selectedPath = '';
+    this.source.onUpdatePathForDataMap('', true);
+    this.showToast('primary', 'Mock source generated', rows.length + ' rows from ' + (this.mockSchemaName || 'the schema'), false);
   }
 
   tempMap = { temp: undefined };
@@ -1189,7 +1348,6 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
                 context: { mapOptions: mapOptionsGl, selectPath: selectPath, map: mapGl },
               })
               .onClose.subscribe((value) => {
-                const editor = require('./mapperEditor');
                 if (value) updateMapper(selectPath, value ? value[0] : '', setMapGl()); //, mapperEditor)// value[1] is the map
               });
           }
@@ -1255,10 +1413,12 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     const body = this.isNotNew
-      ? {
-        sourceData: source,
-        mapID: this.mapperRecord.mapperRecordId,
-      }
+      ? this.isSdmx()
+        ? { ...this.sdmxSource(), mapID: this.mapperRecord.mapperRecordId }
+        : {
+          sourceData: source,
+          mapID: this.mapperRecord.mapperRecordId,
+        }
       : this.bodyBuilder(source);
 
     return (
@@ -1291,6 +1451,11 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     else {
       if (this.selectedSchema && this.selectedSchema != '---select schema---') body['dataModelID'] = this.selectedSchema;
       body['dataModelURL'] = this.dataModelURL;
+    }
+    if (this.isSdmx()) {
+      // SDMX: the URL, decoded by the mapper; not the rows of the preview
+      body.config = this.sdmxConfig();
+      return Object.assign(body, this.sdmxSource());
     }
     if (
       this.differences(
@@ -1445,6 +1610,12 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
           this.source.sourceBeforeChanges = o(mapSettings.sourceData);
           console.debug(this.source.sourceBeforeChanges);
         }
+      } else if (mapSettings.sourceDataURL && !mapSettings.sourceData && !this.source.emptySource && this.isSdmx(mapSettings.sourceDataType)) {
+        // the whole dataset in the browser: no. The rows come from Load preview
+        this.source.sourceDataURL = mapSettings.sourceDataURL;
+        if (this.source.selectedSource) this.source.selectedSource = undefined;
+        mapSettings.sourceData = [{ info: 'SDMX source: Load preview reads its first rows' }];
+        this.source.sourceBeforeChanges = o(mapSettings.sourceData);
       } else if (mapSettings.sourceDataURL && !mapSettings.sourceData && !this.source.emptySource) {
         this.source.sourceDataURL = mapSettings.sourceDataURL;
         if (this.source.selectedSource) this.source.selectedSource = undefined;
@@ -1513,6 +1684,9 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
           typeof mapSettings.sourceData == 'string' ? mapSettings.sourceData : JSON.stringify(mapSettings.sourceData);
         console.debug(this.source.sourceBeforeChanges);
         this.updateCSVTable();
+      } else if (this.isSdmx(mapSettings.sourceDataType) && !this.source.emptySource) {
+        this.source.sourceEditor.update(mapSettings.sourceData);
+        if (Array.isArray(mapSettings.sourceData) && !mapSettings.sourceData[0]?.info) this.source.onUpdatePathForDataMap('', true);
       } else if (!this.source.emptySource) this.onUpdateInputType('');
 
       mapGl = this.map = mapSettings.map || mapSettings.mapData;
@@ -1638,7 +1812,9 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
 
   updateBody() {
     this.bodyEditor.update(
-      this.isNotNew
+      this.isNotNew && this.isSdmx()
+        ? { ...this.sdmxSource(), mapID: this.mapperRecord.mapperRecordId }
+        : this.isNotNew
         ? {
           sourceData: this.source.inputType == 'json' ? JSON.parse(this.source.sourceEditor.getText()) : this.source.csvSourceData,
           mapID: this.mapperRecord.mapperRecordId,

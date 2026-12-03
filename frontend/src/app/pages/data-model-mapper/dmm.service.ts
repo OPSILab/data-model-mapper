@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../../model/appConfig';
 import { MapperRecordEntry } from '../../model/mapperRecord/mapperRecordEntry';
-const urlencode = require('urlencode');
+const urlencode = (value: string) => encodeURIComponent(value);
 const multiPartOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'multipart/form-data',
@@ -17,7 +17,7 @@ export class DMMService {
   private config: AppConfig;
   buckets = '';
 
-  constructor(configService: NgxConfigureService, private http: HttpClient) {
+  constructor(configService: ConfigService, private http: HttpClient) {
     this.config = configService.config as AppConfig;
     for (const bucket of this.config.data_model_mapper.minioBuckets) this.buckets = this.buckets.concat('&bucketName=' + bucket);
   }
@@ -310,7 +310,8 @@ export class DMMService {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  async transform(sourceDataType: string, minioObjName, bucket, etag, source, mapData, dataModel, config, streamMode): Promise<any[]> {
+  // decodeOptions: for the SDMX sources (sdmx-xml, sdmx-csv, sdmx-tsv), { decodeFrom: sourceDataType }
+  async transform(sourceDataType: string, minioObjName, bucket, etag, source, mapData, dataModel, config, streamMode, decodeOptions?): Promise<any[]> {
     if (dataModel && dataModel[0] && !dataModel.properties && !dataModel.allOf)
       //TODO dataModel must not be an array. Once you are sure of that, remove this
       dataModel = dataModel[0]; //TODO dataModel must not be an array. Once you are sure of that, remove this
@@ -332,10 +333,51 @@ export class DMMService {
           mapData,
           dataModel,
           config,
+          decodeOptions,
         })
       )
       .toPromise();
 
+  }
+
+  /* The first rows of an SDMX source (sdmx-xml, sdmx-csv, sdmx-tsv by URL), as the mapper decodes them (obs, obsHR,
+   * dimensions, value, region...): POST /parse in streamMode, the first part read with GET /output, then the session
+   * is stopped (GET /feedback?stop=true) instead of decoding the whole dataset. The source of the map preview and the
+   * fields of the map modal. */
+  async previewSdmx(url: string, sourceDataType: string, settings: any, max = 20, timeoutMs = 180000): Promise<any[]> {
+    const base = this.config.data_model_mapper.default_mapper_base_url;
+    const started: any = await this.http
+      .post<any>(
+        base + '/parse?streamMode=true',
+        this.formDataBuilder({
+          sourceDataType,
+          sourceDataURL: url,
+          decodeOptions: { decodeFrom: sourceDataType },
+          // parse, not map (newSdmxDecode false); one part, then it waits for the feedback that never comes; no writers
+          config: { ...(settings || {}), newSdmxDecode: false, waitForFeedback: true, deleteAckedParts: false, mappingReport: true, writers: [] },
+        })
+      )
+      .toPromise();
+    const id = started?.id;
+    if (!id) throw new Error('The mapper did not start the session: ' + JSON.stringify(started));
+    const firstPart = () => this.http.get<any>(base + '/output?id=' + urlencode(id) + '&index=0').toPromise();
+    const deadline = Date.now() + timeoutMs;
+    try {
+      while (Date.now() < deadline) {
+        const part = await firstPart();
+        if (Array.isArray(part) && part.length) return part.slice(0, max);
+        const state = await this.http.get<any>(base + '/reportSync?id=' + urlencode(id)).toPromise();
+        if (state?.completed) {
+          if (state.status === 'error') throw new Error(state.error || 'The mapper could not read the source');
+          const last = await firstPart(); // written between the two calls
+          return Array.isArray(last) ? last.slice(0, max) : [];
+        }
+        await this.delay(500);
+      }
+      throw new Error('No rows from the source after ' + timeoutMs / 1000 + ' s');
+    } finally {
+      this.http.get(base + '/feedback?id=' + urlencode(id) + '&stop=true').toPromise().catch(() => undefined);
+    }
   }
 
 

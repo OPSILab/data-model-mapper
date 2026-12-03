@@ -17,7 +17,7 @@ import {
   NbTagModule,
   NbToastrModule,
 } from '@nebular/theme';
-import { Ng2SmartTableModule } from 'ng2-smart-table';
+import { Angular2SmartTableModule } from 'angular2-smart-table';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActionsComponent } from './actions/actions.component';
@@ -32,7 +32,7 @@ import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component'
   imports: [
     CommonModule,
     HomeRoutingModule,
-    Ng2SmartTableModule,
+    Angular2SmartTableModule,
     NbCardModule,
     NbSelectModule,
     NbAccordionModule,

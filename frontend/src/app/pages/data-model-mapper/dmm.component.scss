@@ -55,3 +55,14 @@ code {
 :host ::ng-deep div.jsoneditor.jsoneditor-mode-preview pre.jsoneditor-preview {
   background-color: #ffffff !important;
 }
+
+.mock-source {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mock-count {
+  width: 80px;
+}

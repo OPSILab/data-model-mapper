@@ -20,6 +20,7 @@ import { TransformComponent } from '../transform/transform.component';
 import { DMMComponent } from '../../data-model-mapper/dmm.component';
 
 @Component({
+  standalone: false,
   selector: 'actions',
   templateUrl: './actions.component.html',
   styleUrls: ['./actions.component.scss'],

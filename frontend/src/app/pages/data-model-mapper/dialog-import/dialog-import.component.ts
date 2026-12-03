@@ -4,9 +4,10 @@ import { ErrorDialogService } from '../../error-dialog/error-dialog.service';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 //import { AppConfig } from '../../../model/appConfig';
-//import { NgxConfigureService } from 'ngx-configure';
+//import { ConfigService } from '../../../services/config.service';
 
 @Component({
+  standalone: false,
   selector: 'ngx-dialog-import-prompt',
   templateUrl: 'dialog-import.component.html',
   styleUrls: ['dialog-import.component.scss'],

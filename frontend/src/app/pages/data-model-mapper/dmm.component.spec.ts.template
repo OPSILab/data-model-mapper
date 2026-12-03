@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DMMComponent } from './dmm.component';
 import { DMMService } from './dmm.service';
 import { NbDialogService, NbToastrService, NbWindowModule, NbOverlayModule, NbThemeModule, NbCardModule, NbAccordionModule } from '@nebular/theme';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslatePipe, TranslateService } from '@ngx-translate/core'; // Assicurati di importare il pipe e il servizio di traduzione corretti
 import { of } from 'rxjs';
@@ -20,7 +20,7 @@ describe('DMMComponent', () => {
   let dmmServiceSpy: jasmine.SpyObj<DMMService>;
   let dialogServiceSpy: jasmine.SpyObj<NbDialogService>;
   let toastrServiceSpy: jasmine.SpyObj<NbToastrService>;
-  let configServiceSpy: jasmine.SpyObj<NgxConfigureService>;
+  let configServiceSpy: jasmine.SpyObj<ConfigService>;
   let errorDialogServiceSpy: jasmine.SpyObj<ErrorDialogMapperRecordService>;
   let translateService: TranslateService;
 
@@ -28,7 +28,7 @@ describe('DMMComponent', () => {
     const dmmSpy = jasmine.createSpyObj('DMMService', ['getMaps', 'getSchemas', 'getSources', 'getConfig', 'transform']);
     const dialogSpy = jasmine.createSpyObj('NbDialogService', ['open']);
     const toastrSpy = jasmine.createSpyObj('NbToastrService', ['show']);
-    const configSpy = jasmine.createSpyObj('NgxConfigureService', [], { config: {} });
+    const configSpy = jasmine.createSpyObj('ConfigService', [], { config: {} });
     const errorDialogSpy = jasmine.createSpyObj('ErrorDialogMapperRecordService', ['openErrorDialog']);
 
     await TestBed.configureTestingModule({
@@ -57,7 +57,7 @@ describe('DMMComponent', () => {
         { provide: DMMService, useValue: dmmSpy },
         { provide: NbDialogService, useValue: dialogSpy },
         { provide: NbToastrService, useValue: toastrSpy },
-        { provide: NgxConfigureService, useValue: configSpy },
+        { provide: ConfigService, useValue: configSpy },
         { provide: ActivatedRoute, useValue: { snapshot: { params: {} } } },
         { provide: ErrorDialogMapperRecordService, useValue: errorDialogSpy },
         TranslateService,
@@ -67,7 +67,7 @@ describe('DMMComponent', () => {
     dmmServiceSpy = TestBed.inject(DMMService) as jasmine.SpyObj<DMMService>;
     dialogServiceSpy = TestBed.inject(NbDialogService) as jasmine.SpyObj<NbDialogService>;
     toastrServiceSpy = TestBed.inject(NbToastrService) as jasmine.SpyObj<NbToastrService>;
-    configServiceSpy = TestBed.inject(NgxConfigureService) as jasmine.SpyObj<NgxConfigureService>;
+    configServiceSpy = TestBed.inject(ConfigService) as jasmine.SpyObj<ConfigService>;
     errorDialogServiceSpy = TestBed.inject(ErrorDialogMapperRecordService) as jasmine.SpyObj<ErrorDialogMapperRecordService>;
     translateService = TestBed.inject(TranslateService);
   });

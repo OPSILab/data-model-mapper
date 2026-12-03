@@ -7,7 +7,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { NbMenuService, NbThemeService } from '@nebular/theme';
 import { NbIconLibraries } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from './services/config.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { NbAuthService, NbOAuth2AuthStrategy, NbOAuth2ClientAuthMethod, NbOAuth2GrantType, NbOAuth2ResponseType } from '@nebular/auth';
@@ -18,6 +18,7 @@ import { ErrorDialogService } from './pages/error-dialog/error-dialog.service';
 import { OidcJWTToken } from './auth/model/oidc';
 
 @Component({
+  standalone: false,
   selector: 'ngx-app',
   template: '<router-outlet></router-outlet>',
 })
@@ -32,7 +33,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private loginService: LoginService,
     private errorDialogService: ErrorDialogService,
     private translateService: TranslateService,
-    private configService: NgxConfigureService,
+    private configService: ConfigService,
     authService: NbAuthService, // force construction of the auth service
     private themeService: NbThemeService,
     oauthStrategy: NbOAuth2AuthStrategy

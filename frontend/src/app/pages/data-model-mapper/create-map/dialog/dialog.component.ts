@@ -4,6 +4,7 @@ import { CreateMapComponent } from '../create-map.component';
 import { ErrorDialogMapperRecordService } from '../../../error-dialog/error-dialog-mapperRecord.service';
 
 @Component({
+  standalone: false,
   selector: 'dialog',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss'],

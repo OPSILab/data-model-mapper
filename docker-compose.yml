@@ -1,44 +1,37 @@
-version: "3.8"
+# Built from GitHub (branch frontend_dev), as before: the Dockerfiles are backend/Dockerfile and frontend/Dockerfile
+# (context <repo>#<branch>:<folder>), the same ones of the local composes.
 services:
   data-model-mapper-gui:
     image: engineeringopsilab/data-model-mapper-gui
     pull_policy: always
     build:
-      context: https://github.com/OPSILab/data-model-mapper.git#frontend_dev
-      dockerfile: ./gui
+      context: https://github.com/OPSILab/data-model-mapper.git#frontend_dev:frontend
       args:
         BASE_HREF: /data-model-mapper-gui/
+    restart: always
     ports:
-      - "127.0.0.1:12345:12345"
+      - "127.0.0.1:12345:80"
     volumes:
-      - ./config.prod.json:/app/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/pages/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/pages/home/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/pages/account/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/pages/dmm-editor/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/login/assets/config.json
-      - ./config.prod.json:/app/data-model-mapper-gui/login/loginPopup/assets/config.json
+      - ./config.prod.json:/usr/share/nginx/html/assets/config.json:ro
   data-model-mapper-backend:
     image: engineeringopsilab/data-model-mapper-backend:latest
-    build: 
-      context: https://github.com/OPSILab/data-model-mapper.git#frontend_dev
-      dockerfile: ./server
+    build:
+      context: https://github.com/OPSILab/data-model-mapper.git#frontend_dev:backend
     container_name: data-model-mapper-backend
     depends_on:
-      - db-mongo  
+      - db-mongo
     ports:
-     - 127.0.0.1:5500:5500
+      - 127.0.0.1:5500:5500
     restart: always
     volumes:
-     - ./config.beopen.js:/app/config.js
+      - ./config.beopen.js:/app/config.js
   db-mongo:
     image: mongo:4.4
     container_name: data-model-mapper-db
     ports:
       - 27017:27017
     volumes:
-         - db_data:/data/db
+      - db_data:/data/db
     restart: unless-stopped
 
 volumes:

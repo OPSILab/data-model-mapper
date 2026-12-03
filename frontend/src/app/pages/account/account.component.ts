@@ -18,15 +18,17 @@ import { TranslateService } from '@ngx-translate/core';
 import { Account, AccountNotificationEnum } from '../../model/account/account.model';
 import { OidcUserInformationService } from '../../auth/services/oidc-user-information.service';
 import { UserClaims } from '../../auth/model/oidc';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 import { AppConfig } from '../../model/appConfig';
 
 @Component({
+  standalone: false,
   selector: 'account-management',
   templateUrl: './account.component.html',
   styleUrls: ['./account.component.scss'],
 })
 export class AccountComponent implements OnInit {
+  selectedItem: string; // the select of the template
   accountId: string;
   account: Account;
   reportTitle: string;
@@ -55,7 +57,7 @@ export class AccountComponent implements OnInit {
     private translateService: TranslateService,
     private toastrService: NbToastrService,
     private userService: OidcUserInformationService,
-    private configService: NgxConfigureService
+    private configService: ConfigService
   ) {
     this.accountNotificationsKeys = Object.keys(this.accountNotificationsEnum);
     this.reportTitle = this.translateService.instant('general.account.report_the_problem') as string;
@@ -133,7 +135,7 @@ export class AccountComponent implements OnInit {
     });
   };
 
-  onSubmitPassword = (dialogRef: NbDialogRef<unknown>): void => {
+  onSubmitPassword = (dialogRef?: NbDialogRef<unknown>): void => {
     this.accountService.savePassword(this.accountId, this.passwordForm.get('newPassword').value);
     dialogRef.close();
   };

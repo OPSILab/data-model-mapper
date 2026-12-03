@@ -23,7 +23,7 @@ import { PagesComponent } from './pages.component';
 import { PagesRoutingModule } from './pages-routing.module';
 import { TranslateModule } from '@ngx-translate/core';
 import { HomeComponent } from './home/home.component';
-import { Ng2SmartTableModule } from 'ng2-smart-table';
+import { Angular2SmartTableModule } from 'angular2-smart-table';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HomeRoutingModule } from './home/home-routing.module';
@@ -36,7 +36,7 @@ import { DMMComponent } from './data-model-mapper/dmm.component';
     NbMenuModule,
     CommonModule,
     HomeRoutingModule,
-    Ng2SmartTableModule,
+    Angular2SmartTableModule,
     NbCardModule,
     NbSelectModule,
     NbAccordionModule,

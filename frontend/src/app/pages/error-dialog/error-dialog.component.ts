@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { NbDialogRef } from '@nebular/theme';
 import { Location } from '@angular/common';
 import { AppConfig } from '../../model/appConfig';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../services/config.service';
 @Component({
+  standalone: false,
   selector: 'error-dialog',
   templateUrl: 'error-dialog.component.html',
   //changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,7 +14,7 @@ export class ErrorDialogComponent implements OnInit {
   public error;
   appConfig: AppConfig;
 
-  constructor(private configService: NgxConfigureService, public ref: NbDialogRef<unknown>, private _location: Location) {
+  constructor(private configService: ConfigService, public ref: NbDialogRef<unknown>, private _location: Location) {
     //, private loginService: LoginService) {
     this.appConfig = this.configService.config as AppConfig;
   }

@@ -6,6 +6,7 @@ import { DialogImportComponent } from './../../data-model-mapper/dialog-import/d
 import { Component, Inject, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'import',
   templateUrl: '../../data-model-mapper/dialog-import/dialog-import.component.html',
   styleUrls: ['../../data-model-mapper/dialog-import/dialog-import.component.scss'],

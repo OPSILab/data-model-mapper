@@ -1,8 +1,28 @@
 node_modules
-/node_modules
-./node_modules
-node_modules/
-/node_modules/
-./node_modules/
-./node_modules/*
-*/node_modules/*
+.git
+# the configuration is mounted, never baked into the image (it holds passwords and keys)
+config.js
+config,*.js
+config.*.js
+!config.template.js
+!config.ci.js
+token.js
+# data, outputs and local files
+output
+input
+logs
+reports
+cachedData
+src/utils/decoders/cachedData
+src/utils/decoders/out_sdmx
+tests
+*.log
+.vscode
+.history
+sandbox
+pre-test.sandbox
+*.sandbox.*
+Dockerfile
+docker-compose*.yaml
+docker-compose*.yml
+.dockerignore

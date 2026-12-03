@@ -6,10 +6,11 @@ import { Subject } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { OidcUserInformationService } from '../../../auth/services/oidc-user-information.service';
 import { UserClaims } from '../../../auth/model/oidc';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 
 @Component({
+  standalone: false,
   selector: 'ngx-header',
   styleUrls: ['./header.component.scss'],
   templateUrl: './header.component.html',
@@ -73,7 +74,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private translateService: TranslateService,
     private userService: OidcUserInformationService,
     private cdr: ChangeDetectorRef,
-    private configService: NgxConfigureService
+    private configService: ConfigService
   ) {
     this.config = this.configService.config as AppConfig;
     this.help = this.config.data_model_mapper.helpUrl || 'https://beopen-project.github.io/data-model-mapper/';

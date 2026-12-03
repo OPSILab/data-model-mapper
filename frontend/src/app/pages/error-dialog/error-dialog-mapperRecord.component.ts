@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { NbDialogRef } from '@nebular/theme';
 import { Location } from '@angular/common';
 @Component({
+  standalone: false,
   selector: 'error-dialog',
   templateUrl: 'error-dialog-mapperRecord.component.html',
   //changeDetection: ChangeDetectionStrategy.OnPush,

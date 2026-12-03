@@ -11,49 +11,44 @@ on:
       - main
     paths:
       - 'backend/**'
-      - 'server'
-    #  - '.github/**'
+      - '.github/workflows/build-backend.yml'
   pull_request:
     branches:
       - frontend_dev
       - frontend
     paths:
-        - 'backend/**'
-        - 'server'
-    #    - '.github/**'
+      - 'backend/**'
+      - '.github/workflows/build-backend.yml'
 
 jobs:
-
   build-backend:
-            runs-on: ubuntu-latest
-        
-            steps:
-            - name: Checkout repository
-              uses: actions/checkout@v3
-              with:
-                lfs: true
-            
-            #- name: Pull Git LFS files
-            #  run: git lfs pull
+    runs-on: ubuntu-latest
 
-            - name: Verify LFS file
-              run: |
-                ls -lh backend/src/utils/decoders/geojson/NUTS_RG_20M_2003_3035.geojson || true
-                head -n 5 backend/src/utils/decoders/geojson/NUTS_RG_20M_2003_3035.geojson || true
-        
-            - name: Set up Docker Buildx
-              uses: docker/setup-buildx-action@v2
-        
-            - name: Log in to Docker Hub
-              uses: docker/login-action@v2
-              with:
-                username: ${{ secrets.DOCKER_USERNAME }}
-                password: ${{ secrets.DOCKER_PASSWORD }}
-        
-            - name: Build and push Docker image
-              uses: docker/build-push-action@v5
-              with:
-                context: .
-                file: ./server
-                push: true
-                tags: ${{ secrets.DOCKER_USERNAME }}/data-model-mapper-backend:latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        lfs: true # the NUTS geojson of backend/src/utils/decoders/geojson are in LFS
+
+    - name: Verify LFS file
+      run: |
+        ls -lh backend/src/utils/decoders/geojson/NUTS_RG_20M_2003_3035.geojson || true
+        head -n 5 backend/src/utils/decoders/geojson/NUTS_RG_20M_2003_3035.geojson || true
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    # backend/Dockerfile: Node 24 (it replaces the root "server", Ubuntu + nvm Node 16)
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v6
+      with:
+        context: ./backend
+        file: ./backend/Dockerfile
+        push: true
+        tags: ${{ secrets.DOCKER_USERNAME }}/data-model-mapper-backend:latest

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { NbDialogRef, NbToastrService, NbComponentStatus, NbGlobalPhysicalPosition, NbToastrConfig, NbDialogService } from '@nebular/theme';
 import { TranslateService } from '@ngx-translate/core';
-import { NgxConfigureService } from 'ngx-configure';
+import { ConfigService } from '../../../services/config.service';
 import { Mapper } from '../../../model/mapperRecord/mapper';
 import { AppConfig } from '../../../model/appConfig';
 import { ErrorDialogMapperRecordService } from '../../error-dialog/error-dialog-mapperRecord.service';
@@ -9,6 +9,7 @@ import { DMMService } from '../dmm.service';
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
   selector: 'create-map-and-mapperRecord',
   templateUrl: './create-map.component.html',
   styleUrls: ['./create-map.component.scss'],
