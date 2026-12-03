@@ -2,7 +2,7 @@
 
 
 This section covers the steps needed to properly install the Data model mapper GUI. 
-It is an [Angular](https://angular.io/) Web portal based on [Nebular/Ngx-admin](https://github.com/akveo/nebular) framework that can be installed in the following ways:
+It is an [Angular](https://angular.dev/) Web portal (born from [ngx-admin](https://github.com/akveo/ngx-admin); its components are now in-house, in `src/app/ui`) that can be installed in the following ways:
 
 -   Build as Angular distribution and deploy natively on a Web Server
 -   Run as Docker containerized environment

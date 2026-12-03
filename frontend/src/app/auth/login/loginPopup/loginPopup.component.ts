@@ -1,120 +1,63 @@
-import { Component, ViewChild, TemplateRef, OnDestroy, AfterViewInit } from '@angular/core';
-import { ConfigService } from '../../../services/config.service';
+import { AfterViewInit, ChangeDetectionStrategy, Component, TemplateRef, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UiDialogService } from '../../../ui';
+import { AuthService } from '../../services/auth.service';
+import { takeReturnUrl } from '../../services/return-url';
+import { rememberRedirectAfterLogin } from '../login.component';
+import { UserClaims, decodeJwtPayload } from '../../model/oidc';
 
-import { ActivatedRoute, Params } from '@angular/router';
-import { NbAuthOAuth2JWTToken, NbAuthService } from '@nebular/auth';
-import { Subject } from 'rxjs';
-import { NbDialogService } from '@nebular/theme';
-import { OidcJWTToken } from '../../model/oidc';
-import { AppConfig } from '../../../model/appConfig';
-import { ErrorResponse } from '../../../model/errorResponse';
+/**
+ * /login/loginPopup: where the pages send who is not logged in (AuthGuard) and where Keycloak sends the user back
+ * with the code (the redirect URI of the Keycloak client "dmm", unchanged). Back from Keycloak: the code exchanged
+ * for the tokens (AuthService), then the page asked before the login, else the home page; the url with the code
+ * (used once) replaced in the history. Not back from Keycloak: to the Keycloak login.
+ */
 @Component({
   standalone: false,
   selector: 'login-popup',
   styleUrls: ['./loginPopup.component.scss'],
   templateUrl: './loginPopup.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class LoginPopupComponent implements AfterViewInit, OnDestroy {
-  serviceEditorUrl: string;
-  locale: string;
-
+export class LoginPopupComponent implements AfterViewInit {
   @ViewChild('errorDialog', { static: false })
   private errorDialogTemplateRef: TemplateRef<unknown>;
 
-  private destroy$ = new Subject<void>();
-  token: NbAuthOAuth2JWTToken;
-
-  private queryParams: Params;
-
   constructor(
-    private configService: ConfigService,
-    private authService: NbAuthService,
-    private activatedRoute: ActivatedRoute,
-    private dialogService: NbDialogService
-  ) {
-    this.serviceEditorUrl = (this.configService.config as AppConfig).system.dmmGuiUrl;
-    this.locale = (this.configService.config as AppConfig).i18n.locale;
-    this.queryParams = this.activatedRoute.snapshot.queryParams;
-  }
+    private authService: AuthService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dialogService: UiDialogService,
+  ) {}
 
-  async ngAfterViewInit(): Promise<void> {
-    //if (!(await this.authService.isAuthenticatedOrRefresh().toPromise())) {
-    if (!(await this.authService.getToken().toPromise()).isValid() && !this.queryParams['code'])
-      sessionStorage.setItem('queryParamsBeforeLogin', JSON.stringify(this.queryParams));
-    const authResult = await this.authService.authenticate((this.configService.config as AppConfig).system.auth.authProfile).toPromise();
-    if (authResult.isSuccess() && authResult.getToken()?.isValid()) {
-      this.completeLogin(authResult.getToken() as OidcJWTToken);
-    } else if (authResult.getErrors().length > 0)
-      this.openDialog(this.errorDialogTemplateRef, { error: { message: authResult.getErrors().toString() } });
-    //}
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  // Propagates (if any) queryParams, in order to be propagated also in the redirected URL after authentication
-  completeLogin = (token: OidcJWTToken): void => {
-    try {
-      // Get Idm User Details to create the associated Account
-
-      const tokenPayload = token.getAccessTokenPayload();
-
-      localStorage.setItem('accountId', tokenPayload.preferred_username);
-      localStorage.setItem('accountEmail', tokenPayload.email);
-
-      /*
-       * Close Login Popup and propagates query Params saved before Login, and eventually append redirectAfterLogin to the Base path
-       */
-      this.closeLoginPopup();
-    } catch (err) {
-      console.error(err.message);
-      this.openDialog(this.errorDialogTemplateRef, {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        error: err as ErrorResponse,
-      });
+  ngAfterViewInit(): void {
+    const queryParams = this.route.snapshot.queryParams;
+    rememberRedirectAfterLogin(queryParams);
+    if (!this.authService.enabled) {
+      this.router.navigateByUrl(takeReturnUrl(), { replaceUrl: true });
+      return;
     }
-  };
+    this.authService.isAuthenticated().subscribe((authenticated) => {
+      if (authenticated) {
+        // who is logged in, as the previous login kept it
+        const claims = decodeJwtPayload<UserClaims>(this.authService.accessTokenNow());
+        if (claims?.preferred_username) localStorage.setItem('accountId', claims.preferred_username);
+        if (claims?.email) localStorage.setItem('accountEmail', claims.email);
+        this.router.navigateByUrl(takeReturnUrl(), { replaceUrl: true });
+      } else if (queryParams['code'] || queryParams['error']) {
+        // back from Keycloak without a login: no new attempt here (it could loop on Keycloak); the reason is in the console
+        this.dialogService.open(this.errorDialogTemplateRef, {
+          context: { error: { message: queryParams['error_description'] || queryParams['error'] || 'Login failed' } },
+          closeOnBackdropClick: false,
+          closeOnEsc: false,
+        });
+      } else {
+        this.authService.login();
+      }
+    });
+  }
 
   cancel = (): void => {
-    window.close();
-  };
-
-  /*
-   * Close Login Popup and propagates query Params saved before Login, and eventually append redirectAfterLogin to the Base path
-   */
-  closeLoginPopup = (): void => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const queryParamsBeforeLogin = JSON.parse(sessionStorage.getItem('queryParamsBeforeLogin')) as Record<string, string>;
-    const redirectAfterLogin = queryParamsBeforeLogin?.redirectAfterLogin;
-    sessionStorage.removeItem('queryParamsBeforeLogin');
-    delete queryParamsBeforeLogin?.redirectAfterLogin;
-
-    if (redirectAfterLogin) {
-      const queryString = this.printQueryParamsString(queryParamsBeforeLogin);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      window.parent.document.location.href = this.serviceEditorUrl + redirectAfterLogin + (queryString ? queryString : '');
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    } else window.parent.document.location.href = this.serviceEditorUrl;
-
-    window.close();
-  };
-
-  openDialog = (dialogTemplate: TemplateRef<unknown>, ctx: unknown): void => {
-    this.dialogService.open(dialogTemplate, {
-      context: ctx,
-      hasScroll: false,
-      closeOnBackdropClick: false,
-      closeOnEsc: false,
-    });
-  };
-
-  printQueryParamsString = (queryParams: Record<string, string>): string => {
-    if (Object.keys(queryParams).length > 0)
-      return Object.entries<string>(queryParams).reduce((acc, entry) => {
-        return `${acc}&${entry[0]}=${entry[1]}`;
-      }, '?');
-    else return undefined;
+    this.router.navigateByUrl('/login');
   };
 }

@@ -1,23 +1,25 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
-import { NbAuthService } from '@nebular/auth';
-import { ConfigService } from '../../services/config.service';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { tap } from 'rxjs/operators';
+import { AuthService } from './auth.service';
+import { saveReturnUrl } from './return-url';
 
+// The pages of the GUI: not logged in → to the Keycloak login (/login/loginPopup) and back to the page asked.
 @Injectable({
   providedIn: 'root',
 })
-export class AuthGuard implements CanActivate {
-  constructor(private authService: NbAuthService, private router: Router) {}
+export class AuthGuard {
+  constructor(private authService: AuthService, private router: Router) {}
 
-  canActivate() {
+  canActivate(route?: ActivatedRouteSnapshot, state?: RouterStateSnapshot) {
+    if (!this.authService.enabled) return true;
     return this.authService.isAuthenticated().pipe(
       tap((authenticated) => {
         if (!authenticated) {
+          if (state?.url) saveReturnUrl(state.url);
           this.router.navigateByUrl('/login/loginPopup');
-          //this.router.navigate(['login/loginPopup']);
         }
-      })
+      }),
     );
   }
 }

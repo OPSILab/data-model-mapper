@@ -1,60 +1,60 @@
-<!--<button nbButton outline aria-label="Name" status="basic" [nbContextMenu]="actions" nbContextMenuTag="service-context-menu{{ value._id }}">
-  <nb-icon icon="settings-2"></nb-icon>
+<!--<button uiButton outline aria-label="Name" status="basic" [uiContextMenu]="actions" uiContextMenuTag="service-context-menu{{ value._id }}">
+  <ui-icon icon="settings-2"></ui-icon>
 </button>-->
-<button *ngIf="this.value.status != 'Completed'" ghost nbButton aria-label="Name" status="warning" (click)="edit()">
-  <nb-icon icon="edit"></nb-icon>
+<button *ngIf="this.value.status != 'Completed'" ghost uiButton aria-label="Name" status="warning" (click)="edit()">
+  <ui-icon icon="edit"></ui-icon>
 </button>
-<button *ngIf="this.value.status == 'Completed'" ghost nbButton aria-label="Name" status="info" (click)="transform()">
-  <nb-icon icon="play-circle-outline"></nb-icon>
+<button *ngIf="this.value.status == 'Completed'" ghost uiButton aria-label="Name" status="info" (click)="transform()">
+  <ui-icon icon="play-circle-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status != 'Completed'" ghost nbButton aria-label="Name" status="basic" (click)="openRegisterDialog()" >
-  <nb-icon icon="lock-outline"></nb-icon>
+<button *ngIf="this.value.status != 'Completed'" ghost uiButton aria-label="Name" status="basic" (click)="openRegisterDialog()" >
+  <ui-icon icon="lock-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status == 'Completed'" ghost nbButton aria-label="Name" status="success" (click)="openDeRegisterDialog()" >
-  <nb-icon icon="unlock-outline"></nb-icon>
+<button *ngIf="this.value.status == 'Completed'" ghost uiButton aria-label="Name" status="success" (click)="openDeRegisterDialog()" >
+  <ui-icon icon="unlock-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status != 'Completed'" ghost nbButton aria-label="Name" status="danger" (click)=" openDeleteFromRegistryDialog()">
-  <nb-icon icon="trash"></nb-icon>
+<button *ngIf="this.value.status != 'Completed'" ghost uiButton aria-label="Name" status="danger" (click)=" openDeleteFromRegistryDialog()">
+  <ui-icon icon="trash"></ui-icon>
 </button>
 <!-- Register Record modal ng-template -->
 <ng-template #confirmRegisterDialog let-data let-ref="dialogRef">
-  <nb-card>
-    <nb-card-header class="d-flex justify-content-between">
+  <ui-card>
+    <ui-card-header class="d-flex justify-content-between">
       <h5>{{ 'general.dmm.register' | translate: { recordName: value.name } }}</h5>
-      <button nbButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+      <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
         <i class="material-icons">close</i>
       </button>
-    </nb-card-header>
-    <nb-card-body class="p-5 text-center" [innerHTML]="'general.dmm.register_message' | translate: { recordName: value.name }"></nb-card-body>
-    <nb-card-footer class="d-flex justify-content-center">
-      <button nbButton status="primary" size="small" (click)="ref.close(true)">
+    </ui-card-header>
+    <ui-card-body class="p-5 text-center" [innerHTML]="'general.dmm.register_message' | translate: { recordName: value.name }"></ui-card-body>
+    <ui-card-footer class="d-flex justify-content-center">
+      <button uiButton status="primary" size="small" (click)="ref.close(true)">
         {{ 'general.dmm.register' | translate }}
       </button>
-      <button nbButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
+      <button uiButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
         {{ 'general.close' | translate }}
       </button>
-    </nb-card-footer>
-  </nb-card>
+    </ui-card-footer>
+  </ui-card>
 </ng-template>
 <!-- DeRegister Record modal ng-template -->
 <ng-template #confirmDeRegisterDialog let-data let-ref="dialogRef">
-  <nb-card>
-    <nb-card-header class="d-flex justify-content-between">
+  <ui-card>
+    <ui-card-header class="d-flex justify-content-between">
       <h5>{{ 'general.dmm.deregister' | translate: { recordName: value.name } }}</h5>
-      <button nbButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+      <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
         <i class="material-icons">close</i>
       </button>
-    </nb-card-header>
-    <nb-card-body class="p-5 text-center" [innerHTML]="'general.dmm.deregister_message' | translate: { recordName: value.name }"></nb-card-body>
-    <nb-card-footer class="d-flex justify-content-center">
-      <button nbButton status="primary" size="small" (click)="ref.close(true)">
+    </ui-card-header>
+    <ui-card-body class="p-5 text-center" [innerHTML]="'general.dmm.deregister_message' | translate: { recordName: value.name }"></ui-card-body>
+    <ui-card-footer class="d-flex justify-content-center">
+      <button uiButton status="primary" size="small" (click)="ref.close(true)">
         {{ 'general.dmm.deregister' | translate }}
       </button>
-      <button nbButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
+      <button uiButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
         {{ 'general.close' | translate }}
       </button>
-    </nb-card-footer>
-  </nb-card>
+    </ui-card-footer>
+  </ui-card>
 </ng-template>
 <!-- Delete Record modal ng-template -->
 <ng-template #confirmDeleteDialog let-data let-ref="dialogRef">
@@ -64,14 +64,14 @@
       width: 100%;
     }
 
-    nb-card {
+    ui-card {
       text-align: center;
       min-width: 40rem;
       max-height: 100vh;
       overflow-y: scroll;
     }
 
-    nb-card-header {
+    ui-card-header {
       text-align: center;
     }
 
@@ -106,35 +106,35 @@
       margin-left: 1rem;
     }
   </style>
-  <nb-card>
-    <nb-card-header class="d-flex justify-content-between">
+  <ui-card>
+    <ui-card-header class="d-flex justify-content-between">
       <h5>{{ 'general.dmm.delete' | translate: { recordName: value.name } }}</h5>
-      <button nbButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+      <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
         <i class="material-icons">close</i>
       </button>
-    </nb-card-header>
-    <nb-card-body class="p-5 text-center" [innerHTML]="'general.dmm.delete_message' | translate: { recordName: value.name }"></nb-card-body>
-    <nb-card-footer class="d-flex justify-content-center">
-      <button nbButton status="danger" size="small" (click)="data.callback()">
+    </ui-card-header>
+    <ui-card-body class="p-5 text-center" [innerHTML]="'general.dmm.delete_message' | translate: { recordName: value.name }"></ui-card-body>
+    <ui-card-footer class="d-flex justify-content-center">
+      <button uiButton status="danger" size="small" (click)="data.callback()">
         {{ 'general.editor.delete' | translate }}
       </button>
-      <button nbButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
+      <button uiButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
         {{ 'general.cancel' | translate }}
       </button>
-    </nb-card-footer>
-  </nb-card>
+    </ui-card-footer>
+  </ui-card>
 </ng-template>
 
 <ng-template #infoModal let-data let-ref="dialogRef">
   <h6>
-    <nb-card style="width: 60vw; height: auto; max-width: 95vw; max-height: 95vh">
-      <nb-card-header class="d-flex justify-content-between">
+    <ui-card style="width: 60vw; height: auto; max-width: 95vw; max-height: 95vh">
+      <ui-card-header class="d-flex justify-content-between">
         <h5 class="h5">{{ data.modalHeader }}</h5>
-        <button nbButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+        <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
           <i class="material-icons">close</i>
         </button>
-      </nb-card-header>
-      <nb-card-body>
+      </ui-card-header>
+      <ui-card-body>
         <div class="row justify-content-around align-items-sm-center">
           <div class="col-sm py-2">
             <img
@@ -218,17 +218,17 @@
               <div class="">
                 <i
                   ><b>{{ 'general.services.link' | translate }}: </b>
-                  <a href="{{ data.serviceUri }}" target="_blank"><nb-icon icon="external-link-outline"></nb-icon></a
+                  <a href="{{ data.serviceUri }}" target="_blank"><ui-icon icon="external-link-outline"></ui-icon></a
                 ></i>
               </div>
             </div>
           </div>
         </h6>
-      </nb-card-body>
-      <nb-card-footer>
+      </ui-card-body>
+      <ui-card-footer>
         <div class="row justify-content-center">
           <button
-            nbButton
+            uiButton
             class="mx-4"
             shape="rectangle"
             size="large"
@@ -238,11 +238,11 @@
           >
             <i class="material-icons">info</i>&nbsp;{{ 'general.services.view_editor' | translate }}
           </button>
-          <button nbButton class="mx-4" ghost shape="rectangle" size="large" status="primary" (click)="ref.close()">
+          <button uiButton class="mx-4" ghost shape="rectangle" size="large" status="primary" (click)="ref.close()">
             {{ 'general.close' | translate }}
           </button>
         </div>
-      </nb-card-footer>
-    </nb-card>
+      </ui-card-footer>
+    </ui-card>
   </h6>
 </ng-template>

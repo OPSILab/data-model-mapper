@@ -1,5 +1,5 @@
-<nb-card *ngIf="!message">
-  <nb-card-header class="d-flex align-content-center justify-content-between">
+<ui-card *ngIf="!message">
+  <ui-card-header class="d-flex align-content-center justify-content-between">
     <div>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</div>
     <div *ngIf="!save">
       <h3>{{ 'general.dmm.edit' | translate }}</h3>
@@ -7,11 +7,11 @@
     <div *ngIf="save">
       <h3>{{ 'general.dmm.add' | translate }}</h3>
     </div>
-    <button nbButton appearance="outline" shape="semi-round" size="tiny" status="info" (click)="cancel()">
+    <button uiButton appearance="outline" shape="semi-round" size="tiny" status="info" (click)="cancel()">
       <i class="material-icons">close</i>
     </button>
-  </nb-card-header>
-  <nb-card-body class="m-2 p-4">
+  </ui-card-header>
+  <ui-card-body class="m-2 p-4">
     <h6>
       <form>
         <label for="name" fullWidth>{{ 'general.mapperRecords.name' | translate }}</label>
@@ -19,7 +19,7 @@
         <input
           *ngIf="save"
           [(ngModel)]="name"
-          nbInput
+          uiInput
           type="text"
           fullWidth
           placeholder="{{ 'general.mapperRecords.name' | translate }}"
@@ -28,7 +28,7 @@
         <input
           *ngIf="!save"
           [(ngModel)]="name"
-          nbInput
+          uiInput
           type="text"
           fullWidth
           placeholder="{{ 'general.mapperRecords.name' | translate }}"
@@ -41,7 +41,7 @@
         <br />
         <input
           [(ngModel)]="description"
-          nbInput
+          uiInput
           type="text"
           fullWidth
           placeholder="{{ 'general.mapperRecords.description' | translate }}"
@@ -51,51 +51,50 @@
         <br />
         <label for="status" fullWidth>{{ 'general.mapperRecords.status' | translate }}</label>
         <br />
-        <nb-select
+        <ui-select
           fullWidth
           placeholder="Under development"
           [(ngModel)]="status"
-          (click)="fixBrokenPageBug()"
           [ngModelOptions]="{ standalone: true }"
         >
-          <nb-option value="Completed">Completed</nb-option>
-          <nb-option value="Under development">Under development</nb-option>
-        </nb-select>
+          <ui-option value="Completed">Completed</ui-option>
+          <ui-option value="Under development">Under development</ui-option>
+        </ui-select>
         <br />
         <br />
-        <nb-checkbox *ngIf="unsaved.schema" [(ngModel)]="saveSchema" [ngModelOptions]="{ standalone: true }"
+        <ui-checkbox *ngIf="unsaved.schema" [(ngModel)]="saveSchema" [ngModelOptions]="{ standalone: true }"
           >{{ schemaSaved ? ('general.dmm.update_schema' | translate) : ('general.dmm.save_schema' | translate) }}
-        </nb-checkbox>
+        </ui-checkbox>
         <br />
         <br />
-        <nb-checkbox *ngIf="unsaved.source" [(ngModel)]="saveSource" [ngModelOptions]="{ standalone: true }"
+        <ui-checkbox *ngIf="unsaved.source" [(ngModel)]="saveSource" [ngModelOptions]="{ standalone: true }"
           >{{ sourceSaved ? ('general.dmm.update_source' | translate) : ('general.dmm.save_source' | translate) }}
-        </nb-checkbox>
+        </ui-checkbox>
         <br />
         <br />
         <h3>
           <br />
-          <button *ngIf="!name" disabled nbButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirm()">
+          <button *ngIf="!name" disabled uiButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirm()">
             <i class="mx-1">{{ save ? ('general.dmm.confirmSave' | translate) : ('general.dmm.confirmEdit' | translate) }}</i>
           </button>
-          <button *ngIf="name" nbButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirm()">
+          <button *ngIf="name" uiButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirm()">
             <i class="mx-1">{{ save ? ('general.dmm.confirmSave' | translate) : ('general.dmm.confirmEdit' | translate) }}</i>
           </button>
           &nbsp;
         </h3>
       </form>
     </h6>
-  </nb-card-body>
-</nb-card>
-<nb-card *ngIf="message">
-  <nb-card-header class="d-flex align-content-center justify-content-between">
+  </ui-card-body>
+</ui-card>
+<ui-card *ngIf="message">
+  <ui-card-header class="d-flex align-content-center justify-content-between">
     <div>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</div>
     <h3>Warning</h3>
-    <button nbButton appearance="outline" shape="semi-round" size="tiny" status="info" (click)="cancel()">
+    <button uiButton appearance="outline" shape="semi-round" size="tiny" status="info" (click)="cancel()">
       <i class="material-icons">close</i>
     </button>
-  </nb-card-header>
-  <nb-card-body class="m-2 p-4">
+  </ui-card-header>
+  <ui-card-body class="m-2 p-4">
     <h6>
       <form>
         {{ message }}
@@ -103,10 +102,10 @@
         <br />
         <h3>
           <br />
-          <button nbButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirmSubmit()">Confirm</button>
+          <button uiButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="confirmSubmit()">Confirm</button>
           &nbsp;
         </h3>
       </form>
     </h6>
-  </nb-card-body>
-</nb-card>
+  </ui-card-body>
+</ui-card>

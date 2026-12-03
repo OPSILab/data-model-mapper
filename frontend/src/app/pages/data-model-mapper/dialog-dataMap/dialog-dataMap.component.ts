@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef } from '../../../ui';
 import { Observable } from 'rxjs';
 import { LocalDataSource } from 'angular2-smart-table';
 
@@ -7,6 +7,7 @@ import { LocalDataSource } from 'angular2-smart-table';
   standalone: false,
   selector: 'ngx-dialog-import-prompt',
   templateUrl: 'dialog-dataMap.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['dialog-dataMap.component.scss'],
 })
 export class DialogDataMapComponent implements OnInit {
@@ -36,12 +37,9 @@ export class DialogDataMapComponent implements OnInit {
   source: LocalDataSource = new LocalDataSource();
 
   constructor(
-    protected ref: NbDialogRef<DialogDataMapComponent> //, //private errorService: ErrorDialogService,
+    protected ref: UiDialogRef<DialogDataMapComponent> //, //private errorService: ErrorDialogService,
   ) {}
 
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
-  }
 
   onChangeStatic(value) {
     this.selectedProp = 'static:' + value;

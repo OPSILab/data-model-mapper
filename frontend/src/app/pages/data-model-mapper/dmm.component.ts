@@ -1,7 +1,7 @@
 import { AppConfig } from './../../model/appConfig';
 import { Component, OnInit, Inject, OnChanges, SimpleChanges, ChangeDetectionStrategy, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { DMMService } from './dmm.service';
-import { NbComponentStatus, NbDialogService, NbGlobalPhysicalPosition, NbThemeService, NbToastrConfig, NbToastrService, NbWindowService } from '@nebular/theme';
+import { ThemeService, UiDialogService, UiToastConfig, UiToastService } from '../../ui';
 import * as _ from 'lodash';
 import JSONEditor from 'jsoneditor';
 import { DOCUMENT } from '@angular/common';
@@ -27,6 +27,7 @@ function o(obj) {
   standalone: false,
   selector: 'app-root',
   templateUrl: './dmm.component.html',//'./stepper_test.html',// './dmm.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./stepper_test.scss', './dmm.component.scss'], //,
   //changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -132,14 +133,14 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
 
   constructor(
     @Inject(DOCUMENT) public document: Document,
-    protected dialogService: NbDialogService,
-    public windowService: NbWindowService,
+    protected dialogService: UiDialogService,
+    public windowService: UiDialogService,
     public errorService: ErrorDialogMapperRecordService,
     public dmmService: DMMService,
-    public toastrService: NbToastrService,
+    public toastrService: UiToastService,
     public route: ActivatedRoute,
-    public themeService: NbThemeService,
-    public configService: ConfigService //public ref : any //public ref: NbDialogRef<any>,
+    public themeService: ThemeService,
+    public configService: ConfigService //public ref : any //public ref: UiDialogRef<any>,
   ) {
     this.config = configService.config as AppConfig;
   }
@@ -231,9 +232,6 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
 
   updateMap() {
     mapGl = this.map;
-  }
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
   }
   rawSchema() {
     return !(this.dataModelURL || (this.selectedSchema && this.selectedSchema != '---select schema---' && typeof this.selectedSchema == 'string'));
@@ -391,11 +389,6 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.themeService.getJsTheme().subscribe(theme => {
-      this.themeColors = theme.variables;
-      console.log('Colori del tema:', this.themeColors);
-      // Esempio: this.themeColors.primary
-    });
     editor.mapperEditor = undefined;
 
     this.source.sourceEditorContainer = this.document.getElementById('jsoneditor');
@@ -1029,15 +1022,15 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     //this.showToast('primary', 'Transformed', '', false);
   }
 
-  private showToast(type: NbComponentStatus, title: string, body: string, preventDuplicates) {
+  private showToast(type: string, title: string, body: string, preventDuplicates) {
     const config = {
       status: type,
       destroyByClick: true,
       duration: type == "basic" ? 1000 : 2500,
       hasIcon: true,
-      position: NbGlobalPhysicalPosition.BOTTOM_RIGHT,
+      position: 'bottom-right',
       preventDuplicates,
-    } as Partial<NbToastrConfig>;
+    } as Partial<UiToastConfig>;
 
     this.toastrService.show(body, title, config);
   }
@@ -1181,7 +1174,6 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       current = undefined;
     }
     if (current && current.info && !current.properties) current = undefined; // the placeholder of an empty step
-    this.fixBrokenPageBug();
     this.dialogService
       .open(DialogSchemaBuilderComponent, { context: { schema: current }, closeOnBackdropClick: false })
       .onClose.subscribe((schema) => {
@@ -1218,7 +1210,6 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   uploadMockSchema() {
-    this.fixBrokenPageBug();
     this.dialogService
       .open(DialogImportComponent, { context: { type: 'json schema of the source' } })
       .onClose.subscribe((result: { content: string; source: string }) => {

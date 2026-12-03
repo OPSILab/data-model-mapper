@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { NbDialogRef, NbToastrService, NbComponentStatus, NbGlobalPhysicalPosition, NbToastrConfig, NbDialogService } from '@nebular/theme';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef, UiDialogService, UiToastConfig, UiToastService } from '../../../ui';
 import { TranslateService } from '@ngx-translate/core';
 import { ConfigService } from '../../../services/config.service';
 import { Mapper } from '../../../model/mapperRecord/mapper';
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
   standalone: false,
   selector: 'create-map-and-mapperRecord',
   templateUrl: './create-map.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./create-map.component.scss'],
 })
 export class CreateMapComponent implements OnInit {
@@ -56,23 +57,19 @@ export class CreateMapComponent implements OnInit {
   etag: any;
 
   constructor(
-    protected dialogService: NbDialogService,
+    protected dialogService: UiDialogService,
     private dmmService: DMMService,
-    protected ref: NbDialogRef<CreateMapComponent>,
-    private toastrService: NbToastrService,
+    protected ref: UiDialogRef<CreateMapComponent>,
+    private toastrService: UiToastService,
     private errorService: ErrorDialogMapperRecordService,
     private translate: TranslateService,
     private router: Router
   ) {}
 
   cancel(): void {
-    this.fixBrokenPageBug();
     this.ref.close();
   }
 
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
-  }
 
   ngOnInit(): void {
     this.loaded = false;
@@ -90,7 +87,6 @@ export class CreateMapComponent implements OnInit {
 
   confirm() {
     try {
-      this.fixBrokenPageBug();
       this.onSubmit();
     } catch (error) {
       console.error(error);
@@ -98,7 +94,6 @@ export class CreateMapComponent implements OnInit {
   }
 
   confirmSubmit() {
-    this.fixBrokenPageBug();
     this.ref.close(true);
   }
 
@@ -354,15 +349,15 @@ export class CreateMapComponent implements OnInit {
     else this.errorService.openErrorDialog(error);
   }
 
-  private showToast(type: NbComponentStatus, title: string, body: string) {
+  private showToast(type: string, title: string, body: string) {
     const config = {
       status: type,
       destroyByClick: true,
       duration: 2500,
       hasIcon: true,
-      position: NbGlobalPhysicalPosition.BOTTOM_RIGHT,
+      position: 'bottom-right',
       preventDuplicates: true,
-    } as Partial<NbToastrConfig>;
+    } as Partial<UiToastConfig>;
 
     this.toastrService.show(body, title, config);
   }

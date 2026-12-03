@@ -1,18 +1,5 @@
 import { NgModule } from '@angular/core';
-import {
-  NbAccordionModule,
-  NbButtonModule,
-  NbCardModule,
-  NbSelectModule,
-  NbIconModule,
-  NbTabsetModule,
-  NbToggleModule,
-  NbInputModule,
-  NbRadioModule,
-  NbWindowModule,
-  NbCheckboxModule,
-  NbUserModule,
-} from '@nebular/theme';
+import { UiModule } from '../../ui';
 import { CommonModule } from '@angular/common';
 import { AccountRoutingModule } from './account-routing.module';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
@@ -23,23 +10,11 @@ import { HttpClient } from '@angular/common/http';
 
 @NgModule({
   imports: [
+    UiModule,
     CommonModule,
     AccountRoutingModule,
-    NbAccordionModule,
-    NbButtonModule,
-    NbCardModule,
-    NbToggleModule,
-    NbIconModule,
-    NbTabsetModule,
-    NbToggleModule,
     FormsModule,
-    NbSelectModule,
-    NbInputModule,
-    NbRadioModule,
     ReactiveFormsModule,
-    NbWindowModule.forChild(),
-    NbCheckboxModule,
-    NbUserModule,
     TranslateModule.forChild({}),
   ],
   declarations: [AccountComponent],

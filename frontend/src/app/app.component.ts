@@ -3,113 +3,37 @@
  * Copyright Akveo. All Rights Reserved.
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { NbMenuService, NbThemeService } from '@nebular/theme';
-import { NbIconLibraries } from '@nebular/theme';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { ConfigService } from './services/config.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { NbAuthService, NbOAuth2AuthStrategy, NbOAuth2ClientAuthMethod, NbOAuth2GrantType, NbOAuth2ResponseType } from '@nebular/auth';
+import { ConfigService } from './services/config.service';
 import { AppConfig } from './model/appConfig';
-import { v4 as uuidv4 } from 'uuid';
 import { LoginService } from './auth/login/login.service';
 import { ErrorDialogService } from './pages/error-dialog/error-dialog.service';
-import { OidcJWTToken } from './auth/model/oidc';
+import { ThemeService, UiMenuService } from './ui';
 
 @Component({
   standalone: false,
   selector: 'ngx-app',
   template: '<router-outlet></router-outlet>',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AppComponent implements OnInit, OnDestroy {
   private unsubscribe: Subject<void> = new Subject();
-  private appConfig: AppConfig;
-  currentTheme: any;
 
   constructor(
-    private iconLibraries: NbIconLibraries,
-    private menuService: NbMenuService,
+    private menuService: UiMenuService,
     private loginService: LoginService,
     private errorDialogService: ErrorDialogService,
     private translateService: TranslateService,
     private configService: ConfigService,
-    authService: NbAuthService, // force construction of the auth service
-    private themeService: NbThemeService,
-    oauthStrategy: NbOAuth2AuthStrategy
+    themeService: ThemeService, // the theme of the start (Cold) applied
   ) {
-    this.appConfig = this.configService.config as AppConfig;
-
-    /******
-     * Register additional Icon Packs
-     */
-
-    this.iconLibraries.registerFontPack('md-icon', { packClass: 'material-icons', iconClassPrefix: '' });
-    this.iconLibraries.registerFontPack('font-awesome', {
-      packClass: 'fa',
-      iconClassPrefix: 'fa',
-    });
-    // this.iconLibraries.setDefaultPack('md-icon');
-
     /******
      * Set either currentLocale on Local storage or locale in App config as current Translate language
      */
     this.translateService.use(localStorage.getItem('currentLocale') || (this.configService.config as AppConfig).i18n.locale);
-
-    /******
-     * Configure Oidc Auth Strategy
-     */
-    oauthStrategy.setOptions({
-      name: 'oidc',
-      clientId: this.appConfig.system.auth.clientId,
-      clientSecret: '',
-      baseEndpoint: this.appConfig.system.auth.idmHost,
-      clientAuthMethod: NbOAuth2ClientAuthMethod.NONE,
-      token: {
-        endpoint: `/realms/${this.appConfig.system.auth.authRealm}/protocol/openid-connect/token`,
-        redirectUri: `${this.appConfig.system.dmmGuiUrl}/login/loginPopup`,
-        class: OidcJWTToken,
-        key: 'access_token',
-      },
-      authorize: {
-        endpoint: `/realms/${this.appConfig.system.auth.authRealm}/protocol/openid-connect/auth`,
-        scope: 'openid',
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-        state: uuidv4(),
-        redirectUri: `${this.appConfig.system.dmmGuiUrl}/login/loginPopup`,
-        responseType: NbOAuth2ResponseType.CODE,
-      },
-      redirect: {
-        success: '/pages', // welcome page path
-        failure: null, // stay on the same page
-      },
-      refresh: {
-        endpoint: `/realms/${this.appConfig.system.auth.authRealm}/protocol/openid-connect/token`,
-        grantType: NbOAuth2GrantType.REFRESH_TOKEN,
-      },
-    });
-  }
-
-  ngAfterViewInit(): void {
-    this.themeService
-      .onThemeChange()
-      .subscribe((themeName) => {
-        console.log('Theme changed to:', themeName);
-        this.currentTheme = themeName
-        if (themeName.name === 'mold' || themeName.name === 'mold2') {
-          document.documentElement.style.setProperty('--main-bg-color', '#E0DDCF');
-          document.documentElement.style.setProperty('--main-text-color', '#003344');
-        }
-        else if(themeName.name == "dark") {
-          document.documentElement.style.setProperty('--main-bg-color', '#000000');
-          document.documentElement.style.setProperty('--main-text-color', '#FFFFFF');
-        }
-        else {
-          document.documentElement.style.setProperty('--main-bg-color', '#ffffffff');
-          document.documentElement.style.setProperty('--main-text-color', '#003344');
-        }
-      });
-
   }
 
   onContecxtItemSelection(title: string): void {

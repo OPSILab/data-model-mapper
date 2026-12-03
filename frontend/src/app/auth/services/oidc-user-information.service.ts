@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { ConfigService } from '../../services/config.service';
-import { OidcJWTToken, UserClaims } from '../model/oidc';
-import { of as observableOf } from 'rxjs';
-import { NbAuthService } from '@nebular/auth';
+import { UserClaims } from '../model/oidc';
+import { AuthService } from './auth.service';
 
+// The claims of the Keycloak access token of the user logged in (UserClaims), published at every login change.
 @Injectable({
   providedIn: 'root',
 })
@@ -13,29 +11,21 @@ export class OidcUserInformationService {
   user: UserClaims;
   protected user$: BehaviorSubject<any> = new BehaviorSubject(null);
 
-  constructor(
-    //configService: ConfigService,
-    private http: HttpClient,
-    private authService: NbAuthService
-  ) {
-    this.authService.onTokenChange().subscribe((token: OidcJWTToken) => {
-      if (token.isValid()) {
-        this.user = token.getAccessTokenPayload();
-        this.publishUser(this.user);
+  constructor(private authService: AuthService) {
+    this.authService.claims$.subscribe((claims: UserClaims | null) => {
+      if (claims) {
+        this.user = claims;
+        this.user$.next(this.user);
       }
     });
   }
 
   getRole(): Observable<string[]> {
-    return this.user ? observableOf(this.user.roles.map((role) => role.toUpperCase())) : observableOf(['USER']);
+    return this.user?.roles ? of(this.user.roles.map((role) => role.toUpperCase())) : of(['USER']);
   }
 
   getUser(): Observable<UserClaims> {
-    return observableOf(this.user);
-  }
-
-  private publishUser(user: any) {
-    this.user$.next(user);
+    return of(this.user);
   }
 
   onUserChange(): Observable<any> {

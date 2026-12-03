@@ -1,10 +1,11 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
   standalone: false,
   selector: 'landing',
   templateUrl: './land.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./land.component.css']
 })
 export class LandComponent implements OnInit, AfterViewInit {

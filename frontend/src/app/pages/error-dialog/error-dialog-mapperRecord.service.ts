@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ErrorDialogMapperRecordComponent } from './error-dialog-mapperRecord.component';
-import { NbDialogService } from '@nebular/theme';
+import { UiDialogService } from '../../ui';
 
 @Injectable()
 export class ErrorDialogMapperRecordService {
-  constructor(private modalService: NbDialogService) {}
+  constructor(private modalService: UiDialogService) {}
 
   openErrorDialog(error: unknown): void {
     this.modalService

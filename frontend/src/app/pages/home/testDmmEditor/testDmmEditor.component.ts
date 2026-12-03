@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnChanges, OnInit } from '@angular/core';
+import { Component, Inject, OnChanges, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NbDialogService, NbWindowService, NbToastrService, NbDialogRef, NbThemeService } from '@nebular/theme';
+import { ThemeService, UiDialogRef, UiDialogService, UiToastService } from '../../../ui';
 import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 import { DMMComponent } from '../../data-model-mapper/dmm.component';
@@ -21,20 +21,21 @@ function click(id){
   standalone: false,
   selector: 'app-testDmmEditor',
   templateUrl: '../../data-model-mapper/dmm.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./testDmmEditor.component.scss'],
 })
 export class TestDmmEditorComponent extends DMMComponent implements OnInit, OnChanges {
   constructor(
     @Inject(DOCUMENT) public document: Document,
-    public dialogService: NbDialogService,
-    public windowService: NbWindowService,
+    public dialogService: UiDialogService,
+    public windowService: UiDialogService,
     public errorService: ErrorDialogMapperRecordService,
     public dmmService: DMMService,
-    public toastrService: NbToastrService,
+    public toastrService: UiToastService,
     public route: ActivatedRoute,
-    public themeService: NbThemeService,
+    public themeService: ThemeService,
     public configService: ConfigService,
-    public ref: NbDialogRef<TestDmmEditorComponent>
+    public ref: UiDialogRef<TestDmmEditorComponent>
   ) {
     super(document, dialogService, windowService, errorService, dmmService, toastrService, route, themeService, configService);
     this.config = configService.config as AppConfig;

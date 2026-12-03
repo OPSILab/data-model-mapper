@@ -3,7 +3,7 @@
   max-height: 90vh;
 }
 
-nb-card-body {
+ui-card-body {
   overflow: auto;
 }
 
@@ -86,7 +86,7 @@ nb-card-body {
     max-width: 150px;
   }
 
-  nb-checkbox {
+  ui-checkbox {
     margin-left: 4px;
   }
 
@@ -152,8 +152,8 @@ nb-card-body {
   margin-top: 2px;
 }
 
-// the button of nb-select has a min-width of its own: kept inside the column of the type
-:host ::ng-deep .row-line nb-select.type button.select-button {
+// the button of ui-select has a min-width of its own: kept inside the column of the type
+:host ::ng-deep .row-line ui-select.type button.select-button {
   min-width: 0;
   width: 100%;
 }

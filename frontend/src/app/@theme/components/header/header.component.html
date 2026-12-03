@@ -1,7 +1,7 @@
 <div class="header-container">
   <div class="logo-container">
     <a (click)="toggleSidebar()" href="#" class="sidebar-toggle">
-      <nb-icon icon="menu-2-outline"></nb-icon>
+      <ui-icon icon="menu-2-outline"></ui-icon>
     </a>
     <a class="logo" href="#" (click)="navigateHome()"><img src="assets\images\app\dmm-logo.png"
         style="height: 64px" /></a>
@@ -10,37 +10,37 @@
 </div>
 
 <div class="header-container">
-  <!-- <nb-icon nbPrefix icon="globe-outline"></nb-icon> -->
-  <nb-select size="tiny" style="min-width: 250px;" placeholder="Theme" (selectedChange)="changeTheme($event)"
+  <!-- <ui-icon icon="globe-outline"></ui-icon> -->
+  <ui-select size="tiny" style="min-width: 250px;" placeholder="Theme" (selectedChange)="changeTheme($event)"
     [selected]="currentTheme" status="primary">
-    <nb-option *ngFor="let theme of themes" [value]="theme.value"
+    <ui-option *ngFor="let theme of themes" [value]="theme.value"
       class="d-flex flex-row align-items-center lang-select">
-      <nb-user size="small" [name]="theme.name | uppercase" showTitle="false"> </nb-user>
-    </nb-option>
-  </nb-select>
+      <ui-user size="small" [name]="theme.name | uppercase" showTitle="false"> </ui-user>
+    </ui-option>
+  </ui-select>
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <nb-select size="tiny" placeholder="Language" (selectedChange)="changeLang($event)" [selected]="userLanguage"
+  <ui-select size="tiny" placeholder="Language" (selectedChange)="changeLang($event)" [selected]="userLanguage"
     status="primary">
-    <nb-option *ngFor="let lang of languages" [value]="lang.lan" class="d-flex flex-row align-items-center lang-select">
-      <nb-user size="small" [name]="lang.lan | uppercase" [picture]="lang.picture" showTitle="false"> </nb-user>
-    </nb-option>
-  </nb-select>
+    <ui-option *ngFor="let lang of languages" [value]="lang.lan" class="d-flex flex-row align-items-center lang-select">
+      <ui-user size="small" [name]="lang.lan | uppercase" [picture]="lang.picture" showTitle="false"> </ui-user>
+    </ui-option>
+  </ui-select>
 
-  <nb-actions size="small">
-    <!--<nb-action class="control-item" icon="bell-outline" badgeText="1" badgeStatus="warning" badgePosition="bottom right"></nb-action>-->
-    <nb-action class="user-action">
-      <nb-user [nbContextMenu]="loggedUserMenu" [onlyPicture]="userPictureOnly" [name]="user?.name"
+  <ui-actions size="small">
+    <!--<ui-action class="control-item" icon="bell-outline" badgeText="1" badgeStatus="warning" badgePosition="bottom right"></ui-action>-->
+    <ui-action class="user-action">
+      <ui-user [uiContextMenu]="loggedUserMenu" [onlyPicture]="userPictureOnly" [name]="user?.name"
         [picture]="'assets/images/app/default_user.png'">
-      </nb-user>
+      </ui-user>
       <ng-template #elseBlock>
-        <button outline nbButton>
+        <button outline uiButton>
           <a routerLink="/login" routerLinkActive="button-outline-basic-active-background-color">{{ 'login.enter_button'
             | translate }}</a>
         </button>
       </ng-template>
-    </nb-action>
-  </nb-actions>
+    </ui-action>
+  </ui-actions>
   <a [href]="help" class="sidebar-toggle">
-    <nb-icon icon="question-mark-circle-outline" nbTooltip="Help" nbTooltipPlacement="bottom"></nb-icon>
+    <ui-icon icon="question-mark-circle-outline" uiTooltip="Help" uiTooltipPlacement="bottom"></ui-icon>
   </a>
 </div>

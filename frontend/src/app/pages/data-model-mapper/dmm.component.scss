@@ -40,7 +40,7 @@ code {
 //@use '../../styles/themes' as *;
 
 .control-status-example {
-  color: nb-theme(color-basic-100);
+  color: var(--color-basic-100);
 }
 
 .pad {
@@ -57,8 +57,8 @@ code {
 }
 
 .mock-source {
-  font-size: 0.85rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }

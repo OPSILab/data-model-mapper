@@ -1,6 +1,4 @@
-@import '../../@theme/styles/themes';
-
-@include nb-install-component() {
+:host {
   .login-background {
     background-color: #f5f5f5;
   }
@@ -12,7 +10,7 @@
   .logo-container {
     display: flex;
     align-items: center;
-    width: calc(#{nb-theme(sidebar-width)} - #{nb-theme(header-padding)});
+    width: calc(#{var(--sidebar-width)} - #{var(--header-padding)});
   }
 
   .header-container {
@@ -24,8 +22,7 @@
     .logo {
       padding: 0 1.25rem;
       font-size: 1.75vw;
-      @include nb-ltr(border-right, 3px solid nb-theme(divider-color));
-      @include nb-rtl(border-left, 3px solid nb-theme(divider-color));
+      border-right: 3px solid var(--divider-color);
       white-space: nowrap;
       text-decoration: none;
     }

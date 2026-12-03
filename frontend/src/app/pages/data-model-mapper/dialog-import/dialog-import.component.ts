@@ -1,5 +1,5 @@
-import { Component, Inject, Input } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { Component, Inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef } from '../../../ui';
 import { ErrorDialogService } from '../../error-dialog/error-dialog.service';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -10,6 +10,7 @@ import { HttpClient } from '@angular/common/http';
   standalone: false,
   selector: 'ngx-dialog-import-prompt',
   templateUrl: 'dialog-import.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['dialog-import.component.scss'],
 })
 export class DialogImportComponent {
@@ -28,7 +29,7 @@ export class DialogImportComponent {
 
   constructor(
     public http: HttpClient,
-    public ref: NbDialogRef<DialogImportComponent>,
+    public ref: UiDialogRef<DialogImportComponent>,
     public errorService: ErrorDialogService,
     @Inject(DOCUMENT) public document: Document
   ) {}
@@ -37,9 +38,6 @@ export class DialogImportComponent {
     this.ref.close();
   }
 
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
-  }
 
   onFileChanged(event: Event): void {
     try {

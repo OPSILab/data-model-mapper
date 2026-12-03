@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ExportFileComponent } from './export-file.component';
-import { NbDialogRef } from '@nebular/theme';
+import { UiDialogRef } from '../../../ui';
 
 function click(id){
   const button = document.getElementById(id);
@@ -15,11 +15,12 @@ function click(id){
   standalone: false,
   selector: 'export-file-test',
   templateUrl: './export-file.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./export-file.component.css']
 })
 export class ExportFileTestComponent extends ExportFileComponent implements OnInit {
 
-  constructor(protected ref: NbDialogRef<ExportFileComponent>) {
+  constructor(protected ref: UiDialogRef<ExportFileComponent>) {
     super(ref)
    }
 
@@ -31,20 +32,20 @@ export class ExportFileTestComponent extends ExportFileComponent implements OnIn
 
   async ngOnInit(): Promise<void> {
 
-    /*<nb-option _ngcontent-jsi-c365="" value="snippet" _nghost-jsi-c197="" ng-reflect-value="snippet" tabindex="-1" id="nb-option-12" class="nb-transition selected"><!--bindings={
+    /*<ui-option _ngcontent-jsi-c365="" value="snippet" _nghost-jsi-c197="" ng-reflect-value="snippet" tabindex="-1" id="nb-option-12" class="nb-transition selected"><!--bindings={
       "ng-reflect-ng-if": "false"
-    }-->Snippet</nb-option>*/
+    }-->Snippet</ui-option>*/
     const nbSelect = document.getElementById('mode-select');
 
     if (nbSelect) {
-      // Simula il clic su nb-select per aprire il menu a discesa
+      // Simula il clic su ui-select per aprire il menu a discesa
       click("mode-select");
       console.debug("clicked", nbSelect)
       await this.sleep(1000)
 
       click("nb-option-12");
-      // Trova tutte le opzioni nb-option
-      const options = nbSelect.getElementsByTagName('nb-option');
+      // Trova tutte le opzioni ui-option
+      const options = nbSelect.getElementsByTagName('ui-option');
 
       if (options.length > 0) {
         // Simula il clic sulla prima opzione disponibile

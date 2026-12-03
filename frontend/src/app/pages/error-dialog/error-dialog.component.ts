@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { UiDialogRef } from '../../ui';
 import { Location } from '@angular/common';
 import { AppConfig } from '../../model/appConfig';
 import { ConfigService } from '../../services/config.service';
@@ -8,13 +8,14 @@ import { ConfigService } from '../../services/config.service';
   selector: 'error-dialog',
   templateUrl: 'error-dialog.component.html',
   //changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./error-dialog.component.scss'],
 })
 export class ErrorDialogComponent implements OnInit {
   public error;
   appConfig: AppConfig;
 
-  constructor(private configService: ConfigService, public ref: NbDialogRef<unknown>, private _location: Location) {
+  constructor(private configService: ConfigService, public ref: UiDialogRef<unknown>, private _location: Location) {
     //, private loginService: LoginService) {
     this.appConfig = this.configService.config as AppConfig;
   }

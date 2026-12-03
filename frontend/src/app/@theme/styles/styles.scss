@@ -1,11 +1,7 @@
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:400,600,700&display=swap');
 
-// themes - our custom or/and out of the box themes
-@import 'themes';
-
-// framework component themes (styles tied to theme variables)
-@import '@nebular/theme/styles/globals';
-@import '@nebular/auth/styles/globals';
+// the components of the GUI: theme variables (theme-<name> on <body>), their look and their structure
+@import '../../ui/styles/ui';
 
 @import 'bootstrap/scss/functions';
 @import 'bootstrap/scss/variables';
@@ -18,17 +14,10 @@
 @import './layout';
 @import './overrides';
 
-// install the framework and custom global styles
-@include nb-install() {
-  // framework global styles
-  @include nb-theme-global();
-  @include nb-auth-global();
-  @include ngx-layout();
-  // loading progress bar
-  @include ngx-pace-theme();
-
-  @include nb-overrides();
-}
+@include ngx-layout();
+// loading progress bar
+@include ngx-pace-theme();
+@include ui-overrides();
 
 /*  DATA WORKFLOW STYLES*/
 
@@ -193,18 +182,18 @@ a:focus {
   text-decoration: none;
 }
 
-nb-context-menu {
-  background-color: nb-theme(context-menu-background-color);
-  border-color: nb-theme(context-menu-border-color);
-  border-style: nb-theme(context-menu-border-style);
-  border-width: nb-theme(context-menu-border-width);
-  border-radius: nb-theme(context-menu-border-radius);
-  box-shadow: nb-theme(context-menu-shadow);
-  min-width: nb-theme(context-menu-min-width);
-  max-width: nb-theme(context-menu-max-width);
+ui-context-menu {
+  background-color: var(--context-menu-background-color);
+  border-color: var(--context-menu-border-color);
+  border-style: var(--context-menu-border-style);
+  border-width: var(--context-menu-border-width);
+  border-radius: var(--context-menu-border-radius);
+  box-shadow: var(--context-menu-shadow);
+  min-width: var(--context-menu-min-width);
+  max-width: var(--context-menu-max-width);
 
-  nb-menu {
-    border-radius: nb-theme(context-menu-border-radius);
+  ui-menu {
+    border-radius: var(--context-menu-border-radius);
     overflow: hidden;
     text-align: left;
   }
@@ -227,27 +216,27 @@ nb-context-menu {
   }
 }
 
-@each $status in nb-get-statuses() {
+@each $status in (basic, primary, success, warning, danger, info, control) {
   .border-#{$status} {
-    border-color: nb-theme(color-#{$status}-default) !important;
+    border-color: var(--color-#{$status}-default) !important;
   }
 
   .badge-#{$status} {
-    color: nb-theme(color-basic-100);
-    background-color: nb-theme(color-#{$status}-default);
+    color: var(--color-basic-100);
+    background-color: var(--color-#{$status}-default);
 
     &:focus,
     &.focus {
       outline: 0;
-      box-shadow: 0 0 0 $badge-focus-width rgba(nb-theme(color-#{$status}-default), 0.5);
+      box-shadow: 0 0 0 $badge-focus-width rgba(var(--color-#{$status}-default), 0.5);
     }
   }
 }
 
-[nbButton] {
+[uiButton] {
 
   // box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14),0 3px 1px -2px rgba(0,0,0,0.12),0 1px 5px 0 rgba(0,0,0,0.2);
-  @each $status in nb-get-statuses() {
+  @each $status in (basic, primary, success, warning, danger, info, control) {
     &.status-#{$status} {
       border-width: 0;
       box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
@@ -276,24 +265,24 @@ nb-context-menu {
   }
 }
 
-nb-select {
+ui-select {
   .select-button {
 
-    min-width: nb-theme(select-min-width);
-    cursor: nb-theme(select-cursor);
+    min-width: var(--select-min-width);
+    cursor: var(--select-cursor);
     box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
 
     &.placeholder {
-      font-weight: nb-theme(select-placeholder-text-font-weight);
+      font-weight: var(--select-placeholder-text-font-weight);
     }
 
     &:focus {
-      box-shadow: 0 0 0 nb-theme(select-outline-width) nb-theme(select-outline-color);
+      box-shadow: 0 0 0 var(--select-outline-width) var(--select-outline-color);
       outline: none;
     }
 
     &[disabled] {
-      cursor: nb-theme(select-disabled-cursor);
+      cursor: var(--select-disabled-cursor);
     }
   }
 }
@@ -304,7 +293,7 @@ label.switch {
     height: 0.9rem;
     width: 2.3rem;
     border-width: 0px;
-    background-color: nb-theme(toggle-background-color);
+    background-color: var(--toggle-background-color);
   }
 
   .slider::before {
@@ -313,119 +302,62 @@ label.switch {
     top: -4px;
     left: -4px;
     right: auto;
-    background-color: nb-theme(color-basic-200);
+    background-color: var(--color-basic-200);
     box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
   }
 
   input:checked+.slider {
-    background-color: nb-theme(toggle-switcher-checkmark-color);
+    background-color: var(--toggle-switcher-checkmark-color);
 
     ::before {
       top: -4px;
       left: -4px;
       right: auto;
-      background-color: nb-theme(color-basic-200);
+      background-color: var(--color-basic-200);
       box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
     }
   }
 
   input:checked+.slider.round {
-    background-color: nb-theme(toggle-switcher-checkmark-color);
+    background-color: var(--toggle-switcher-checkmark-color);
 
     ::before {
-      background-color: nb-theme(color-basic-200);
+      background-color: var(--color-basic-200);
       box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
-    }
-  }
-}
-
-// @mixin nb-toggle-theme() {
-nb-toggle {
-  padding: 0.5rem 1rem;
-  margin-top: 3px;
-
-  .toggle {
-    background-color: nb-theme(toggle-background-color);
-
-    .toggle-switcher {
-      top: -4.5px;
-      left: -5px;
-      right: auto;
-      background-color: nb-theme(color-basic-200);
-      box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  .toggle.checked {
-    .toggle-switcher {
-      right: -5px !important;
-      left: auto;
-      background-color: nb-theme(toggle-switcher-checkmark-color);
-    }
-  }
-}
-
-// }
-
-@mixin nb-toggle-status($status: '') {
-  nb-toggle.status-#{$status} {
-    padding: 0.5rem 1rem;
-    margin-top: 3px;
-
-    .toggle {
-      background-color: nb-theme(toggle-background-color);
-
-      .toggle-switcher {
-        background-color: nb-theme(color-basic-200);
-
-        nb-icon {
-          color: nb-theme(toggle-#{$status}-checked-switcher-checkmark-color);
-        }
-      }
-    }
-
-    .toggle.checked {
-      .toggle-switcher {
-        background-color: nb-theme(color-#{$status}-default);
-
-        nb-icon {
-          color: nb-theme(toggle-#{$status}-checked-switcher-checkmark-color);
-        }
-      }
     }
   }
 }
 
 /*Bootstrap table*/
 .table .thead-light th {
-  color: nb-theme(color-basic-100);
-  background-color: nb-theme(color-secondary-500);
-  border-color: nb-theme(color-basic-300);
+  color: var(--color-basic-100);
+  background-color: var(--color-secondary-500);
+  border-color: var(--color-basic-300);
 }
 
 .table thead th {
   vertical-align: bottom;
-  border-bottom: 2px solid nb-theme(color-basic-300);
+  border-bottom: 2px solid var(--color-basic-300);
 }
 
 .table th,
 .table td {
   padding: 0.75rem;
   vertical-align: middle;
-  border-top: 1px solid nb-theme(color-basic-300);
+  border-top: 1px solid var(--color-basic-300);
 }
 
 /*Angular smart-table*/
 ng2-smart-table table thead tr {
   //background-color: #233b0d !important;
   //color: #ffffff !important;
-  background-color: nb-theme(color-primary-400);
+  background-color: var(--color-primary-400);
 }
 
 ng2-smart-table table thead tr:nth-child(2) {
   //background-color: #3d7e00 !important;
   //color: #ffffff !important;
-  background-color: nb-theme(color-primary-100);
+  background-color: var(--color-primary-100);
 }
 
 ng2-smart-table table tr.ng2-smart-titles th,
@@ -433,7 +365,7 @@ ng2-smart-table table tr.ng2-smart-titles th a,
 ng2-smart-table table tr.ng2-smart-titles th a:hover,
 ng2-smart-table table tr.ng2-smart-titles th a:active,
 ng2-smart-table table tr.ng2-smart-titles th a:visited {
-  color: nb-theme(color-basic-100);
+  color: var(--color-basic-100);
   font-weight: bold;
   //background-color: #182909 !important;
   //color: #ffffff !important;
@@ -492,8 +424,8 @@ table.custom-table thead {
 }
 
 .gridTableHeaders {
-  background-color: nb-theme(color-secondary-500);
-  border: 1px solid nb-theme(color-secondary-500);
+  background-color: var(--color-secondary-500);
+  border: 1px solid var(--color-secondary-500);
   padding: 5px 5px 0;
   grid-area: gridTableHeaders;
   display: grid;
@@ -503,23 +435,23 @@ table.custom-table thead {
 }
 
 .colStatus {
-  color: nb-theme(color-basic-100);
+  color: var(--color-basic-100);
   grid-area: col-status;
 }
 
 .colFrom {
-  color: nb-theme(color-basic-100);
+  color: var(--color-basic-100);
   grid-area: col-from;
 }
 
 .colTo {
-  color: nb-theme(color-basic-100);
+  color: var(--color-basic-100);
   grid-area: col-to;
 }
 
 .gridTableBody {
   border-style: solid;
-  border-color: nb-theme(color-basic-300);
+  border-color: var(--color-basic-300);
   border-width: 1px 1px 0px 1px;
 }
 
@@ -529,7 +461,7 @@ table.custom-table thead {
   grid-template-columns: auto 33% 33%;
   grid-template-rows: auto auto;
   grid-template-areas: 'status from to' 'dataName dataName dataName';
-  border-bottom: 1px solid nb-theme(color-basic-300);
+  border-bottom: 1px solid var(--color-basic-300);
 }
 
 .dataCol {
@@ -554,8 +486,8 @@ table.custom-table thead {
 
 .dataBadge {
   padding: 5px 10px;
-  background-color: nb-theme(color-primary-200);
-  color: nb-theme(color-basic-100);
+  background-color: var(--color-primary-200);
+  color: var(--color-basic-100);
   margin: 5px;
   border-radius: 15px;
 }
@@ -670,19 +602,7 @@ table.custom-table thead {
   }
 }
 
-::ng-deep nb-layout-column {
-  background: #ff0000 !important;
-  /* oppure il colore che desideri */
-  background-color: #ff0000 !important;
-  /* oppure il colore che desideri */
-  color: #003344 !important;
-}
-
-::ng-deep nb-layout-column * {
-  background-color: #00ff95 !important;
-}
-
-/*body ngx-app ngx-pages ngx-one-column-layout nb-layout nb-layout-column {
+/*body ngx-app ngx-pages ngx-one-column-layout ui-layout ui-layout-column {
   background-color: #1900ff !important;
   color: #ffffff !important;
 }*/
@@ -692,7 +612,7 @@ table.custom-table thead {
   --main-text-color: #000000;
 }
 
-body ngx-app ngx-pages ngx-one-column-layout nb-layout nb-layout-column {
+body ngx-app ngx-pages ngx-one-column-layout ui-layout ui-layout-column {
   background-color: var(--main-bg-color)!important;
   color: var(--main-text-color)!important;
 }

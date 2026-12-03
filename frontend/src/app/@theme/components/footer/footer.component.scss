@@ -1,8 +1,6 @@
-@import '../../styles/themes';
-@import '@nebular/theme/styles/global/breakpoints';
-@import 'bootstrap/scss/mixins/breakpoints';
+@import '../../../ui/styles/breakpoints';
 
-@include nb-install-component() {
+:host {
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -13,11 +11,11 @@
 
     a {
       padding: 0.4rem;
-      color: nb-theme(text-hint-color);
+      color: var(--text-hint-color);
       transition: color ease-out 0.1s;
 
       &:hover {
-        color: nb-theme(text-basic-color);
+        color: var(--text-basic-color);
       }
     }
   }

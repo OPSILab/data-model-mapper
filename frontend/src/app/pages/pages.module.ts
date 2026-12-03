@@ -1,22 +1,5 @@
 import { NgModule } from '@angular/core';
-import {
-  NbAccordionModule,
-  NbAutocompleteModule,
-  NbButtonModule,
-  NbCardModule,
-  NbCheckboxModule,
-  NbContextMenuModule,
-  NbIconModule,
-  NbInputModule,
-  NbMenuModule,
-  NbRadioModule,
-  NbSelectModule,
-  NbSpinnerModule,
-  NbStepperModule,
-  NbTabsetModule,
-  NbTagModule,
-  NbToastrModule,
-} from '@nebular/theme';
+import { UiModule } from '../ui';
 
 import { ThemeModule } from '../@theme/theme.module';
 import { PagesComponent } from './pages.component';
@@ -31,31 +14,15 @@ import { DMMComponent } from './data-model-mapper/dmm.component';
 
 @NgModule({
   imports: [
+    UiModule,
     PagesRoutingModule,
     ThemeModule,
-    NbMenuModule,
     CommonModule,
     HomeRoutingModule,
     Angular2SmartTableModule,
-    NbCardModule,
-    NbSelectModule,
-    NbAccordionModule,
-    NbButtonModule,
-    NbSpinnerModule,
-    NbIconModule,
-    NbToastrModule,
-    NbContextMenuModule,
-    NbInputModule,
-    NbCheckboxModule,
-    NbTagModule,
-    NbRadioModule,
-    NbTabsetModule,
     TranslateModule.forChild({}),
     FormsModule,
     ReactiveFormsModule,
-    NbAutocompleteModule,
-    NbStepperModule,
-    NbSpinnerModule,
   ],
   declarations: [PagesComponent, HomeComponent],
   providers: [],

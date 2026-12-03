@@ -1,53 +1,53 @@
-<nb-card>
-  <nb-card-header class="h3">
+<ui-card>
+  <ui-card-header class="h3">
     Data Model Mapper
 
-    <button *ngIf="dialog || test" style="float: right" nbButton appearance="outline" shape="semi-round" size="tiny"
+    <button *ngIf="dialog || test" style="float: right" uiButton appearance="outline" shape="semi-round" size="tiny"
       status="info" (click)="ref?.close()">
       <i class="material-icons">close</i>
     </button>
-  </nb-card-header>
-  <nb-card-body *ngIf="!dialog">
+  </ui-card-header>
+  <ui-card-body *ngIf="!dialog">
     <p>Select mapper record or upload your mapper record.</p>
-    <nb-select placeholder="Select mapper record" size="small" [(ngModel)]="selectMap"
+    <ui-select placeholder="Select mapper record" size="small" [(ngModel)]="selectMap"
       (ngModelChange)="mapChanged($event, false)">
-      <nb-option *ngFor="let map of maps" value="{{ map._id }}">{{ map.name }}</nb-option>
-    </nb-select>
+      <ui-option *ngFor="let map of maps" value="{{ map._id }}">{{ map.name }}</ui-option>
+    </ui-select>
     <div style="margin-top: 30px"></div>
     <div *ngIf="backendDown">Unable to reach server</div>
     <div class="row justify-content-center">
-      <button id="reset" nbButton class="mx-4" shape="rectangle" size="medium" status="info" (click)="reset()">
+      <button id="reset" uiButton class="mx-4" shape="rectangle" size="medium" status="info" (click)="reset()">
         {{ 'general.dmm.create_new' | translate }}
         <i class="mx-1 material-icons">create</i>
       </button>
-      <button id="save" *ngIf="!backendDown" nbButton class="mx-4" shape="rectangle" size="medium" status="primary"
+      <button id="save" *ngIf="!backendDown" uiButton class="mx-4" shape="rectangle" size="medium" status="primary"
         (click)="saveRecord()">
         {{ 'general.dmm.save_as_new' | translate }}
         <i class="mx-1 material-icons">save</i>
       </button>
-      <!--<button *ngIf="isNotNew && !backendDown" nbButton class="mx-4" shape="rectangle" size="medium" status="primary"
+      <!--<button *ngIf="isNotNew && !backendDown" uiButton class="mx-4" shape="rectangle" size="medium" status="primary"
           (click)="updateRecord()">
           {{ 'general.editor.update' | translate }}
           <i class="mx-1 material-icons">update</i>
         </button>-->
-      <button id="update" nbButton class="mx-4" shape="rectangle" size="medium" status="primary"
+      <button id="update" uiButton class="mx-4" shape="rectangle" size="medium" status="primary"
         (click)="updateRecord()" hidden="true" id="updateButton">
         {{ 'general.editor.update' | translate }}
         <i class="mx-1 material-icons">update</i>
       </button>
-      <button id="saveAsFile" nbButton class="mx-4" shape="rectangle" size="medium" status="warning"
+      <button id="saveAsFile" uiButton class="mx-4" shape="rectangle" size="medium" status="warning"
         (click)="saveAsFile(ExportFileComponent)">
         {{ 'general.editor.export' | translate }}
         <i class="mx-1 fas fa-file-export fa-lg"></i>
       </button>
-      <button id="import" nbButton class="mx-4" shape="rectangle" size="medium" status="danger"
+      <button id="import" uiButton class="mx-4" shape="rectangle" size="medium" status="danger"
         (click)="import('map', 'json')">
         {{ 'general.editor.upload' | translate }}
         <i class="mx-1 fas fa-file-import fa-lg"></i>
       </button>
     </div>
-  </nb-card-body>
-  <nb-card-footer>
+  </ui-card-body>
+  <ui-card-footer>
     <div class="stepper-container">
 
       <div class="stepper" *ngIf="!dialog">
@@ -79,28 +79,28 @@
             File: <i>{{ source.sourceRef }}</i>
           </p>
           <div class="mb-2" *ngIf="!dialog">
-            <nb-select [(ngModel)]="source.inputType" placeholder="Select Input Type" size="small"
-              (selectedChange)="onUpdateInputType($event)" (click)="fixBrokenPageBug()">
-              <nb-option value="csv">CSV</nb-option>
-              <nb-option value="json">JSON</nb-option>
-              <nb-option value="sdmx-xml">SDMX-ML (URL)</nb-option>
-              <nb-option value="sdmx-csv">SDMX-CSV (URL)</nb-option>
-              <nb-option value="sdmx-tsv">TSV Eurostat (URL)</nb-option>
-            </nb-select>
+            <ui-select [(ngModel)]="source.inputType" placeholder="Select Input Type" size="small"
+              (selectedChange)="onUpdateInputType($event)">
+              <ui-option value="csv">CSV</ui-option>
+              <ui-option value="json">JSON</ui-option>
+              <ui-option value="sdmx-xml">SDMX-ML (URL)</ui-option>
+              <ui-option value="sdmx-csv">SDMX-CSV (URL)</ui-option>
+              <ui-option value="sdmx-tsv">TSV Eurostat (URL)</ui-option>
+            </ui-select>
           </div>
+          <p *ngIf="!dialog" class="mt-3 mb-2">{{ 'general.dmm.mock_hint' | translate }}</p>
           <div class="mb-2 mock-source" *ngIf="!dialog">
-            <span>{{ 'general.dmm.mock_hint' | translate }}</span>
-            <nb-select size="tiny" [placeholder]="'general.dmm.mock_schema_db' | translate" [ngModel]="mockSchemaId"
-              (ngModelChange)="mockSchemaChanged($event)" (click)="fixBrokenPageBug()">
-              <nb-option *ngFor="let schema of schemas" [value]="schema._id">{{ schema.name }}</nb-option>
-            </nb-select>
-            <button nbButton size="tiny" status="basic" (click)="uploadMockSchema()">
+            <ui-select size="small" [placeholder]="'general.dmm.mock_schema_db' | translate" [ngModel]="mockSchemaId"
+              (ngModelChange)="mockSchemaChanged($event)">
+              <ui-option *ngFor="let schema of schemas" [value]="schema._id">{{ schema.name }}</ui-option>
+            </ui-select>
+            <button uiButton shape="rectangle" size="small" (click)="uploadMockSchema()">
               {{ 'general.dmm.mock_schema_file' | translate }}
-              <i class="mx-1 fas fa-file-import"></i>
+              <i class="mx-1 fas fa-file-import fa-lg"></i>
             </button>
             <i *ngIf="mockSchemaFile">{{ mockSchemaName }}</i>
-            <input nbInput fieldSize="tiny" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="mockCount" title="rows" />
-            <button nbButton size="tiny" status="primary" [disabled]="!mockSchemaId && !mockSchemaFile" (click)="generateMockSource()">
+            <input uiInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="mockCount" title="rows" />
+            <button uiButton shape="rectangle" size="small" status="primary" [disabled]="!mockSchemaId && !mockSchemaFile" (click)="generateMockSource()">
               {{ 'general.dmm.mock_generate' | translate }}
               <i class="mx-1 material-icons">shuffle</i>
             </button>
@@ -108,16 +108,16 @@
           <!-- SDMX by URL: the mapper downloads and decodes it; the editor below shows its first rows -->
           <div class="mb-2" style="display: none" id="sdmx-input">
             <p>{{ 'general.dmm.sdmx_hint' | translate }}</p>
-            <input nbInput fullWidth fieldSize="small" placeholder="https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/<dataset>?format=..."
+            <input uiInput fullWidth fieldSize="small" placeholder="https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/<dataset>?format=..."
               [(ngModel)]="source.sourceDataURL" />
             <div class="mt-2 d-flex align-items-center">
-              <button nbButton size="small" status="primary" class="mr-2" [disabled]="sdmxLoading" [nbSpinner]="sdmxLoading"
+              <button uiButton size="small" status="primary" class="mr-2" [disabled]="sdmxLoading" [uiSpinner]="sdmxLoading"
                 (click)="loadSdmxPreview()">
                 {{ 'general.dmm.sdmx_preview' | translate }}
                 <i class="mx-1 material-icons">visibility</i>
               </button>
               <span class="mr-2">{{ 'general.dmm.sdmx_rows' | translate }}</span>
-              <input nbInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="sdmxPreviewRows" />
+              <input uiInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="sdmxPreviewRows" />
             </div>
           </div>
           <div style="padding-top: 30px" *ngIf="!dialog"></div>
@@ -129,100 +129,96 @@
           <div class="mb-1" style="display: none" id="json-input">
             <div class="mb-2" [hidden]="isSdmx()">
               <br *ngIf="!dialog" /><br *ngIf="!dialog" />
-              <nb-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
-                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)"
-                (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option *ngFor="let source of source.minioSources" value="{{ source.etag }}">{{ source.name
-                  }}</nb-option>
-              </nb-select>
-              <nb-select id="selectSource" *ngIf="source.sourceFrom == 'db'" placeholder="Select source file"
-                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)"
-                (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option *ngFor="let source of source.dbSources" value="{{ source._id }}">{{ source.name
-                  }}</nb-option>
-              </nb-select>
+              <ui-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
+                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option *ngFor="let source of source.minioSources" value="{{ source.etag }}">{{ source.name
+                  }}</ui-option>
+              </ui-select>
+              <ui-select id="selectSource" *ngIf="source.sourceFrom == 'db'" placeholder="Select source file"
+                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option *ngFor="let source of source.dbSources" value="{{ source._id }}">{{ source.name
+                  }}</ui-option>
+              </ui-select>
               &nbsp;
-              <nb-select placeholder="From" size="small" [(ngModel)]="source.sourceFrom"
-                (ngModelChange)="source.sourceFromChanged($event)" (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option value="minio">minio</nb-option>
-                <nb-option value="db">db</nb-option>
-              </nb-select>
+              <ui-select placeholder="From" size="small" [(ngModel)]="source.sourceFrom"
+                (ngModelChange)="source.sourceFromChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option value="minio">minio</ui-option>
+                <ui-option value="db">db</ui-option>
+              </ui-select>
               &nbsp;
-              <button nbButton class="mr-2" shape="rectangle" size="small" (click)="import('source', 'json')">
+              <button uiButton class="mr-2" shape="rectangle" size="small" (click)="import('source', 'json')">
                 {{ 'general.editor.upload' | translate }}
                 <i class="mx-1 fas fa-file-import fa-lg"></i>
               </button>
-              <button id="onUpdatePathForDataMap" nbButton class="mr-2" shape="rectangle" size="small"
+              <button id="onUpdatePathForDataMap" uiButton class="mr-2" shape="rectangle" size="small"
                 (click)="source.onUpdatePathForDataMap(source.selectedPath, verifyRoot($event))">
                 {{ 'general.editor.confirm_source' | translate }}
                 <i class="mx-1 fas fa-file-import fa-lg"></i>
               </button>
               <!--
-              <button nbButton class="mr-2" shape="rectangle" size="small" (click)="setMapEditor(true)">
+              <button uiButton class="mr-2" shape="rectangle" size="small" (click)="setMapEditor(true)">
                 {{ 'general.editor.update_field_list' | translate }}
                 <i class="mx-1 fas fa-lg"></i>
               </button>
               -->
-              <nb-select [(ngModel)]="source.selectedPath" placeholder="Select path" size="small"
+              <ui-select [(ngModel)]="source.selectedPath" placeholder="Select path" size="small"
                 (selectedChange)="source.onUpdatePathForDataMap($event, verifyRoot($event))">
-                <nb-option value=".root$$$">root.</nb-option>
-                <nb-option *ngFor="let path of source.paths" value="{{ path }}">.{{ path }}</nb-option>
-              </nb-select>
+                <ui-option value=".root$$$">root.</ui-option>
+                <ui-option *ngFor="let path of source.paths" value="{{ path }}">.{{ path }}</ui-option>
+              </ui-select>
             </div>
             <div style="height: 500px; margin-top: 10px" id="jsoneditor"></div>
           </div>
           <div class="mb-2" id="csv-input" style="display: none">
             <div class="mb-2">
               <br /><br />
-              <nb-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
-                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)"
-                (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option *ngFor="let source of source.minioSources" value="{{ source.etag }}">{{ source.name
-                  }}</nb-option>
-              </nb-select>
-              <nb-select id="selectSource" *ngIf="source.sourceFrom == 'db'" placeholder="Select source file"
-                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)"
-                (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option *ngFor="let source of source.dbSources" value="{{ source._id }}">{{ source.name
-                  }}</nb-option> </nb-select>&nbsp;
-              <nb-select placeholder="From" size="small" [(ngModel)]="source.sourceFrom"
-                (ngModelChange)="source.sourceFromChanged($event)" (click)="fixBrokenPageBug()">
-                <!--<nb-option value="">---select source---</nb-option>-->
-                <nb-option value="minio">minio</nb-option>
-                <nb-option value="db">db</nb-option>
-              </nb-select>
+              <ui-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
+                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option *ngFor="let source of source.minioSources" value="{{ source.etag }}">{{ source.name
+                  }}</ui-option>
+              </ui-select>
+              <ui-select id="selectSource" *ngIf="source.sourceFrom == 'db'" placeholder="Select source file"
+                size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option *ngFor="let source of source.dbSources" value="{{ source._id }}">{{ source.name
+                  }}</ui-option> </ui-select>&nbsp;
+              <ui-select placeholder="From" size="small" [(ngModel)]="source.sourceFrom"
+                (ngModelChange)="source.sourceFromChanged($event)">
+                <!--<ui-option value="">---select source---</ui-option>-->
+                <ui-option value="minio">minio</ui-option>
+                <ui-option value="db">db</ui-option>
+              </ui-select>
               &nbsp;
-              <button nbButton class="mr-2" shape="rectangle" size="small" (click)="import('source', 'csv')">
+              <button uiButton class="mr-2" shape="rectangle" size="small" (click)="import('source', 'csv')">
                 {{ 'general.editor.upload' | translate }}
                 <i class="mx-1 fas fa-file-import fa-lg"></i>
               </button>
               &nbsp;
-              <button nbButton class="mr-2" shape="rectangle" size="small" (click)="updateCSVTable()">
+              <button uiButton class="mr-2" shape="rectangle" size="small" (click)="updateCSVTable()">
                 {{ 'general.editor.confirm_source' | translate }}
                 <i class="mx-1 fas fa-lg"></i>
               </button>
-              <nb-select placeholder="Separator" size="small" [(selected)]="separatorItem"
+              <ui-select placeholder="Separator" size="small" [(selected)]="separatorItem"
                 (selectedChange)="updateConfig($event)">
-                <nb-option value=",">Comma separator</nb-option>
-                <nb-option value=";">Semi-colon separator</nb-option>
-                <nb-option value="\t">Tab separator</nb-option>
-              </nb-select>
+                <ui-option value=",">Comma separator</ui-option>
+                <ui-option value=";">Semi-colon separator</ui-option>
+                <ui-option value="\t">Tab separator</ui-option>
+              </ui-select>
             </div>
             <div class="mb-3" id="csveditor">
-              <nb-tabset>
-                <nb-tab tabTitle="CSV text">
+              <ui-tabset>
+                <ui-tab tabTitle="CSV text">
                   <textarea
                     (blur)="updateCSVTable(); displayCSV(this.source.csvSourceData, this.csvtable, this.separatorItem)"
-                    id="textarea" nbInput rows="10" fullWidth="true" placeholder="Enter CVS text..."
+                    id="textarea" uiInput rows="10" fullWidth="true" placeholder="Enter CVS text..."
                     [(ngModel)]="source.csvSourceData"></textarea><!--(ngModelChange)=sourceEditorMode('code')-->
-                </nb-tab>
-                <nb-tab id="csv-table" tabTitle="CSV Table"> </nb-tab>
-              </nb-tabset>
+                </ui-tab>
+                <ui-tab id="csv-table" tabTitle="CSV Table"> </ui-tab>
+              </ui-tabset>
             </div>
           </div>
         </div>
@@ -234,12 +230,12 @@
         <br *ngIf="!dialog" />
         <br *ngIf="!dialog" />
         <br *ngIf="!dialog" />
-        <button *ngIf="!dialog" nbButton class="mr-2" shape="rectangle" size="small"
+        <button *ngIf="!dialog" uiButton class="mr-2" shape="rectangle" size="small"
           (click)="updateConfigSettings(true)">
           {{ 'general.dmm.update_config' | translate }}
           <i class="mx-1 fas fa-file-import fa-lg"></i>
         </button>
-        <button *ngIf="!dialog" nbButton class="mr-2" shape="rectangle" size="small" (click)="resetConfigSettings()">
+        <button *ngIf="!dialog" uiButton class="mr-2" shape="rectangle" size="small" (click)="resetConfigSettings()">
           {{ 'general.dmm.reset_config' | translate }}
           <i class="mx-1 fas fa-file-import fa-lg"></i>
         </button>
@@ -260,27 +256,27 @@
           <p *ngIf="schemaRef !== '' && schemaRefFormat === 'file'">
             File: <i>{{ schemaRef }}</i>
           </p>
-          <nb-select placeholder="Select Json Schema" size="small" [(ngModel)]="selectedSchema"
+          <ui-select placeholder="Select Json Schema" size="small" [(ngModel)]="selectedSchema"
             (ngModelChange)="schemaChanged($event, 'DB')">
-            <nb-option *ngFor="let schema of schemas" value="{{ schema._id }}">{{ schema.name }}</nb-option>
-          </nb-select>&nbsp;
+            <ui-option *ngFor="let schema of schemas" value="{{ schema._id }}">{{ schema.name }}</ui-option>
+          </ui-select>&nbsp;
           <!--<br><br><br>
               <div style="padding-top:10px"></div>-->
-          <button nbButton class="mr-2" shape="rectangle" size="small" (click)="import('schema', 'json')">
+          <button uiButton class="mr-2" shape="rectangle" size="small" (click)="import('schema', 'json')">
             {{ 'general.editor.upload' | translate }}
             <i class="mx-1 fas fa-file-import fa-lg"></i>
           </button>
-          <!--<button *ngIf="properties && !tempSchema || canGenerateSchema" nbButton class="mr-2" shape="rectangle"
+          <!--<button *ngIf="properties && !tempSchema || canGenerateSchema" uiButton class="mr-2" shape="rectangle"
                 size="small" (click)="generateMapper(getSchema())">
                 {{ 'general.editor.generate_mapper' | translate }}
                 <i class="mx-1 fas fa-lg"></i>
               </button>-->
-          <button id="generateMapper" nbButton class="mr-2" shape="rectangle" size="small"
+          <button id="generateMapper" uiButton class="mr-2" shape="rectangle" size="small"
             (click)="generateMapper(getSchema())">
             {{ 'general.editor.generate_mapper' | translate }}
             <i class="mx-1 fas fa-lg"></i>
           </button>
-          <button id="schemaBuilder" nbButton class="mr-2" shape="rectangle" size="small" status="primary"
+          <button id="schemaBuilder" uiButton class="mr-2" shape="rectangle" size="small" status="primary"
             (click)="openSchemaBuilder()">
             {{ 'general.dmm.schema_editor' | translate }}
             <i class="mx-1 material-icons">device_hub</i>
@@ -306,64 +302,64 @@
         <br *ngIf="!dialog" />
         <br *ngIf="!dialog" />
         <br *ngIf="!dialog" />
-        <button id="preview" *ngIf="!dialog" nbButton class="mr-2" shape="rectangle" size="small"
+        <button id="preview" *ngIf="!dialog" uiButton class="mr-2" shape="rectangle" size="small"
           (click)="testMapperRecord()">
           {{ 'general.dmm.preview' | translate }}
           <i class="mx-1 fas fa fa-play fa-lg"></i>
         </button>
         &nbsp;
-        <button id="transform" nbButton class="mr-2" shape="rectangle" size="small" (click)="transform()">
+        <button id="transform" uiButton class="mr-2" shape="rectangle" size="small" (click)="transform()">
           {{ 'general.dmm.transform' | translate }}
           <i class="mx-1 fas fa fa-play fa-lg"></i>
         </button>
         &nbsp;
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="download()">
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="download()">
           {{ 'general.dmm.export' | translate }}
           <i class="mx-1 fas fa-download fa-lg"></i>
         </button>
         &nbsp;
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="downloadGeoJson()">
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="downloadGeoJson()">
           {{ 'general.dmm.download_geojson' | translate }}
           <i class="mx-1 fas fa fa-globe fa-lg"></i>
         </button>
-        <!--<nb-card [nbSpinner]="true" nbSpinnerStatus="basic">
-              <nb-card-body>
+        <!--<ui-card [uiSpinner]="true" uiSpinnerStatus="basic">
+              <ui-card-body>
                 Some card content.
-              </nb-card-body>
-            </nb-card>-->
+              </ui-card-body>
+            </ui-card>-->
         <br *ngIf="!dialog" />
         <br *ngIf="!dialog" />
         <div style="height: 480px; margin-top: 20px;margin-bottom: 20px;" id="jsoneditor3"></div>
-        <!--<div [nbSpinner]="loading" nbSpinnerStatus="basic" style="height:500px" id="jsoneditor3"></div>-->
-        <!--<nb-card accent="danger" size="tiny" [nbSpinner]="loading" nbSpinnerStatus="danger" nbSpinnerSize="large"
-              nbSpinnerMessage="">
-              <nb-card-header>Spinners</nb-card-header>
-              <nb-card-body>
+        <!--<div [uiSpinner]="loading" uiSpinnerStatus="basic" style="height:500px" id="jsoneditor3"></div>-->
+        <!--<ui-card accent="danger" size="tiny" [uiSpinner]="loading" uiSpinnerStatus="danger" uiSpinnerSize="large"
+              uiSpinnerMessage="">
+              <ui-card-header>Spinners</ui-card-header>
+              <ui-card-body>
                 <p>
                   A nebula is an interstellar cloud of dust, hydrogen, helium and other ionized gases.
                   Originally, nebula was a name for any diffuse astronomical object.
                 </p>
 
-              </nb-card-body>
-            </nb-card>
-            <button nbButton status="info" size="small" (click)="toggleLoadingAnimation();">Reload</button>
+              </ui-card-body>
+            </ui-card>
+            <button uiButton status="info" size="small" (click)="toggleLoadingAnimation();">Reload</button>
 
-            <div [nbSpinner]=[loading] nbSpinnerStatus="basic"> loading</div>
-            <div [nbSpinner]=(loading) nbSpinnerStatus="basic"> loading</div>
-            <div [(nbSpinner)]=loading nbSpinnerStatus="basic"> loading</div>
-            <div [nbSpinner]=[(loading)] nbSpinnerStatus="basic"> loading</div>
-            <div nbSpinner=[(loading)] nbSpinnerStatus="basic"> loading</div>
-            <div nbSpinner=[loading] nbSpinnerStatus="basic"> loading</div>
-            <div nbSpinner=(loading) nbSpinnerStatus="basic"> loading</div>
+            <div [uiSpinner]=[loading] uiSpinnerStatus="basic"> loading</div>
+            <div [uiSpinner]=(loading) uiSpinnerStatus="basic"> loading</div>
+            <div [(uiSpinner)]=loading uiSpinnerStatus="basic"> loading</div>
+            <div [uiSpinner]=[(loading)] uiSpinnerStatus="basic"> loading</div>
+            <div uiSpinner=[(loading)] uiSpinnerStatus="basic"> loading</div>
+            <div uiSpinner=[loading] uiSpinnerStatus="basic"> loading</div>
+            <div uiSpinner=(loading) uiSpinnerStatus="basic"> loading</div>
             <div *ngIf="this.loading==true">loading ngif</div>
             <div *ngIf="this.loading==false">not loading ngif</div>
-            <div [nbSpinner]=[loaded] nbSpinnerStatus="basic"> loaded</div>
-            <div [nbSpinner]=(loaded) nbSpinnerStatus="basic"> loaded</div>
-            <div [(nbSpinner)]=loaded nbSpinnerStatus="basic"> loaded</div>
-            <div [nbSpinner]=[(loaded)] nbSpinnerStatus="basic"> loaded</div>
-            <div nbSpinner=[(loaded)] nbSpinnerStatus="basic"> loaded</div>
-            <div nbSpinner=[loaded] nbSpinnerStatus="basic"> loaded</div>
-            <div nbSpinner=(loaded) nbSpinnerStatus="basic"> loaded</div>
+            <div [uiSpinner]=[loaded] uiSpinnerStatus="basic"> loaded</div>
+            <div [uiSpinner]=(loaded) uiSpinnerStatus="basic"> loaded</div>
+            <div [(uiSpinner)]=loaded uiSpinnerStatus="basic"> loaded</div>
+            <div [uiSpinner]=[(loaded)] uiSpinnerStatus="basic"> loaded</div>
+            <div uiSpinner=[(loaded)] uiSpinnerStatus="basic"> loaded</div>
+            <div uiSpinner=[loaded] uiSpinnerStatus="basic"> loaded</div>
+            <div uiSpinner=(loaded) uiSpinnerStatus="basic"> loaded</div>
           -->
       </div>
 
@@ -375,11 +371,11 @@
           or export the curl or the payload
         </p>
 
-        <!--<button nbButton (click)="stepper.reset()">{{"Come back" | translate}}</button>
+        <!--<button uiButton (click)="stepper.reset()">{{"Come back" | translate}}</button>
           <br />
           <br />-->
         <p>Example curl.</p>
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="updateCurl()">
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="updateCurl()">
           {{ 'general.dmm.update' | translate }}
           <i class="mx-1 fas fa-file-import fa-lg"></i>
         </button>
@@ -388,7 +384,7 @@
         <pre><code>{{curl}}</code></pre>
         <!--<div style="height:500px" id="curlEditor"></div>-->
         <p>The Example payload is showed below.</p>
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="updateBody()">
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="updateBody()">
           {{ 'general.dmm.update' | translate }}
           <i class="mx-1 fas fa-file-import fa-lg"></i>
         </button>
@@ -400,11 +396,11 @@
 
       <!--
       <div class="buttons">
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="prev()" [disabled]="currentStep === 0">
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="prev()" [disabled]="currentStep === 0">
           {{ 'general.editor.back' | translate }}
           <i class="mx-1 fas fa-download fa-lg"></i>
         </button>
-        <button nbButton class="mr-2" shape="rectangle" size="small" (click)="next()"
+        <button uiButton class="mr-2" shape="rectangle" size="small" (click)="next()"
           [disabled]="currentStep === steps.length - 1">
           {{ 'general.editor.next' | translate }}
           <i class="mx-1 fas fa-download fa-lg"></i>
@@ -415,13 +411,13 @@
       <!--
       <div class="row">
         <div class="col-auto">
-          <button nbButton class="mr-2" shape="rectangle" size="small" (click)="prev()" [disabled]="currentStep === 0">
+          <button uiButton class="mr-2" shape="rectangle" size="small" (click)="prev()" [disabled]="currentStep === 0">
             {{ 'general.editor.back' | translate }}
             <i class="mx-1 fas fa-download fa-lg"></i>
           </button>
         </div>
         <div class="col-auto">
-          <button nbButton class="mr-2" shape="rectangle" size="small" (click)="next()"
+          <button uiButton class="mr-2" shape="rectangle" size="small" (click)="next()"
             [disabled]="currentStep === steps.length - 1">
             {{ 'general.editor.next' | translate }}
             <i class="mx-1 fas fa-download fa-lg"></i>
@@ -438,5 +434,5 @@
 
     </div>
 
-  </nb-card-footer>
-</nb-card>
+  </ui-card-footer>
+</ui-card>

@@ -1,19 +1,19 @@
-<nb-layout></nb-layout>
+<ui-layout></ui-layout>
 
 <ng-template #errorDialog let-data let-ref="dialogRef">
-  <nb-card status="danger">
-    <nb-card-header>{{ 'login.loginPopup.error_message' | translate }}</nb-card-header>
-    <nb-card-body>
+  <ui-card status="danger">
+    <ui-card-header>{{ 'login.loginPopup.error_message' | translate }}</ui-card-header>
+    <ui-card-body>
       <div class="alert alert-danger shadow">
         <div class="text-center pb-3 subtitle">{{ data.error?.status }}</div>
         <div class="text-center pb-3">{{ data.error?.message }}</div>
         <div class="text-center">{{ data.error?.debugMessage }}</div>
       </div>
-    </nb-card-body>
-    <nb-card-footer>
+    </ui-card-body>
+    <ui-card-footer>
       <div class="col-sm text-center">
-        <button nbButton status="danger" (click)="cancel()">{{ 'general.cancel' | translate }}</button>
+        <button uiButton status="danger" (click)="ref.close(); cancel()">{{ 'general.cancel' | translate }}</button>
       </div>
-    </nb-card-footer>
-  </nb-card>
+    </ui-card-footer>
+  </ui-card>
 </ng-template>

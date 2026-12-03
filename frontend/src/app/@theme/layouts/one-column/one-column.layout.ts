@@ -1,27 +1,28 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'ngx-one-column-layout',
   styleUrls: ['./one-column.layout.scss'],
   template: `
-    <nb-layout windowMode>
-      <nb-layout-header fixed>
+    <ui-layout windowMode>
+      <ui-layout-header fixed>
         <ngx-header></ngx-header>
-      </nb-layout-header>
+      </ui-layout-header>
 
-      <nb-sidebar class="menu-sidebar" tag="menu-sidebar" responsive start>
-        <ng-content select="nb-menu"></ng-content>
-      </nb-sidebar>
+      <ui-sidebar class="menu-sidebar" tag="menu-sidebar" responsive>
+        <ng-content select="ui-menu"></ng-content>
+      </ui-sidebar>
 
-      <nb-layout-column>
+      <ui-layout-column>
         <ng-content select="router-outlet"></ng-content>
-      </nb-layout-column>
+      </ui-layout-column>
 
-      <nb-layout-footer fixed>
+      <ui-layout-footer fixed>
         <ngx-footer></ngx-footer>
-      </nb-layout-footer>
-    </nb-layout>
+      </ui-layout-footer>
+    </ui-layout>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class OneColumnLayoutComponent {}

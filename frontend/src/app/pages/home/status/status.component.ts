@@ -1,9 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'status',
   templateUrl: './status.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./status.component.scss'],
 })
 export class StatusComponent implements OnInit {

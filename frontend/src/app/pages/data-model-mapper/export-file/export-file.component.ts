@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef } from '../../../ui';
 
 @Component({
   standalone: false,
   selector: 'export-file',
   templateUrl: './export-file.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./export-file.component.css'],
 })
 export class ExportFileComponent implements OnInit {
@@ -12,13 +13,10 @@ export class ExportFileComponent implements OnInit {
   mapperRecordId;
   mode;
 
-  constructor(protected ref: NbDialogRef<ExportFileComponent>) {}
+  constructor(protected ref: UiDialogRef<ExportFileComponent>) {}
 
   ngOnInit(): void {}
 
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
-  }
 
   save() {
     this.ref.close(this.mode);

@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DMMService } from '../../data-model-mapper/dmm.service';
-import { NbDialogService } from '@nebular/theme';
+import { UiDialogService } from '../../../ui';
 import { TranslateService } from '@ngx-translate/core';
 import { ErrorDialogService } from '../../error-dialog/error-dialog.service';
 
@@ -8,6 +8,7 @@ import { ErrorDialogService } from '../../error-dialog/error-dialog.service';
   standalone: false,
   selector: 'details',
   templateUrl: './details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
@@ -23,10 +24,10 @@ export class DetailsComponent implements OnInit {
   constructor(
     private errorDialogService: ErrorDialogService,
     private translate: TranslateService,
-    private modalService: NbDialogService,
+    private modalService: UiDialogService,
     private translateService: TranslateService,
     private availableRecordsService: DMMService,
-    private dialogService: NbDialogService
+    private dialogService: UiDialogService
   ) {}
 
   async ngOnInit(): Promise<void> {}

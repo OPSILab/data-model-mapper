@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { NbDialogRef, NbDialogService } from '@nebular/theme';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef, UiDialogService } from '../../../../ui';
 import { CreateMapComponent } from '../create-map.component';
 import { ErrorDialogMapperRecordService } from '../../../error-dialog/error-dialog-mapperRecord.service';
 
@@ -7,14 +7,15 @@ import { ErrorDialogMapperRecordService } from '../../../error-dialog/error-dial
   standalone: false,
   selector: 'dialog',
   templateUrl: './dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dialog.component.scss'],
 })
 export class DialogComponent implements OnInit {
   message;
   constructor(
-    protected ref: NbDialogRef<DialogComponent>,
+    protected ref: UiDialogRef<DialogComponent>,
     private errorService: ErrorDialogMapperRecordService,
-    protected dialogService: NbDialogService
+    protected dialogService: UiDialogService
   ) {}
   confirm() {
     this.ref.close(true);

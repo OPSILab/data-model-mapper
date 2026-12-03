@@ -1,6 +1,5 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-//import { NbAccessChecker } from '@nebular/security';
-import { NbMenuItem } from '@nebular/theme';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UiMenuItem } from '../ui';
 
 import { TranslateService } from '@ngx-translate/core';
 import { take } from 'rxjs/operators';
@@ -11,15 +10,16 @@ import { takeUntil } from 'rxjs/operators';
   standalone: false,
   selector: 'ngx-pages',
   styleUrls: ['pages.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <ngx-one-column-layout>
-      <nb-menu [items]="menu"></nb-menu>
+      <ui-menu [items]="menu"></ui-menu>
       <router-outlet></router-outlet>
     </ngx-one-column-layout>
   `,
 })
 export class PagesComponent implements OnInit, OnDestroy {
-  public menu: NbMenuItem[];
+  public menu: UiMenuItem[];
   private hideServicesMenu: boolean;
   private hideConsentsMenu: boolean;
   private hideManageMenu: boolean;
@@ -50,7 +50,7 @@ export class PagesComponent implements OnInit, OnDestroy {
         this.hideManageMenu = !granted;
       });*/
 
-    const MENU_ITEMS: NbMenuItem[] = [
+    const MENU_ITEMS: UiMenuItem[] = [
       {
         title: 'general.menu.home',
         icon: 'home-outline',
@@ -81,7 +81,7 @@ export class PagesComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
-  translate(menuItems: NbMenuItem[]): NbMenuItem[] {
+  translate(menuItems: UiMenuItem[]): UiMenuItem[] {
     return menuItems.map((item) => {
       return {
         ...item,
@@ -89,7 +89,7 @@ export class PagesComponent implements OnInit, OnDestroy {
         // children: item.children.map((child) => {
         //   return { ...child, title: this.translateService.instant(child.title) as string };
         // }),
-      } as NbMenuItem;
+      } as UiMenuItem;
     });
   }
 }

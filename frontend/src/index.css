@@ -1,9 +1,9 @@
-body, nb-layout{
+body, ui-layout{
     height: 100vh;
     width: 100%;
 }
 
-nb-layout-column {
+ui-layout-column {
     width: 100%;
     height: 100%;
 }

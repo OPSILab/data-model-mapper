@@ -1,0 +1,13 @@
+// The breakpoints of the GUI (as Nebular defined them: with "is" at 400px) and the bootstrap media-breakpoint-*
+// mixins, for the styles of the components: @import '<path>/ui/styles/breakpoints';
+$grid-breakpoints: (
+  xs: 0,
+  is: 400px,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+  xxxl: 1600px,
+);
+@import 'bootstrap/scss/mixins/breakpoints';

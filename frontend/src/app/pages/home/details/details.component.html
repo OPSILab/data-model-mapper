@@ -1,16 +1,16 @@
-<button nbButton ghost shape="rectangle" size="small" status="primary" (click)="showRecordInfoModal()">
+<button uiButton ghost shape="rectangle" size="small" status="primary" (click)="showRecordInfoModal()">
   <i class="material-icons">info</i>
 </button>
 
 <ng-template #availableRecordInfoModal let-data let-ref="dialogRef">
-  <nb-card style="width: 60vw; height: auto; max-width: 95vw; max-height: 95vh">
-    <nb-card-header class="d-flex justify-content-between">
+  <ui-card style="width: 60vw; height: auto; max-width: 95vw; max-height: 95vh">
+    <ui-card-header class="d-flex justify-content-between">
       <h5 class="h5">{{ data.modalHeader }}</h5>
-      <button nbButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+      <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
         <i class="material-icons">close</i>
       </button>
-    </nb-card-header>
-    <nb-card-body>
+    </ui-card-header>
+    <ui-card-body>
       <div>
         <div class="col-sm py-2">
           <div class="col-sm">
@@ -58,13 +58,13 @@
           </div>
         </div>
       </div>
-    </nb-card-body>
-    <nb-card-footer>
+    </ui-card-body>
+    <ui-card-footer>
       <div>
-        <button nbButton class="mx-4" ghost shape="rectangle" size="large" status="primary" (click)="ref.close()">
+        <button uiButton class="mx-4" ghost shape="rectangle" size="large" status="primary" (click)="ref.close()">
           {{ 'general.close' | translate }}
         </button>
       </div>
-    </nb-card-footer>
-  </nb-card>
+    </ui-card-footer>
+  </ui-card>
 </ng-template>

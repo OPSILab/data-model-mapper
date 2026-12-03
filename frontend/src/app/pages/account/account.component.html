@@ -1,32 +1,32 @@
 <!-- General Information -->
 
-<nb-card>
-  <nb-card-header>{{ 'general.account.roles' | translate }}</nb-card-header>
-  <nb-card-body>
-    <nb-user [onlyPicture]="userPictureOnly" [name]="user?.name" [title]="user?.roles?.join(' | ')" [picture]="'assets/images/app/default_user.png'">
-    </nb-user>
-  </nb-card-body>
-</nb-card>
+<ui-card>
+  <ui-card-header>{{ 'general.account.roles' | translate }}</ui-card-header>
+  <ui-card-body>
+    <ui-user [onlyPicture]="userPictureOnly" [name]="user?.name" [title]="user?.roles?.join(' | ')" [picture]="'assets/images/app/default_user.png'">
+    </ui-user>
+  </ui-card-body>
+</ui-card>
 
 <!-- Change Password -->
 <ng-template #changePassword let-data let-ref="dialogRef">
   <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()">
-    <nb-card>
-      <nb-card-header class="d-flex justify-content-between">
+    <ui-card>
+      <ui-card-header class="d-flex justify-content-between">
         <h5>{{ 'general.account.change_password' | translate }}</h5>
-        <button nbButton ghost shape="rectangle" size="tiny" class="close" (click)="ref.close()">
+        <button uiButton ghost shape="rectangle" size="tiny" class="close" (click)="ref.close()">
           <i class="material-icons">close</i>
         </button>
-      </nb-card-header>
-      <nb-card-body>
+      </ui-card-header>
+      <ui-card-body>
         <div class="row">
           <div class="col-md-6">
             <label class="m-3" for="password">{{ 'general.account.new_password' | translate }}</label>
-            <input nbInput type="password" formControlName="newPassword" name="newPassword" />
+            <input uiInput type="password" formControlName="newPassword" name="newPassword" />
           </div>
           <div class="col-md-6">
             <label class="m-3" for="confirmPassword">{{ 'general.account.confirm_password' | translate }}</label>
-            <input nbInput type="password" formControlName="confirmPassword" name="confirmPassword" />
+            <input uiInput type="password" formControlName="confirmPassword" name="confirmPassword" />
           </div>
         </div>
         <div class="row no-gutters">
@@ -48,10 +48,10 @@
             {{ 'general.account.passwords_errors_dontmatch' | translate }}
           </div>
         </div>
-      </nb-card-body>
-      <nb-card-footer class="d-flex justify-content-center">
+      </ui-card-body>
+      <ui-card-footer class="d-flex justify-content-center">
         <button
-          nbButton
+          uiButton
           class="mr-2"
           shape="rectangle"
           status="primary"
@@ -61,21 +61,21 @@
         >
           {{ 'general.save' | translate }}
         </button>
-        <button nbButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
+        <button uiButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">
           {{ 'general.close' | translate }}
         </button>
-      </nb-card-footer>
-    </nb-card>
+      </ui-card-footer>
+    </ui-card>
   </form>
 </ng-template>
 
 <!-- Assistance and Support -->
-<nb-card>
-  <nb-card-header>{{ 'general.account.assistance_and_support' | translate }}</nb-card-header>
-  <nb-card-body>
+<ui-card>
+  <ui-card-header>{{ 'general.account.assistance_and_support' | translate }}</ui-card-header>
+  <ui-card-body>
     <div class="row">
       <div class="mb-1 col-sm-6 d-flex justify-content-center">
-        <button nbButton shape="rectangle" status="primary" (click)="openReportProblem()">
+        <button uiButton shape="rectangle" status="primary" (click)="openReportProblem()">
           {{ 'general.account.report_the_problem' | translate }}
         </button>
       </div>
@@ -85,22 +85,25 @@
     </div>
 
     <ng-template #reportProblemWindowTemplate let-data>
+      <ui-card>
+        <ui-card-header>{{ data.title }}</ui-card-header>
+        <ui-card-body>
       <form [formGroup]="reportProblemForm" (ngSubmit)="onSubmitReportProblem()">
-        <nb-select
+        <ui-select
           name="topic"
           id="topic"
           formControlName="reportTopicText"
           placeholder="{{ 'general.account.report_subject' | translate }}"
           [(selected)]="selectedItem"
         >
-          <nb-option value="General">General</nb-option>
-          <nb-option value="Other">Other</nb-option>
-        </nb-select>
+          <ui-option value="General">General</ui-option>
+          <ui-option value="Other">Other</ui-option>
+        </ui-select>
 
         <div class="row align-items-center justify-content-center mb-3 flex-column">
           <br />
           <textarea
-            nbInput
+            uiInput
             type="text"
             id="textarea"
             name="textarea"
@@ -111,11 +114,13 @@
           ></textarea>
         </div>
         <div class="row justify-content-center">
-          <button nbButton type="submit" status="primary" size="medium">
+          <button uiButton type="submit" status="primary" size="medium">
             {{ 'general.submit' | translate }}
           </button>
         </div>
       </form>
+        </ui-card-body>
+      </ui-card>
     </ng-template>
-  </nb-card-body>
-</nb-card>
+  </ui-card-body>
+</ui-card>

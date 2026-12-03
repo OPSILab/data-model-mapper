@@ -1,19 +1,17 @@
-@import '../../../../@theme/styles/themes';
-
-@include nb-install-component() {
+:host {
   input {
     text-align: center;
     width: 100%;
   }
 
-  nb-card {
+  ui-card {
     text-align: center;
     min-width: 40rem;
     max-height: 100vh;
     overflow-y: scroll;
   }
 
-  nb-card-header {
+  ui-card-header {
     text-align: center;
   }
 

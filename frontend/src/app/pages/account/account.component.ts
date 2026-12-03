@@ -1,17 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/unbound-method */
-import { Component, OnInit, TemplateRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { AccountService } from './account.service';
-import {
-  NbDialogService,
-  NbWindowService,
-  NbDialogRef,
-  NbToastrService,
-  NbComponentStatus,
-  NbToastrConfig,
-  NbGlobalPhysicalPosition,
-  NbWindowRef,
-} from '@nebular/theme';
+import { UiDialogRef, UiDialogService, UiToastConfig, UiToastService } from '../../ui';
 import { Validators, FormControl, FormGroup, ValidationErrors, FormArray, AbstractControl } from '@angular/forms';
 import { FormBuilder } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -25,6 +16,7 @@ import { AppConfig } from '../../model/appConfig';
   standalone: false,
   selector: 'account-management',
   templateUrl: './account.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./account.component.scss'],
 })
 export class AccountComponent implements OnInit {
@@ -35,7 +27,7 @@ export class AccountComponent implements OnInit {
   userPictureOnly = false;
   user: UserClaims;
   private config: AppConfig;
-  windowRef: NbWindowRef;
+  windowRef: UiDialogRef;
   docsUrl: string;
   //user
 
@@ -51,11 +43,11 @@ export class AccountComponent implements OnInit {
 
   constructor(
     private accountService: AccountService,
-    private dialogService: NbDialogService,
+    private dialogService: UiDialogService,
     private formBuilder: FormBuilder,
-    private windowService: NbWindowService,
+    private windowService: UiDialogService,
     private translateService: TranslateService,
-    private toastrService: NbToastrService,
+    private toastrService: UiToastService,
     private userService: OidcUserInformationService,
     private configService: ConfigService
   ) {
@@ -111,8 +103,7 @@ export class AccountComponent implements OnInit {
 
   openReportProblem = (): void => {
     this.windowRef = this.windowService.open(this.reportProblemWindowTemplate, {
-      title: this.reportTitle,
-      context: { text: 'some text to pass into template' },
+      context: { text: 'some text to pass into template', title: this.reportTitle },
     });
   };
 
@@ -135,20 +126,20 @@ export class AccountComponent implements OnInit {
     });
   };
 
-  onSubmitPassword = (dialogRef?: NbDialogRef<unknown>): void => {
+  onSubmitPassword = (dialogRef?: UiDialogRef<unknown>): void => {
     this.accountService.savePassword(this.accountId, this.passwordForm.get('newPassword').value);
     dialogRef.close();
   };
 
-  private showToast(type: NbComponentStatus, title: string, body: string) {
+  private showToast(type: string, title: string, body: string) {
     const config = {
       status: type,
       destroyByClick: true,
       duration: 2500,
       hasIcon: true,
-      position: NbGlobalPhysicalPosition.BOTTOM_RIGHT,
+      position: 'bottom-right',
       preventDuplicates: false,
-    } as Partial<NbToastrConfig>;
+    } as Partial<UiToastConfig>;
 
     this.toastrService.show(body, title, config);
   }

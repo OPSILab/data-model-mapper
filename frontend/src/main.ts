@@ -10,7 +10,8 @@ if (environment.production) {
   enableProdMode();
 }
 
-// zone.js change detection, as it has always been (Angular 21 defaults to zoneless; Nebular relies on zone.js)
+// zone.js change detection, as it has always been (Angular defaults to zoneless since 21; the components of the app
+// rely on zone.js)
 platformBrowser()
   .bootstrapModule(AppModule, {
     applicationProviders: [provideZoneChangeDetection()],

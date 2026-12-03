@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef } from '../../../ui';
 import {
   FIELD_TYPES,
   FieldType,
@@ -24,6 +24,7 @@ import {
   standalone: false,
   selector: 'ngx-dialog-schema-builder',
   templateUrl: 'dialog-schema-builder.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['dialog-schema-builder.component.scss'],
 })
 export class DialogSchemaBuilderComponent implements OnInit {
@@ -38,7 +39,7 @@ export class DialogSchemaBuilderComponent implements OnInit {
   showJson = true;
   imported = false;
 
-  constructor(protected ref: NbDialogRef<DialogSchemaBuilderComponent>) {}
+  constructor(protected ref: UiDialogRef<DialogSchemaBuilderComponent>) {}
 
   ngOnInit(): void {
     const parsed = schemaToFields(this.schema);
@@ -49,9 +50,6 @@ export class DialogSchemaBuilderComponent implements OnInit {
     if (!this.fields.length) this.addField(this.fields);
   }
 
-  fixBrokenPageBug() {
-    document.getElementsByTagName('html')[0].className = '';
-  }
 
   // ---- fields ----
 

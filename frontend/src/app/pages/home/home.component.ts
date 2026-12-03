@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { NbDialogService, NbThemeService } from '@nebular/theme';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ThemeService, UiDialogService } from '../../ui';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalDataSource } from 'angular2-smart-table';
 import { ConfigService } from '../../services/config.service';
@@ -19,6 +19,7 @@ import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component'
   standalone: false,
   selector: 'home',
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent implements OnInit, OnDestroy {
@@ -55,8 +56,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     private dmmService: DMMService,
     private translate: TranslateService,
     private configService: ConfigService,
-    private dialogService: NbDialogService,
-    private themeService: NbThemeService,
+    private dialogService: UiDialogService,
+    private themeService: ThemeService,
     public route: ActivatedRoute //@Inject(DOCUMENT) public document: Document,
   ) {
     //this.themeService.changeTheme('default');

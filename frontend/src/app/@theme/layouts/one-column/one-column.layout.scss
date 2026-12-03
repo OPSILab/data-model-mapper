@@ -1,9 +1,5 @@
-@import '../../styles/themes';
-@import 'bootstrap/scss/mixins/breakpoints';
-@import '@nebular/theme/styles/global/breakpoints';
-
-@include nb-install-component() {
+:host {
   .menu-sidebar ::ng-deep .scrollable {
-    padding-top: nb-theme(layout-padding-top);
+    padding-top: var(--layout-padding-top);
   }
 }

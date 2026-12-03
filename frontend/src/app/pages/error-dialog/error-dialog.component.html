@@ -1,11 +1,11 @@
-<nb-reveal-card *ngIf="appConfig.system.detailedErrors">
-  <nb-card-front>
-    <nb-card>
-      <nb-card-header>
+<ui-reveal-card *ngIf="appConfig.system.detailedErrors">
+  <ui-card-front>
+    <ui-card>
+      <ui-card-header>
         {{ 'general.error' | translate }}
-        <button nbButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
-      </nb-card-header>
-      <nb-card-body>
+        <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+      </ui-card-header>
+      <ui-card-body>
         <ng-container *ngIf="error?.error != 'EDITOR_VALIDATION_ERROR'; then genericError; else validationError"> </ng-container>
         <ng-template #genericError>
           {{ 'general.errors' | translate }}
@@ -19,23 +19,23 @@
         <ng-template #validationError>
           <div class="row p-1 justify-content-center">{{ 'general.editor.validationErrors' | translate }}</div>
         </ng-template>
-      </nb-card-body>
-      <nb-card-footer *ngIf="appConfig.system.detailedErrors">
+      </ui-card-body>
+      <ui-card-footer *ngIf="appConfig.system.detailedErrors">
         {{ 'general.editor.show_error_details' | translate }}
-      </nb-card-footer>
-    </nb-card>
-  </nb-card-front>
-  <nb-card-back *ngIf="appConfig.system.detailedErrors">
-    <nb-card>
-      <nb-card-header>
+      </ui-card-footer>
+    </ui-card>
+  </ui-card-front>
+  <ui-card-back *ngIf="appConfig.system.detailedErrors">
+    <ui-card>
+      <ui-card-header>
         {{ 'general.error' | translate }}
         <!--:
         {{error?.statusText}}
         {{error?.header}}-->
         <!--{{error?.error?.message}}-->
-        <button nbButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
-      </nb-card-header>
-      <nb-card-body>
+        <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+      </ui-card-header>
+      <ui-card-body>
         <ng-container *ngIf="error?.error != 'EDITOR_VALIDATION_ERROR'; then genericErrorDetails; else validationErrorDetails"> </ng-container>
         <ng-template #genericErrorDetails>
           {{ error?.status ? 'Status : ' + error?.status + '\n\n' : null }}
@@ -63,20 +63,20 @@
             </table>
           </div>
         </ng-template>
-      </nb-card-body>
-      <nb-card-footer>
+      </ui-card-body>
+      <ui-card-footer>
         {{ 'general.editor.hide_error_details' | translate }}
-      </nb-card-footer>
-    </nb-card>
-  </nb-card-back>
-</nb-reveal-card>
+      </ui-card-footer>
+    </ui-card>
+  </ui-card-back>
+</ui-reveal-card>
 
-<nb-card *ngIf="!appConfig.system.detailedErrors" style="width: 300px; height: 300px">
-  <nb-card-header>
+<ui-card *ngIf="!appConfig.system.detailedErrors" style="width: 300px; height: 300px">
+  <ui-card-header>
     {{ 'general.error' | translate }}
-    <button nbButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
-  </nb-card-header>
-  <nb-card-body>
+    <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+  </ui-card-header>
+  <ui-card-body>
     <ng-container *ngIf="error?.error && error?.error !== 'EDITOR_VALIDATION_ERROR'; then genericError; else validationError"> </ng-container>
     <ng-template #genericError>
       {{ 'general.errors' | translate }}
@@ -90,8 +90,8 @@
     <ng-template #validationError>
       <div class="row p-1 justify-content-center">{{ 'general.editor.validationErrors' | translate }}</div>
     </ng-template>
-  </nb-card-body>
-  <nb-card-footer *ngIf="appConfig.system.detailedErrors">
+  </ui-card-body>
+  <ui-card-footer *ngIf="appConfig.system.detailedErrors">
     {{ 'general.editor.show_error_details' | translate }}
-  </nb-card-footer>
-</nb-card>
+  </ui-card-footer>
+</ui-card>

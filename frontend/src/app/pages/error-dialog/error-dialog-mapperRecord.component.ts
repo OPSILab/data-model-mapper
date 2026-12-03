@@ -1,17 +1,18 @@
-import { Component, OnInit } from '@angular/core';
-import { NbDialogRef } from '@nebular/theme';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UiDialogRef } from '../../ui';
 import { Location } from '@angular/common';
 @Component({
   standalone: false,
   selector: 'error-dialog',
   templateUrl: 'error-dialog-mapperRecord.component.html',
   //changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./error-dialog.component.scss'],
 })
 export class ErrorDialogMapperRecordComponent implements OnInit {
   public error;
 
-  constructor(public ref: NbDialogRef<unknown>, private _location: Location) {} //, private loginService: LoginService) {}
+  constructor(public ref: UiDialogRef<unknown>, private _location: Location) {} //, private loginService: LoginService) {}
   ngOnInit(): void {
     document.getElementsByTagName('html')[0].className = '';
   }

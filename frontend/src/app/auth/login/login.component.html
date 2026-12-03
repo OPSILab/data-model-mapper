@@ -1,22 +1,22 @@
-<nb-layout>
-  <nb-layout-header fixed>
+<ui-layout>
+  <ui-layout-header fixed>
     <div class="header-container">
       <div class="ml-5 p-2 h2 text-right">{{ 'general.welcome' | translate }}</div>
     </div>
-  </nb-layout-header>
+  </ui-layout-header>
 
-  <nb-layout-column class="">
-    <nb-card class="shadow" accent="info">
-      <nb-card-header class="h3 text-center">{{ 'login.select_login' | translate }}</nb-card-header>
-      <nb-card-body class="py-0">
+  <ui-layout-column class="">
+    <ui-card class="shadow" accent="info">
+      <ui-card-header class="h3 text-center">{{ 'login.select_login' | translate }}</ui-card-header>
+      <ui-card-body class="py-0">
         <div class="row">
-          <nb-card class="col-lg-6 py-1">
-            <nb-card-header>
+          <ui-card class="col-lg-6 py-1">
+            <ui-card-header>
               <h2 class="h3 mb-3 font-weight-bold text-center">{{ 'login.login_with_local_idm' | translate }}</h2>
               <p class="text-center">{{ 'login.login_with_local_idm_description' | translate }}</p>
               <br />
-            </nb-card-header>
-            <nb-card-body class="text-center">
+            </ui-card-header>
+            <ui-card-body class="text-center">
               <link type="text/css" rel="stylesheet" href="https://login.agid.gov.it/saml/spid-sp-access-button/css/spid-sp-access-button.min.css" />
 
               <a
@@ -29,21 +29,21 @@
                 <!--localIdM-button-size-l-->
                 <span class="italia-it-button-text">{{ 'login.login_with_local_idm' | translate }}</span>
               </a>
-            </nb-card-body>
+            </ui-card-body>
             <div class="mb-2">
               <p>
                 keycloak
                 <a target="_blank" href="https://www.keycloak.org/">{{ 'login.keycloak_idm_link' | translate }}</a>
               </p>
             </div>
-          </nb-card>
+          </ui-card>
 
-          <nb-card class="col-lg-6 py-1">
-            <nb-card-header>
+          <ui-card class="col-lg-6 py-1">
+            <ui-card-header>
               <h2 class="h3 mb-3 font-weight-bold text-center">{{ 'login.login_with_eidas' | translate }}</h2>
               <p class="text-center">{{ 'login.login_with_eidas_description' | translate }}</p>
-            </nb-card-header>
-            <nb-card-body class="text-center">
+            </ui-card-header>
+            <ui-card-body class="text-center">
               <!-- EIDAS IDP BUTTON MEDIUM "ENTER WITH EIDAS" * begin * -->
               <a
                 href="#"
@@ -60,15 +60,15 @@
                 /></span>
                 <span class="italia-it-button-text">{{ 'login.login_with_eidas' | translate }}</span>
               </a>
-            </nb-card-body>
+            </ui-card-body>
             <div class="mb-2">
               <p>
                 <a target="_blank" href="https://www.eid.gov.it/">{{ 'login.eidas_link' | translate }}</a>
               </p>
             </div>
-          </nb-card>
+          </ui-card>
         </div>
-      </nb-card-body>
-    </nb-card>
-  </nb-layout-column>
-</nb-layout>
+      </ui-card-body>
+    </ui-card>
+  </ui-layout-column>
+</ui-layout>

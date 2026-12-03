@@ -1,0 +1,506 @@
+// The structure of the components of ui/ (what Nebular had in the styles of its components); colours, sizes and
+// fonts are in _theme-rules.scss, the values in _themes.scss.
+
+ui-icon {
+  display: inline-block;
+}
+
+// ---- cards ----
+ui-card {
+  display: flex;
+  flex-direction: column;
+}
+ui-reveal-card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  .second-card-container {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    overflow: hidden;
+    transition: top 0s 0.5s;
+  }
+  ui-card-front ui-card,
+  ui-card-back ui-card {
+    box-shadow: none;
+    margin: 0;
+  }
+  ui-card-front {
+    display: block;
+    height: 100%;
+  }
+  ui-card-back {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    transition: top 0.5s;
+  }
+  .reveal-button {
+    cursor: pointer;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    transform: rotate(180deg);
+    transition: transform 0.3s;
+  }
+  &.revealed {
+    .second-card-container {
+      top: 0;
+      transition: none;
+    }
+    .second-card-container ui-card-back {
+      top: 0;
+    }
+    .reveal-button {
+      transform: none;
+    }
+  }
+}
+
+// ---- buttons, inputs ----
+[uiButton] {
+  appearance: none;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+  &:hover,
+  &:focus {
+    text-decoration: none;
+  }
+  &.full-width {
+    width: 100%;
+  }
+  &.ui-transition {
+    transition-duration: 0.15s;
+    transition-property: background-color, border-color, box-shadow, color;
+    transition-timing-function: ease-in;
+  }
+}
+[uiInput].ui-transition {
+  transition-duration: 0.15s;
+  transition-property: border, background-color, color, box-shadow;
+  transition-timing-function: ease-in;
+}
+
+// ---- select ----
+ui-select {
+  display: inline-block;
+  max-width: 100%;
+  &.full-width {
+    width: 100%;
+  }
+  .select-button {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+    text-align: left;
+    > ui-icon {
+      font-size: 1.5em;
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      transform: translateY(-50%);
+      transition-duration: 0.15s;
+      transition-property: transform;
+      transition-timing-function: ease-in;
+    }
+  }
+  &.ui-transition .select-button {
+    transition-duration: 0.15s;
+    transition-property: background-color, border-color, border-radius, box-shadow, color;
+    transition-timing-function: ease-in;
+  }
+  &.open .select-button > ui-icon {
+    transform: translateY(-50%) rotate(180deg);
+  }
+}
+ui-option-list {
+  display: block;
+  overflow: hidden;
+}
+ui-option {
+  display: flex;
+  &[hidden] {
+    display: none;
+  }
+  &:hover {
+    cursor: pointer;
+  }
+  &[disabled] {
+    pointer-events: none;
+  }
+  &.ui-transition {
+    transition-duration: 0.15s;
+    transition-property: background-color, color;
+    transition-timing-function: ease-in;
+  }
+}
+ui-select-label {
+  display: inline;
+}
+
+// ---- checkbox ----
+ui-checkbox {
+  .label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    min-height: inherit;
+  }
+  .custom-checkbox {
+    flex-shrink: 0;
+  }
+  &.ui-transition .custom-checkbox {
+    transition-duration: 0.15s;
+    transition-property: background-color, border, box-shadow;
+    transition-timing-function: ease-in;
+  }
+  &.ui-transition .text {
+    transition-duration: 0.15s;
+    transition-property: color;
+    transition-timing-function: ease-in;
+  }
+}
+
+// ---- spinner ----
+ui-spinner {
+  opacity: 1;
+  position: absolute;
+  border-radius: inherit;
+  inset: 0;
+  overflow: hidden;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  visibility: visible;
+  .spin-circle {
+    animation: spin 0.8s infinite linear;
+    border-radius: 50%;
+    border-style: solid;
+    border-width: 0.125em;
+    width: 1em;
+    height: 1em;
+  }
+  .message {
+    margin-left: 0.5rem;
+  }
+}
+
+// ---- tooltip ----
+ui-tooltip {
+  display: block;
+  z-index: 10000;
+  .content {
+    display: flex;
+    align-items: center;
+  }
+  .arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+  }
+  &.bottom .arrow {
+    top: -6px;
+    left: calc(50% - 6px);
+  }
+  &.top .arrow {
+    bottom: -6px;
+    left: calc(50% - 6px);
+    transform: rotate(180deg);
+  }
+  &.left .arrow {
+    right: -8px;
+    top: calc(50% - 2.4px);
+    transform: rotate(90deg);
+  }
+  &.right .arrow {
+    left: -8px;
+    top: calc(50% - 2.4px);
+    transform: rotate(270deg);
+  }
+}
+
+// ---- tabs ----
+ui-tabset {
+  display: block;
+  &.full-width .tabset {
+    justify-content: space-around;
+  }
+  ui-tab {
+    flex: 1;
+    overflow: auto;
+    display: none;
+    &.content-active {
+      display: block;
+    }
+  }
+  .tabset {
+    display: flex;
+    flex-direction: row;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    .tab {
+      margin-bottom: -1px;
+      text-align: center;
+      position: relative;
+      &.active a::before {
+        display: block;
+      }
+      a {
+        display: flex;
+        position: relative;
+        text-decoration: none;
+        &::before {
+          position: absolute;
+          content: '';
+          width: 100%;
+          border-radius: 3px;
+          bottom: -2px;
+          left: 0;
+        }
+      }
+    }
+  }
+}
+
+// ---- user, actions ----
+ui-user {
+  display: flex;
+  .user-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .user-picture {
+    position: relative;
+    flex-shrink: 0;
+    &.image {
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+    &.initials {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  .info-container {
+    margin-left: 0.5rem;
+  }
+}
+ui-actions {
+  display: flex;
+  align-items: center;
+}
+ui-action {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  position: relative;
+  &.disabled {
+    cursor: not-allowed;
+  }
+}
+ui-actions.full-width ui-action {
+  justify-content: center;
+  width: 100%;
+}
+
+// ---- menus ----
+ui-menu {
+  display: block;
+  .menu-items,
+  .menu-item > .menu-items {
+    list-style-type: none;
+    overflow: hidden;
+  }
+  .menu-item a {
+    display: flex;
+    text-decoration: none;
+    align-items: center;
+    .menu-title {
+      flex: 1 0 auto;
+      pointer-events: none;
+    }
+  }
+}
+ui-context-menu {
+  display: block;
+}
+
+// ---- page frame ----
+ui-layout {
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+  ui-layout-header {
+    display: block;
+    nav {
+      align-items: center;
+      justify-content: flex-start;
+      display: flex;
+    }
+    &.fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1040;
+    }
+  }
+  .layout-container {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    ui-sidebar .fixed {
+      position: fixed;
+      width: 100%;
+      overflow-y: auto;
+      height: 100%;
+    }
+    .content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      .columns {
+        display: flex;
+        flex: 1;
+        flex-direction: row;
+        width: 100%;
+        ui-layout-column {
+          display: block;
+          order: 1;
+          flex: 1 0;
+          min-width: 0;
+        }
+      }
+      ui-layout-footer {
+        display: block;
+        margin-top: auto;
+        nav {
+          justify-content: center;
+          display: flex;
+        }
+      }
+    }
+  }
+}
+ui-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: auto;
+  order: 0;
+  .scrollable {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+  }
+  .main-container {
+    transform: translate3d(0, 0, 0);
+    display: flex;
+    flex-direction: column;
+  }
+  .main-container-fixed {
+    position: fixed;
+  }
+}
+
+// ---- dialogs ----
+.ui-overlay-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  pointer-events: none;
+  &:empty {
+    display: none;
+  }
+}
+.ui-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  > .overlay-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  > .ui-dialog-wrapper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: auto;
+  }
+}
+.ui-dialog-pane {
+  margin: auto;
+  max-width: 100%;
+  display: flex;
+  position: relative;
+  outline: none;
+  > * {
+    max-width: 100%;
+  }
+}
+
+// ---- toasts ----
+ui-toastr-container {
+  position: fixed;
+  z-index: 1070;
+  display: flex;
+  flex-direction: column;
+  &.bottom-right {
+    bottom: 0;
+    right: 0;
+  }
+  &.bottom-left {
+    bottom: 0;
+    left: 0;
+  }
+  &.top-right {
+    top: 0;
+    right: 0;
+  }
+  &.top-left {
+    top: 0;
+    left: 0;
+  }
+}
+ui-toast {
+  display: flex;
+  align-items: center;
+  width: 25rem;
+  margin: 0.5rem;
+  .title {
+    margin-right: 0.25rem;
+  }
+  &.default .content-container,
+  &:not(.has-icon) .content-container {
+    display: flex;
+    flex-direction: row;
+  }
+  &.destroy-by-click {
+    cursor: pointer;
+  }
+  ui-icon {
+    font-size: 2.5rem;
+  }
+}

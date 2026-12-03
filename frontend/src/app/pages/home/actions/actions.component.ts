@@ -1,14 +1,6 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  NbMenuItem,
-  NbMenuService,
-  NbDialogService,
-  NbToastrService,
-  NbComponentStatus,
-  NbGlobalPhysicalPosition,
-  NbToastrConfig,
-} from '@nebular/theme';
+import { UiDialogService, UiMenuItem, UiMenuService, UiToastConfig, UiToastService } from '../../../ui';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -23,6 +15,7 @@ import { DMMComponent } from '../../data-model-mapper/dmm.component';
   standalone: false,
   selector: 'actions',
   templateUrl: './actions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./actions.component.scss'],
 })
 export class ActionsComponent implements OnInit, OnDestroy {
@@ -44,7 +37,7 @@ export class ActionsComponent implements OnInit, OnDestroy {
   mapperRecordsTypeModel: MapperRecordEntry[] = [];
 
   private unsubscribe: Subject<void> = new Subject();
-  actions: NbMenuItem[];
+  actions: UiMenuItem[];
 
   @ViewChild('confirmDeleteDialog', { static: false }) confirmDeleteDialogTemplate: TemplateRef<unknown>;
   @ViewChild('confirmRegisterDialog', { static: false }) confirmRegisterDialog: TemplateRef<unknown>;
@@ -56,13 +49,13 @@ export class ActionsComponent implements OnInit, OnDestroy {
   constructor(
     private errorService: ErrorDialogService,
     private dmmService: DMMService,
-    private menuService: NbMenuService,
-    private modalService: NbDialogService,
+    private menuService: UiMenuService,
+    private modalService: UiDialogService,
     private router: Router,
     private translate: TranslateService,
     private errorDialogService: ErrorDialogService,
-    private toastrService: NbToastrService,
-    private dialogService: NbDialogService,
+    private toastrService: UiToastService,
+    private dialogService: UiDialogService,
     private translateService: TranslateService
   ) { }
 
@@ -152,7 +145,7 @@ export class ActionsComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
-  translatedActionLabels(): NbMenuItem[] {
+  translatedActionLabels(): UiMenuItem[] {
     if (this.ref) this.ref.closed = true;
     if (this.registered)
       return [
@@ -283,15 +276,15 @@ export class ActionsComponent implements OnInit, OnDestroy {
     });
   }
 
-  private showToast(type: NbComponentStatus, title: string, body: string) {
+  private showToast(type: string, title: string, body: string) {
     const config = {
       status: type,
       destroyByClick: true,
       duration: 2500,
       hasIcon: true,
-      position: NbGlobalPhysicalPosition.BOTTOM_RIGHT,
+      position: 'bottom-right',
       preventDuplicates: true,
-    } as Partial<NbToastrConfig>;
+    } as Partial<UiToastConfig>;
 
     this.toastrService.show(body, title, config);
   }
