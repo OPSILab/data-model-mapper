@@ -1,0 +1,86 @@
+// The tables of the GUI (angular2-smart-table) with the look they had with ng2-smart-table and the Nebular themes
+// (Angular 11): generated once from the old build, renamed to the classes of angular2-smart-table. The colours of the
+// header rows are in @theme/styles/styles.scss.
+angular2-smart-table table tr th,angular2-smart-table table tr th a{color:var(--smart-table-header-fg);font-family:var(--smart-table-header-font-family);font-size:var(--smart-table-header-font-size);font-weight:var(--smart-table-header-font-weight);line-height:var(--smart-table-header-line-height)}
+angular2-smart-table table tr td{color:var(--smart-table-fg);font-family:var(--smart-table-font-family);font-size:var(--smart-table-font-size);font-weight:var(--smart-table-font-weight);line-height:var(--smart-table-line-height)}
+angular2-smart-table table tr td,angular2-smart-table table tr th{border:1px solid var(--smart-table-separator);padding:var(--smart-table-padding);position:relative;vertical-align:middle}
+angular2-smart-table table tr.angular2-smart-titles th{padding:var(--smart-table-padding)}
+angular2-smart-table table tr.angular2-smart-titles th{padding-right:1.75rem}
+angular2-smart-table table tr.angular2-smart-titles th a:active,angular2-smart-table table tr.angular2-smart-titles th a:hover,angular2-smart-table table tr.angular2-smart-titles th a:visited{color:var(--smart-table-header-fg);text-decoration:none}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc,angular2-smart-table table tr.angular2-smart-titles th a.sort.desc{font-weight:var(--smart-table-header-font-weight)}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc:after,angular2-smart-table table tr.angular2-smart-titles th a.sort.desc:after{border-bottom-color:var(--smart-table-fg-secondary);border-width:.375rem;margin:0;position:absolute;top:50%;transform:translateY(-50%)}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc:after,angular2-smart-table table tr.angular2-smart-titles th a.sort.desc:after{right:.75rem}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc.desc:after,angular2-smart-table table tr.angular2-smart-titles th a.sort.desc.desc:after{transform:translateY(-50%) rotate(180deg)}
+angular2-smart-table thead tr{background:var(--smart-table-header-bg)}
+angular2-smart-table thead tr.angular2-smart-filters th{padding:var(--smart-table-filter-padding)}
+angular2-smart-table thead tr.angular2-smart-filters th .angular2-smart-filter input{line-height:var(--smart-table-line-height)}
+angular2-smart-table tbody tr.selected,angular2-smart-table tbody tr:hover{background:var(--smart-table-bg-active)!important}
+angular2-smart-table tbody tr:nth-child(2n){background-color:var(--smart-table-bg-even)}
+angular2-smart-table th.angular2-smart-actions-title-add a{align-items:center;background-color:var(--smart-table-add-button-background-color);border-color:var(--smart-table-add-button-border-color);border-radius:.375rem;color:var(--smart-table-add-button-text-color);display:flex;font-size:1.75rem!important;justify-content:center;padding:var(--smart-table-filter-padding)}
+angular2-smart-table th.angular2-smart-actions-title-add a:focus{border-color:var(--smart-table-add-button-focus-border-color)}
+angular2-smart-table th.angular2-smart-actions-title-add a:hover{background-color:var(--smart-table-add-button-hover-background-color);border-color:var(--smart-table-add-button-hover-border-color);text-decoration:none}
+angular2-smart-table th.angular2-smart-actions-title-add a:active{background-color:var(--smart-table-add-button-active-background-color);border-color:var(--smart-table-add-button-active-border-color)}
+angular2-smart-table .angular2-smart-actions{height:1px;padding:0}
+angular2-smart-table .angular2-smart-actions angular2-st-actions,angular2-smart-table .angular2-smart-actions angular2-st-tbody-create-cancel,angular2-smart-table .angular2-smart-actions angular2-st-tbody-edit-delete{display:flex;height:100%}
+angular2-smart-table .angular2-smart-actions a.angular2-smart-action{align-items:center;color:var(--smart-table-fg-secondary);display:flex;font-size:2rem!important;height:100%;justify-content:center;width:100%}
+angular2-smart-table .angular2-smart-actions a.angular2-smart-action:not(:last-child){border-right:1px solid var(--smart-table-separator)}
+angular2-smart-table .angular2-smart-actions a.angular2-smart-action:hover{text-decoration:none}
+angular2-smart-table .angular2-smart-actions .angular2-smart-action-add-create:hover,angular2-smart-table .angular2-smart-actions .angular2-smart-action-edit-edit:hover,angular2-smart-table .angular2-smart-actions .angular2-smart-action-edit-save:hover{color:var(--smart-table-action-add-edit-hover-text-color)}
+angular2-smart-table .angular2-smart-actions .angular2-smart-action-add-cancel:hover,angular2-smart-table .angular2-smart-actions .angular2-smart-action-delete-delete:hover,angular2-smart-table .angular2-smart-actions .angular2-smart-action-edit-cancel:hover{color:var(--smart-table-action-cancel-delete-hover-text-color)}
+angular2-smart-table table-cell-edit-mode{display:block;margin:-7.5px -12px}
+angular2-smart-table angular2-smart-table-pager{display:block}
+angular2-smart-table nav.angular2-smart-pagination-nav{display:flex;justify-content:center;margin-top:1.25rem}
+angular2-smart-table nav.angular2-smart-pagination-nav .angular2-smart-pagination{display:flex;padding:0}
+angular2-smart-table nav.angular2-smart-pagination-nav .angular2-smart-pagination .page-item.disabled .page-link,angular2-smart-table nav.angular2-smart-pagination-nav .angular2-smart-pagination .page-item.disabled .page-link:focus,angular2-smart-table nav.angular2-smart-pagination-nav .angular2-smart-pagination .page-item.disabled .page-link:hover{background-color:var(--smart-table-paging-hover);color:var(--smart-table-paging-disabled-text-color)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination{border:var(--smart-table-paging-border-color) solid var(--smart-table-paging-border-width);border-radius:var(--smart-table-border-radius);font-family:var(--smart-table-paging-font-family);font-size:var(--smart-table-paging-font-size);line-height:var(--smart-table-paging-line-height)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li{overflow:hidden}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li:not(:last-child){border-right:1px solid var(--smart-table-separator)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li a.page-link-next,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li a.page-link-prev{font-size:var(--smart-table-paging-font-size);line-height:var(--smart-table-paging-line-height)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li a,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li>span{background-color:transparent;border:none;color:var(--smart-table-paging-page-text-color);font-size:var(--smart-table-paging-font-size);line-height:var(--smart-table-paging-line-height);padding:.75rem 1.25rem}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li a:focus,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li>span:focus{border-color:var(--smart-table-paging-page-focus-border-color);color:var(--smart-table-paging-page-focus-text-color)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li a:hover,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li>span:hover{background-color:var(--smart-table-paging-hover);border-color:var(--smart-table-paging-hover-border-color);color:var(--smart-table-paging-hover-text-color);text-decoration:none}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li:first-child a,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li:first-child>span{border-bottom-left-radius:var(--smart-table-border-radius);border-top-left-radius:var(--smart-table-border-radius)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li:last-child a,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li:last-child>span{border-bottom-right-radius:var(--smart-table-border-radius);border-top-right-radius:var(--smart-table-border-radius)}
+angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active a,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active a:focus,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active a:hover,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active>span,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active>span:focus,angular2-smart-table nav.angular2-smart-pagination-nav .pagination li.active>span:hover{background-color:var(--smart-table-paging-bg-active);color:var(--smart-table-paging-fg-active)}
+
+// the filters of the columns: the bootstrap form-control they had (angular2-smart-table gives them no class)
+angular2-smart-table .angular2-smart-filter input {
+  display: block;
+  width: 100%;
+  height: calc(1.5em + 0.75rem + 2px);
+  padding: 0.375em 0.75em;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--smart-table-fg);
+  background-color: #fff;
+  background-clip: padding-box;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  &::placeholder {
+    color: #6c757d;
+    opacity: 1;
+  }
+  &:focus {
+    color: var(--smart-table-fg);
+    background-color: #fff;
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+}
+
+// the sort arrow: the white triangle of before (angular2-smart-table draws a ▲ character)
+angular2-smart-table table tr.angular2-smart-titles th a.sort::before,
+angular2-smart-table table tr.angular2-smart-titles th a.sort::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc::after {
+  border-bottom-color: #fff;
+}
+angular2-smart-table table tr.angular2-smart-titles th a.sort.desc::before {
+  border-top-color: #fff;
+}

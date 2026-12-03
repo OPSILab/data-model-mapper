@@ -348,37 +348,37 @@ label.switch {
 }
 
 /*Angular smart-table*/
-ng2-smart-table table thead tr {
+angular2-smart-table table thead tr {
   //background-color: #233b0d !important;
   //color: #ffffff !important;
   background-color: var(--color-primary-400);
 }
 
-ng2-smart-table table thead tr:nth-child(2) {
+angular2-smart-table table thead tr:nth-child(2) {
   //background-color: #3d7e00 !important;
   //color: #ffffff !important;
   background-color: var(--color-primary-100);
 }
 
-ng2-smart-table table tr.ng2-smart-titles th,
-ng2-smart-table table tr.ng2-smart-titles th a,
-ng2-smart-table table tr.ng2-smart-titles th a:hover,
-ng2-smart-table table tr.ng2-smart-titles th a:active,
-ng2-smart-table table tr.ng2-smart-titles th a:visited {
+angular2-smart-table table tr.angular2-smart-titles th,
+angular2-smart-table table tr.angular2-smart-titles th a,
+angular2-smart-table table tr.angular2-smart-titles th a:hover,
+angular2-smart-table table tr.angular2-smart-titles th a:active,
+angular2-smart-table table tr.angular2-smart-titles th a:visited {
   color: var(--color-basic-100);
   font-weight: bold;
   //background-color: #182909 !important;
   //color: #ffffff !important;
 }
 
-ng2-smart-table table tr.ng2-smart-titles th a.sort {
+angular2-smart-table table tr.angular2-smart-titles th a.sort {
   position: relative;
   display: inline-block;
   padding-right: 90%; // Spazio extra per il triangolino
 }
 
-ng2-smart-table table tr.ng2-smart-titles th a.sort::before,
-ng2-smart-table table tr.ng2-smart-titles th a.sort::after {
+angular2-smart-table table tr.angular2-smart-titles th a.sort::before,
+angular2-smart-table table tr.angular2-smart-titles th a.sort::after {
   content: '';
   position: absolute;
   right: 10px; // 4%; // Sposta il triangolino più a destra (aumenta se vuoi ancora più margine)
@@ -390,12 +390,12 @@ ng2-smart-table table tr.ng2-smart-titles th a.sort::after {
   opacity: 0;
 }
 
-ng2-smart-table table tr.ng2-smart-titles th a.sort.asc::after {
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc::after {
   border-bottom: 6px solid #ffffff;
   opacity: 1;
 }
 
-ng2-smart-table table tr.ng2-smart-titles th a.sort.desc::before {
+angular2-smart-table table tr.angular2-smart-titles th a.sort.desc::before {
   border-top: 6px solid #ffffff;
   opacity: 1;
 }
@@ -500,7 +500,7 @@ table.custom-table thead {
   width: 100% !important;
 }
 
-.hide-action td.ng2-smart-actions a {
+.hide-action td.angular2-smart-actions a {
   display: none;
 }
 

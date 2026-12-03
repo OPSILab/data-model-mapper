@@ -58,3 +58,4 @@ backend/testing/
 batch/docker-build-backend-context-local-dev.bat
 backend/src/writers/orionWriter.old.js
 backend/src/utils/decoders/out_sdmx/
+sync.ffs_db
