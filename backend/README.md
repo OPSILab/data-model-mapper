@@ -468,6 +468,7 @@ Depending on the types of source and destination fields, the **`VALUE`** selecto
 ----------------------
 
 - If you want as value of the **DESTINATION** field a specific **"static"** value instead of the one coming from a **SOURCE** field, the **`VALUE`** selector must be specified as **`static:`** (e.g. **`static: something`**), the following substring (**`something`**), will represent the **ACTUAL VALUE** of the resulting field. This is a way for specifying custom values that are not present as field values in the **SOURCE** object/row.
+  The value takes the type of the **DESTINATION** field in the schema: for a `number` or `integer` field **`static:42`** gives the number `42`, for a `boolean` field **`static:true`** / **`static:false`** give `true` / `false` (in any case); the same for the items of an array of numbers or booleans. A value that is not of that type (e.g. **`static:abc`** for a number, **`static:7.5`** for an integer) is not mapped and the mapping report shows the type mismatch.
 
 2) **String Array**: If the **`VALUE`** selector is a string array, each string represents a **SOURCE** field (or the actual value if in the **`static:`** form). Their values will be concatenated (with spaces as separator) and mapped to the corresponding **DESTINATION** field (represented  by the **`KEY`** in the mapping pair).
 3) **Object**:  One or more source fields will be mapped to a structured/nested **DESTINATION** field. In this case, we have a ** `KEY` - `OBJECT` pair**, where each **`SUBKEY`** has its own **`VALUE`**, example:

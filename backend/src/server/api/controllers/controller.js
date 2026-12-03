@@ -10,6 +10,7 @@ const EventEmitter = require('events');
 const globalConfig = require("../../../../config.js")
 const Session = require("../models/session.js");
 const Output = require("../models/output.js");
+const { requestPayload } = require("../middlewares/auth.js");
 
 // Sessions already ended (done or error). this[id] is deleted when a session ends, so without this a client
 // polling GET /reportSync could not tell "finished" from "never existed". Kept for a while, then dropped.
@@ -992,11 +993,11 @@ module.exports = {
     dereferenceSchema: async (req, res) => {
 
 
-        if (req.body.bucketName) req.body.bucketName = undefined
-        if (req.body.prefix) req.body.prefix = undefined
+        // the body is the payload: without the configuration, user and bucket added by auth (they leaked into the
+        // schema returned, and from there into the schemas saved)
 
         try {
-            res.send(await service.dereferenceSchema(req.body))
+            res.send(await service.dereferenceSchema(requestPayload(req)))
         }
         catch (error) {
             logger.error(error)
@@ -1009,11 +1010,11 @@ module.exports = {
     cleanSchema: async (req, res) => {
 
 
-        if (req.body.bucketName) req.body.bucketName = undefined
-        if (req.body.prefix) req.body.prefix = undefined
+        // the body is the payload: without the configuration, user and bucket added by auth (they leaked into the
+        // schema returned, and from there into the schemas saved)
 
         try {
-            res.send(await service.dataModelDeClean(req.body))
+            res.send(await service.dataModelDeClean(requestPayload(req)))
         }
 
         catch (error) {
@@ -1027,11 +1028,11 @@ module.exports = {
     buildGeoJson: async (req, res) => {
 
 
-        if (req.body.bucketName) req.body.bucketName = undefined
-        if (req.body.prefix) req.body.prefix = undefined
+        // the body is the payload: without the configuration, user and bucket added by auth (they leaked into the
+        // schema returned, and from there into the schemas saved)
 
         try {
-            res.send(await service.buildGeoJson(req.body))
+            res.send(await service.buildGeoJson(requestPayload(req)))
         }
 
         catch (error) {

@@ -295,6 +295,27 @@ const toBoolean = (raw) => {
     return raw == 1;
 };
 
+const isStatic = (mapValue) => typeof mapValue === 'string' && mapValue.startsWith("static:");
+
+/* The value of "static:<value>" with the type of its destination field: number / integer give a number
+ * ("static:42"), boolean gives true / false ("static:true", any case); any other type, the string as before.
+ * A value that is not of that type ("static:abc" on a number, "static:7.5" on an integer, "static:yes" on a boolean)
+ * stays the string, so the validation reports the type mismatch instead of a wrong value in the output.
+ */
+const staticValue = (mapValue, type) => {
+    const raw = mapValue.match(staticPattern)[1];
+    if (type === 'number' || type === 'integer') {
+        const text = raw.trim();
+        const number = text === '' ? NaN : Number(text);
+        return Number.isFinite(number) && (type === 'number' || Number.isInteger(number)) ? number : raw;
+    }
+    if (type === 'boolean') {
+        const text = raw.trim().toLowerCase();
+        return text === 'true' ? true : text === 'false' ? false : raw;
+    }
+    return raw;
+};
+
 /* Resolve a map leaf against the source when the destination schema has no entry for it.
  * Mirrors the schema-less handling done at top level, so that a nested key which is absent
  * from the Data Model still gets its SOURCE VALUE, instead of leaking the raw map value
@@ -362,7 +383,12 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
             if (!schemaFieldType)
                 schemaFieldType = Array.isArray(normSourceKey) && "array" || typeof normSourceKey
             logger.debug({ schemaFieldType })
-            if (schemaFieldType === 'number' || schemaFieldType === 'integer' && mapSourceSubField.split('.').length == 1) {
+            // "static:" of a number / integer / boolean field, or of an item of an array of them (arrays come here too)
+            const staticType = Array.isArray(normSourceKey) && schemaDestKey?.type === 'array' ? schemaDestKey.items?.type : schemaFieldType
+            if ((staticType === 'number' || staticType === 'integer' || staticType === 'boolean') && isStatic(mapSourceSubField)) {
+                logger.debug("static value of a number / integer / boolean field")
+                parsedSourceKey[key] = staticValue(mapSourceSubField, staticType)
+            } else if (schemaFieldType === 'number' || schemaFieldType === 'integer' && mapSourceSubField.split('.').length == 1) {
                 logger.debug("schemaFieldType === 'number' || schemaFieldType === 'integer' && mapSourceSubField.split('.').length == 1")
                 parsedSourceKey[key] = Number(source[mapSourceSubField])
             } else if (schemaFieldType === 'boolean') {
@@ -521,7 +547,9 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                 }
                 else if (schemaDestKey && (schemaDestKey.type === 'number' || schemaDestKey.type === 'integer')) {
                     logger.debug("schemaDestKey && (schemaDestKey.type === 'number' || schemaDestKey.type === 'integer')")
-                    if (Array.isArray(normSourceKey))
+                    if (isStatic(normSourceKey))
+                        parsedSourceKey = staticValue(normSourceKey, schemaDestKey.type);
+                    else if (Array.isArray(normSourceKey))
                         parsedSourceKey = handleSourceFieldsArray(normSourceKey, 'number', source).result;
                     else {
                         parsedSourceKey = handleDottedField(normSourceKey);
@@ -539,7 +567,7 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                 else if (schemaDestKey && (schemaDestKey.type === 'boolean')) {
                     logger.debug("schemaDestKey && (schemaDestKey.type === 'boolean')")
                     logger.debug(source[normSourceKey], source)
-                    parsedSourceKey = toBoolean(source[normSourceKey])
+                    parsedSourceKey = isStatic(normSourceKey) ? staticValue(normSourceKey, 'boolean') : toBoolean(source[normSourceKey])
                 }
                 else if (schemaDestKey && schemaDestKey.type === 'string') {
                     logger.debug("schemaDestKey && schemaDestKey.type === 'string'")
@@ -837,7 +865,8 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
             let forEachMatch = value.match(forEachPattern);
             if (staticMatch && staticMatch.length > 0) {
                 logger.debug({ staticMatch })
-                finalArray[index] = staticMatch[1];
+                // with the type of the items ("static:1" in an array of numbers gives 1)
+                finalArray[index] = staticValue(value, itemsType);
             }
             else if (forEachMatch && forEachMatch.length > 0) {
                 logger.debug({ forEachMatch })

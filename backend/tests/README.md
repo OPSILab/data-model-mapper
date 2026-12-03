@@ -43,6 +43,12 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
 - `guiSdmx.test.js`: the GUI with an SDMX source (`frontend/.../dmm.service.ts` `previewSdmx`, `transform`): the
   preview reads the first part and stops the session (`GET /api/feedback?id=..&stop=true`), the transform maps the URL
   with the map and the schema of the page (`newSdmxDecode`, `mappingMode: "full"`), sdmx-xml and sdmx-tsv.
+- `requestPayload.test.js`: the endpoints whose body is the payload (`POST /cleanSchema`, `/dereferenceSchema`,
+  `/buildGeoJson`): nothing the auth middleware adds to the body (`config`, `pilot`, `email`, `bucketName`, `prefix`)
+  comes back in the response; a field of the schema with one of those names stays.
+- `staticTypes.test.js`: `static:<value>` with the type of its destination field (`src/mapHandler.js` `staticValue`):
+  number / integer / boolean at top level, in nested objects and in typed arrays; a value not of that type is a type
+  mismatch in the mapping report; strings unchanged.
 - `helpers/`: `harness.js` (test database, mapper started from `dmmServer.js` in a temporary working folder, local
   Eurostat), `client.js` (Source-Connector client, map registration as `assets/register-light-maps.mjs`), `gui.js`.
 

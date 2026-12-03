@@ -15,6 +15,34 @@ const minioWriter = common.isMinioWriterActive() ? require("../../../writers/min
 const mergeConfig = require("../../../utils/configHandler").mergeConfig
 const mongoose = require("mongoose")
 
+// The fields this middleware adds to the body of every request (configuration, user, bucket). For the requests whose
+// body IS the payload (a schema to clean or dereference, the properties of a geojson) they must not end up in the
+// response: requestPayload(req) gives the body as the client sent it.
+const AUTH_FIELDS = ["config", "pilot", "email", "bucketName", "prefix"]
+
+function rememberClientFields(req) {
+    const original = {}
+    for (const field of AUTH_FIELDS)
+        if (req.body && Object.prototype.hasOwnProperty.call(req.body, field))
+            original[field] = JSON.parse(JSON.stringify(req.body[field] ?? null))
+    // not enumerable: never serialized with the request
+    Object.defineProperty(req, "dmmClientFields", { value: original, configurable: true })
+}
+
+/** The body as the client sent it: without the fields added by auth (or with their original values). */
+function requestPayload(req) {
+    const original = req.dmmClientFields || {}
+    // an array body (the properties of a geojson): its items only
+    if (Array.isArray(req.body)) return req.body.slice()
+    const payload = { ...req.body }
+    for (const field of AUTH_FIELDS)
+        if (Object.prototype.hasOwnProperty.call(original, field))
+            payload[field] = original[field]
+        else
+            delete payload[field]
+    return payload
+}
+
 function parseJwt(token) {
     return JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
 }
@@ -49,6 +77,7 @@ function unauthorized(res, description) {
 }
 
 module.exports = {
+    requestPayload,
     auth: async (req, res, next) => {
 
         process.env.start = Date.now()
@@ -61,6 +90,8 @@ module.exports = {
                     req.body.file = req.file.buffer.toString('utf8');
                 else
                     req.body = { file: req.file.buffer.toString('utf8') }
+
+        rememberClientFields(req)
 
         if (req.body.mapID || req.body.mapDescription || req.body.adapterID) {
             const Map = process.shared.Map

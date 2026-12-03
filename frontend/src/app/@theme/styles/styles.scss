@@ -4,6 +4,8 @@
 @import '../../ui/styles/ui';
 
 @import 'bootstrap/scss/functions';
+// the breakpoints of the GUI (with "is", 400px) for the grid and the media queries below, as with Nebular
+@import '../../ui/styles/breakpoints';
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/mixins';
 @import 'bootstrap/scss/grid';
