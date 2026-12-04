@@ -1,4 +1,12 @@
-<ui-card>
+<!-- as Mapper records: in a card with the mold themes, on the background of the page with the others (the cards of the
+     list stand out on it) -->
+<ui-card *ngIf="framed; else plain" style="height: max-content">
+  <ng-container *ngTemplateOutlet="content"></ng-container>
+</ui-card>
+<ng-template #plain>
+  <div><ng-container *ngTemplateOutlet="content"></ng-container></div>
+</ng-template>
+<ng-template #content>
   <ui-card-header class="h3">{{ title | translate }}</ui-card-header>
   <ui-card-body>
     <p class="text-hint">{{ (kind === 'schema' ? 'general.resources.schemas_hint' : 'general.resources.sources_hint') | translate }}</p>
@@ -64,7 +72,7 @@
       <ui-pager [page]="cards.page" [pages]="cards.pages" (pageChange)="cards.go($event)"></ui-pager>
     </ng-template>
   </ui-card-body>
-</ui-card>
+</ng-template>
 
 <ng-template #confirmDelete let-data let-ref="dialogRef">
   <ui-card class="dmm-confirm">

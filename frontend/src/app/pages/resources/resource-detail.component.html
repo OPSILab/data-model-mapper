@@ -19,7 +19,7 @@
     <div class="resource-form" *ngIf="create">
       <div>
         <div class="dmm-card-label">{{ 'general.resources.name' | translate }}</div>
-        <input uiInput fieldSize="small" [(ngModel)]="name" />
+        <input uiInput type="text" fieldSize="small" [(ngModel)]="name" />
       </div>
       <div *ngIf="kind === 'source'">
         <div class="dmm-card-label">{{ 'general.resources.format' | translate }}</div>
@@ -64,6 +64,13 @@
       {{ 'general.resources.shared_warning' | translate: { count: resource.users.length, names: usersNames() } }}
     </div>
 
+    <!-- a schema: also with the guided editor of the Mapper editor -->
+    <div class="d-flex align-items-center mb-2" *ngIf="currentKind === 'schema'">
+      <span class="text-hint mr-2">{{ 'general.resources.guided_hint' | translate }}</span>
+      <button uiButton size="small" status="primary" appearance="outline" (click)="openSchemaBuilder()">
+        <ui-icon icon="edit-outline"></ui-icon>&nbsp;{{ 'general.resources.guided_editor' | translate }}
+      </button>
+    </div>
     <!-- JSON source or JSON Schema (always there, hidden for CSV / Excel) -->
     <div #jsonEditor class="resource-editor" [hidden]="!usesJsonEditor"></div>
 
@@ -107,7 +114,7 @@
       <div class="resource-form mb-0">
         <div>
           <div class="dmm-card-label">{{ 'general.resources.name' | translate }}</div>
-          <input uiInput fieldSize="small" [(ngModel)]="versionName" />
+          <input uiInput type="text" fieldSize="small" [(ngModel)]="versionName" />
         </div>
         <div>
           <div class="dmm-card-label">{{ 'general.resources.use_in' | translate }}</div>

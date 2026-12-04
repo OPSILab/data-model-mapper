@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LocalDataSource } from 'angular2-smart-table';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { UiDialogRef, UiDialogService, UiToastService } from '../../ui';
+import { ThemeService, UiDialogRef, UiDialogService, UiToastService } from '../../ui';
 import { DMMService } from '../data-model-mapper/dmm.service';
 import { ErrorDialogService } from '../error-dialog/error-dialog.service';
 import { ViewMode, ViewModeService } from '../../services/view-mode.service';
@@ -30,6 +30,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   maps: any[] = [];
   loading = false;
   viewMode: ViewMode = 'table';
+  /** the page in a card (the mold themes, as Mapper records) */
+  framed = false;
   pageSize = 10;
   settings: Record<string, unknown>;
   table = new LocalDataSource();
@@ -48,10 +50,16 @@ export class ResourceListComponent implements OnInit, OnDestroy {
     private dialogService: UiDialogService,
     private toastService: UiToastService,
     private errorService: ErrorDialogService,
-    private viewModeService: ViewModeService
+    private viewModeService: ViewModeService,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
+    this.framed = this.isFramed(this.themeService.currentTheme);
+    this.themeService
+      .onThemeChange()
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((theme) => (this.framed = this.isFramed(theme?.name)));
     this.viewModeService
       .onChange()
       .pipe(takeUntil(this.unsubscribe))
@@ -69,6 +77,10 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  private isFramed(theme: string): boolean {
+    return theme === 'mold' || theme === 'mold2';
   }
 
   get title(): string {

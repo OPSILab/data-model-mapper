@@ -1,7 +1,8 @@
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import JSONEditor from 'jsoneditor';
-import { UiDialogRef, UiToastService } from '../../ui';
+import { UiDialogRef, UiDialogService, UiToastService } from '../../ui';
+import { DialogSchemaBuilderComponent } from '../data-model-mapper/dialog-schema-builder/dialog-schema-builder.component';
 import { DMMService, ExcelPreview } from '../data-model-mapper/dmm.service';
 import { ErrorDialogService } from '../error-dialog/error-dialog.service';
 import { Resource, ResourceFormat, ResourceKind, ResourceUser, formatSize } from './resource';
@@ -76,7 +77,8 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
     private translate: TranslateService,
     private toastService: UiToastService,
     private errorService: ErrorDialogService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialogService: UiDialogService
   ) {}
 
   get currentKind(): ResourceKind {
@@ -230,6 +232,26 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
       this.errorService.openErrorDialog(error);
     }
     this.saving = false;
+  }
+
+  /** The guided editor of the Mapper editor, on the schema of the editor; what it gives back goes in the editor. */
+  openSchemaBuilder(): void {
+    let current;
+    try {
+      current = this.editor.get();
+    } catch {
+      current = undefined;
+    }
+    // an empty schema: the builder starts from its first field
+    if (current && !Object.keys(current.properties || {}).length && !current.allOf) current = undefined;
+    this.dialogService
+      .open(DialogSchemaBuilderComponent, { context: { schema: current }, closeOnBackdropClick: false })
+      .onClose.subscribe((schema) => {
+        if (!schema) return;
+        this.editor.set(schema);
+        this.dirty = true;
+        this.cdr.detectChanges();
+      });
   }
 
   async remove(): Promise<void> {

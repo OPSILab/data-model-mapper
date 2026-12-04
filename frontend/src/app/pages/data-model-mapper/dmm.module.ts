@@ -14,7 +14,7 @@ import { ExportFileComponent } from './export-file/export-file.component';
 import { DialogComponent } from './create-map/dialog/dialog.component';
 import { DmmTestComponent } from './dmm-test.component';
 import { ExportFileTestComponent } from './export-file/export-file-test.component';
-import { DialogSchemaBuilderComponent } from './dialog-schema-builder/dialog-schema-builder.component';
+import { SchemaBuilderModule } from './dialog-schema-builder/schema-builder.module';
 
 @NgModule({
   imports: [
@@ -25,8 +25,9 @@ import { DialogSchemaBuilderComponent } from './dialog-schema-builder/dialog-sch
     FormsModule,
     ReactiveFormsModule,
     TranslateModule.forChild({}),
+    SchemaBuilderModule,
   ],
-  declarations: [DialogImportComponent, DialogDataMapComponent, CreateMapComponent, ExportFileComponent, DMMComponent, DialogComponent, DmmTestComponent, ExportFileTestComponent, DialogSchemaBuilderComponent],
+  declarations: [DialogImportComponent, DialogDataMapComponent, CreateMapComponent, ExportFileComponent, DMMComponent, DialogComponent, DmmTestComponent, ExportFileTestComponent],
   // HttpClient (and the token interceptor) of the app
   providers: [DMMService],
 })

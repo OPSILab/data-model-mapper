@@ -214,7 +214,9 @@
       "create_version": "Crea la versione",
       "create": "Crea",
       "created": "Creato",
-      "used_by_now": "Ora usato da {{name}}"
+      "used_by_now": "Ora usato da {{name}}",
+      "guided_hint": "Scrivi lo schema qui sotto, o costruiscilo campo per campo:",
+      "guided_editor": "Editor guidato"
     },
     "excel": {
       "hint": "Un file Excel (.xlsx o .xls), dal tuo computer o da un URL: la prima riga del foglio dà i nomi delle colonne. Il foglio va nel map come \"_sheet_name_from_excel\".",

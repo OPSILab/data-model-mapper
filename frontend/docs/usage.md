@@ -73,7 +73,8 @@ A source / schema is the one of a mapper record (created with it, deleted with i
 switches to another source / schema, the one it used passes to another record that uses it, or becomes standalone.
 
 - **NEW SOURCE** / **NEW SCHEMA** creates a standalone one: name, format (JSON, CSV, Excel), content, and optionally
-  the mapper record that will use it.
+  the mapper record that will use it. A schema can also be built with **GUIDED EDITOR**, the same guided editor of the
+  Mapper editor (also in the details of a schema, on the schema shown).
 - **Details** (eye) opens it: its size, the record that created it, the records that use it and its content, to edit
   and **SAVE**: a JSON source or a schema in a JSON editor, a CSV source as text, an Excel source as the first rows of
   a sheet (the sheet chosen above the table), replaceable with another file (**REPLACE FILE**). **SAVE** changes it for

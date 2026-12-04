@@ -380,10 +380,12 @@ angular2-smart-table table tr.angular2-smart-titles th a:visited {
   //color: #ffffff !important;
 }
 
+// the whole width of the column, the arrow at its right end. (It was an inline-block with padding-right: 90% of the
+// column: in a wide column that left the text a few pixels and a title of two words went on two lines, a taller header)
 angular2-smart-table table tr.angular2-smart-titles th a.sort {
   position: relative;
-  display: inline-block;
-  padding-right: 90%; // Spazio extra per il triangolino
+  display: block;
+  padding-right: 1.5rem; // Spazio extra per il triangolino
 }
 
 angular2-smart-table table tr.angular2-smart-titles th a.sort::before,

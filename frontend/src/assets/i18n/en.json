@@ -214,7 +214,9 @@
       "create_version": "Create the version",
       "create": "Create",
       "created": "Created",
-      "used_by_now": "Now used by {{name}}"
+      "used_by_now": "Now used by {{name}}",
+      "guided_hint": "Write the schema below, or build it field by field:",
+      "guided_editor": "Guided editor"
     },
     "excel": {
       "hint": "An Excel file (.xlsx or .xls), from your computer or from a URL: the first row of the sheet gives the names of the columns. The sheet goes in the map as \"_sheet_name_from_excel\".",
