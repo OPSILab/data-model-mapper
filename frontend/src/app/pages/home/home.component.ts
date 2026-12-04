@@ -15,6 +15,7 @@ import { StatusComponent } from './status/status.component';
 import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component';
 import { ViewMode, ViewModeService } from '../../services/view-mode.service';
 import { CardList } from '../shared/card-list';
+import { AuthService } from '../../auth/services/auth.service';
 //import { DOCUMENT } from '@angular/common';
 
 @Component({
@@ -64,6 +65,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private dialogService: UiDialogService,
     private themeService: ThemeService,
     private viewModeService: ViewModeService,
+    public authService: AuthService,
     public route: ActivatedRoute //@Inject(DOCUMENT) public document: Document,
   ) {
     //this.themeService.changeTheme('default');

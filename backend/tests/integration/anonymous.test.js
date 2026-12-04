@@ -1,6 +1,7 @@
 /* With the login enabled and authConfig.allowAnonymous: the requests without a token are a guest. The guest sees the
  * records "shared" only (those of the login disabled), saves / modifies / deletes nothing (401) and transforms without
- * writers; each user logged in sees only his own records. A token that is not valid is still a 401, not a guest.
+ * writers; each user logged in sees his own records and the shared ones, modifies / deletes only his own (403 for a
+ * shared one), not those of the others. A token that is not valid is still a 401, not a guest.
  * (src/server/api/middlewares/auth.js)
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
@@ -24,12 +25,13 @@ const schema = { type: "object", properties: { name: { type: "string" } } }
 const record = name => ({ name, map: { name: "name" }, dataModel: schema, sourceData: [{ name: "x" }], sourceDataType: "json", config: {} })
 
 describe("guests (allowAnonymous) and users: each one sees his own records", function () {
-    let dmm, api, sharedId, aliceId
+    let dmm, api, sharedId, aliceId, sharedSourceId
 
     before(async function () {
         const mongoUrl = await connectTestDb()
         // a record of the login disabled ("shared") and one of bob, straight in the database
         sharedId = (await mongoose.connection.collection("maps").insertOne({ ...record("shared-map"), user: "shared" })).insertedId.toString()
+        sharedSourceId = (await mongoose.connection.collection("sources").insertOne({ name: "shared-source", source: [{ name: "s" }], user: "shared" })).insertedId.toString()
         await mongoose.connection.collection("maps").insertOne({ ...record("bob-map"), user: "bob@example.org" })
         dmm = await startDmm(mongoUrl, {
             authConfig: { disableAuth: false, allowAnonymous: true, clientId: "dmm-test", publicKey: PEM, publicKeys: [PEM], introspect: false }
@@ -40,14 +42,33 @@ describe("guests (allowAnonymous) and users: each one sees his own records", fun
         if (dmm) await dmm.stop()
     })
 
-    it("a user saves his records and sees only them (not the shared ones, not those of the others)", async function () {
+    it("a user saves his records and sees them and the shared ones (not those of the others)", async function () {
         const saved = await http.post(api + "/map/register", record("alice-map"), as("alice@example.org"))
         assert.strictEqual(saved.status, 200, JSON.stringify(saved.data))
         aliceId = saved.data._id
         const maps = await http.get(api + "/maps", as("alice@example.org"))
         assert.strictEqual(maps.status, 200)
-        assert.deepStrictEqual(maps.data.map(map => map.name), ["alice-map"])
-        assert.strictEqual((await http.get(`${api}/map?id=${sharedId}`, as("alice@example.org"))).status, 404)
+        assert.deepStrictEqual(maps.data.map(map => map.name).sort(), ["alice-map", "shared-map"])
+        assert.strictEqual((await http.get(`${api}/map?id=${sharedId}`, as("alice@example.org"))).status, 200)
+        assert.strictEqual((await http.get(api + "/map?name=bob-map", as("alice@example.org"))).status, 404)
+        assert.deepStrictEqual((await http.get(api + "/sources/db", as("alice@example.org"))).data.map(source => source.name), ["shared-source"])
+    })
+
+    it("a user does not modify or delete a shared record (403), he saves a copy of his own; he uses a shared source", async function () {
+        const alice = as("alice@example.org")
+        assert.strictEqual((await http.put(api + "/map", record("shared-map"), alice)).status, 403)
+        assert.strictEqual((await http.delete(`${api}/map?id=${sharedId}`, alice)).status, 403)
+        assert.strictEqual((await http.put(api + "/source", { _id: sharedSourceId, name: "shared-source", source: [{}] }, alice)).status, 403)
+        assert.strictEqual((await http.delete(`${api}/source?id=${sharedSourceId}`, alice)).status, 403)
+        // a copy with the same name: his own, the one he gets by name
+        const copy = await http.post(api + "/map/register", record("shared-map"), alice)
+        assert.strictEqual(copy.status, 200, JSON.stringify(copy.data))
+        assert.strictEqual((await http.get(api + "/map?name=shared-map", alice)).data._id, copy.data._id)
+        assert.strictEqual((await http.get(api + "/map?name=shared-map")).data._id, sharedId, "the guest gets the shared one")
+        const used = await http.put(api + "/map/source", { mapRef: aliceId, sourceDataID: sharedSourceId }, alice)
+        assert.strictEqual(used.status, 200, JSON.stringify(used.data))
+        assert.strictEqual(used.data.sourceDataID, sharedSourceId)
+        assert.strictEqual((await http.delete(`${api}/map?id=${copy.data._id}`, alice)).status, 200)
     })
 
     it("a guest sees only the shared records", async function () {

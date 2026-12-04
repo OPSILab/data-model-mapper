@@ -17,6 +17,7 @@
     <div *ngIf="backendDown">Unable to reach server</div>
     <!-- a guest: tries the mapping (preview, transform), saves nothing -->
     <p *ngIf="guest" class="text-hint">{{ 'general.guest_hint' | translate }}</p>
+    <p *ngIf="!guest && sharedRecord" class="text-hint">{{ 'general.shared_hint' | translate }}</p>
     <div class="row justify-content-center">
       <button id="reset" uiButton class="mx-4" shape="rectangle" size="medium" status="info" (click)="reset()">
         {{ 'general.dmm.create_new' | translate }}
@@ -32,7 +33,7 @@
           {{ 'general.editor.update' | translate }}
           <i class="mx-1 material-icons">update</i>
         </button>-->
-      <button id="update" uiButton class="mx-4" shape="rectangle" size="medium" status="primary" [class.d-none]="guest"
+      <button id="update" uiButton class="mx-4" shape="rectangle" size="medium" status="primary" [class.d-none]="guest || sharedRecord"
         (click)="updateRecord()" hidden="true" id="updateButton">
         {{ 'general.editor.update' | translate }}
         <i class="mx-1 material-icons">update</i>

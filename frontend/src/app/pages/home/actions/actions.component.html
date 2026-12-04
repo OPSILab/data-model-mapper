@@ -7,13 +7,13 @@
 <button *ngIf="this.value.status == 'Completed'" ghost uiButton aria-label="Name" status="info" (click)="transform()">
   <ui-icon icon="play-circle-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status != 'Completed' && !guest" ghost uiButton aria-label="Name" status="basic" (click)="openRegisterDialog()" >
+<button *ngIf="this.value.status != 'Completed' && !locked" ghost uiButton aria-label="Name" status="basic" (click)="openRegisterDialog()" >
   <ui-icon icon="lock-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status == 'Completed' && !guest" ghost uiButton aria-label="Name" status="success" (click)="openDeRegisterDialog()" >
+<button *ngIf="this.value.status == 'Completed' && !locked" ghost uiButton aria-label="Name" status="success" (click)="openDeRegisterDialog()" >
   <ui-icon icon="unlock-outline"></ui-icon>
 </button>
-<button *ngIf="this.value.status != 'Completed' && !guest" ghost uiButton aria-label="Name" status="danger" (click)=" openDeleteFromRegistryDialog()">
+<button *ngIf="this.value.status != 'Completed' && !locked" ghost uiButton aria-label="Name" status="danger" (click)=" openDeleteFromRegistryDialog()">
   <ui-icon icon="trash"></ui-icon>
 </button>
 <!-- Register Record modal ng-template -->

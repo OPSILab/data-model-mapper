@@ -129,7 +129,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   }
 
   view(resource: Resource): void {
-    this.openDetail({ resource, maps: this.maps, guest: this.guest });
+    this.openDetail({ resource, maps: this.maps, guest: this.guest, shared: this.isShared(resource) });
   }
 
   // a new standalone source / schema (not of a mapper record: kept when the mapper records using it are deleted)
@@ -174,6 +174,11 @@ export class ResourceListComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** a shared record with the login enabled: read only (delete, save: no; a new version of one's own: yes) */
+  isShared(resource: Resource): boolean {
+    return this.authService.isShared(resource?.record);
+  }
+
   trackById(index: number, resource: Resource): string {
     return resource?.id || String(index);
   }
@@ -196,7 +201,9 @@ export class ResourceListComponent implements OnInit, OnDestroy {
           width: '25%',
           sortDirection: 'asc',
           valuePrepareFunction: (value, cell) =>
-            escapeHtml(value) + (cell.getRow().getData().record?.mapRef ? '' : ` <span class="dmm-badge">${escapeHtml(t('general.resources.standalone'))}</span>`),
+            escapeHtml(value) +
+            (cell.getRow().getData().record?.mapRef ? '' : ` <span class="dmm-badge">${escapeHtml(t('general.resources.standalone'))}</span>`) +
+            (this.isShared(cell.getRow().getData()) ? ` <span class="dmm-badge">${escapeHtml(t('general.shared'))}</span>` : ''),
         },
         format: {
           title: t('general.resources.format'),
@@ -235,7 +242,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
             instance.resource = cell.getRow().getData();
             instance.view = (resource) => this.view(resource);
             instance.remove = (resource) => this.remove(resource);
-            instance.readOnly = this.guest;
+            instance.readOnly = this.guest || this.isShared(cell.getRow().getData());
           },
         },
       },

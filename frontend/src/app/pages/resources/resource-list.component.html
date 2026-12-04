@@ -50,6 +50,7 @@
             <span class="dmm-card-title">{{ resource.name }}</span>
             <span>
               <span class="dmm-badge" *ngIf="!resource.record?.mapRef">{{ 'general.resources.standalone' | translate }}</span>
+              <span class="dmm-badge ml-1" *ngIf="isShared(resource)">{{ 'general.shared' | translate }}</span>
               <span class="dmm-badge ml-1">{{ formatLabel(resource) }}</span>
             </span>
           </ui-card-header>
@@ -62,7 +63,7 @@
             <button uiButton ghost status="primary" size="small" (click)="view(resource)">
               <ui-icon icon="eye-outline"></ui-icon>&nbsp;{{ 'general.resources.details' | translate }}
             </button>
-            <button *ngIf="!guest" uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
+            <button *ngIf="!guest && !isShared(resource)" uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
               [uiTooltip]="(resource.users.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
               <ui-icon icon="trash"></ui-icon>
             </button>

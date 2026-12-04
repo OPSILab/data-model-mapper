@@ -9,6 +9,8 @@
     "errors": "Si sono verificati degli errori.",
     "welcome": "Benvenuto nel Data model mapper",
     "guest_hint": "Non hai effettuato l'accesso: vedi i record condivisi e puoi provare le mappature. Accedi per salvare, modificare o eliminare.",
+    "shared": "Condiviso",
+    "shared_hint": "Record condiviso: in sola lettura. Salvalo come nuovo per averne una copia tua.",
     "menu": {
       "home": "Home",
       "editor": "Mapper editor",

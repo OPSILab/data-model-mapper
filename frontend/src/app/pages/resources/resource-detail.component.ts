@@ -52,6 +52,8 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
   maps: any[] = [];
   /** a guest: read only (no save, no new version, no delete) */
   guest = false;
+  /** a shared record with the login enabled: no save, no delete; a new version of one's own yes */
+  shared = false;
 
   /** create: the name and the format of the new one */
   name = '';

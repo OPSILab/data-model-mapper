@@ -925,7 +925,7 @@ module.exports = {
   async getAllSources(bucketName, prefix, format) {//, postMessage) {
 
     logger.debug("Get all sources from DB and Minio")
-    let sources = await Source.find({ user: (prefix?.split("/")[0] || "shared") })
+    let sources = await Source.find(this.readable(prefix))
 
     if (common.isMinioWriterActive())
       try {
@@ -939,7 +939,7 @@ module.exports = {
   },
 
   async getSourcesFromDB(prefix) {
-    return await Source.find({ user: (prefix?.split("/")[0] || "shared") })
+    return await Source.find(this.readable(prefix))
   },
 
   async getMinioObjects(bucketName, prefix, format, sources) {
@@ -958,12 +958,32 @@ module.exports = {
     return sources
   },
 
+  /* What a user reads: his records and the shared ones (user "shared": those of the login disabled, the ones a guest
+   * sees). He modifies and deletes only his own (403 for a shared one: he can save a copy of his own). */
+  readable(prefix) {
+    const user = prefix?.split("/")[0] || "shared"
+    return user == "shared" ? { user } : { user: { $in: [user, "shared"] } }
+  },
+
+  /** The record of the user, else the shared one (the own first when both have that name). */
+  async findReadable(Model, filter, prefix) {
+    const user = prefix?.split("/")[0] || "shared"
+    return await Model.findOne({ ...filter, user }) || (user != "shared" ? await Model.findOne({ ...filter, user: "shared" }) : null)
+  },
+
+  /** A record not of the user but shared: 403, read only (a 404 would say it does not exist). */
+  async forbidShared(Model, filter, prefix) {
+    const user = prefix?.split("/")[0] || "shared"
+    if (user != "shared" && await Model.exists({ ...filter, user: "shared" }))
+      throw { code: 403, message: "FORBIDDEN.\nshared records are read only: save a copy of your own" }
+  },
+
   async getMaps(prefix) {
-    return await Map.find({ user: (prefix?.split("/")[0] || "shared") })
+    return await Map.find(this.readable(prefix))
   },
 
   async getDataModels(prefix) {
-    return await DataModel.find({ user: (prefix?.split("/")[0] || "shared") })
+    return await DataModel.find(this.readable(prefix))
   },
 
   async getSource(id, name, mapRef, prefix) {
@@ -978,7 +998,7 @@ module.exports = {
         name = id
       id = undefined
     }
-    let source = await Source.findOne(mapRef ? { mapRef: mapRef, user: (prefix?.split("/")[0] || "shared") } : id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
+    let source = await this.findReadable(Source, mapRef ? { mapRef: mapRef } : id ? { _id: id } : { name }, prefix)
     if (!source) throw { code: 404, message: "NOT FOUND" }
     return source
   },
@@ -1001,7 +1021,7 @@ module.exports = {
     if (description)
       query.description = description
     logger.debug(query)
-    let map = await Map.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { ...query, user: (prefix?.split("/")[0] || "shared") })
+    let map = await this.findReadable(Map, id ? { _id: id } : query, prefix)
     if (!map) throw { code: 404, message: "NOT FOUND" }
     if (map.dataModel)
       map.dataModel = this.dataModelDeClean(map.dataModel)
@@ -1018,7 +1038,7 @@ module.exports = {
         name = id
       id = undefined
     }
-    let dataModel = await DataModel.findOne(mapRef ? { mapRef: mapRef, user: (prefix?.split("/")[0] || "shared") } : id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
+    let dataModel = await this.findReadable(DataModel, mapRef ? { mapRef: mapRef } : id ? { _id: id } : { name }, prefix)
     if (!dataModel) throw { code: 404, message: "NOT FOUND" }
     dataModel.dataModel = this.dataModelDeClean(dataModel.dataModel)
     return dataModel
@@ -1277,6 +1297,7 @@ module.exports = {
     }
     const current = await Source.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
     if (!current) {
+      if (!map) await this.forbidShared(Source, recordId ? { _id: recordId } : { name }, prefix)
       // a mapper record without a source of its own (it uses a standalone one, or none): a new one, its own (the
       // editor saves the source of a record with PUT when a source with that name exists)
       if (map)
@@ -1481,8 +1502,10 @@ module.exports = {
     // an unknown map, or a source / schema that does not exist: 404, before writing anything (an unknown map was a
     // TypeError on oldMap, after the copy on MinIO)
     const current = await Map.findOne({ name, user: prefix?.split("/")[0] || "shared" }, { sourceDataID: 1, dataModelID: 1 })
-    if (!current)
+    if (!current) {
+      await this.forbidShared(Map, { name }, prefix)
       throw { code: 404, message: "NOT FOUND" }
+    }
     if (sourceDataID && sourceDataID != current.sourceDataID && !(mongoose.Types.ObjectId.isValid(sourceDataID) && await Source.exists({ _id: sourceDataID })))
       throw { code: 404, message: "No source found" }
     if (dataModelID && dataModelID != current.dataModelID && !(mongoose.Types.ObjectId.isValid(dataModelID) && await DataModel.exists({ _id: dataModelID })))
@@ -1548,6 +1571,7 @@ module.exports = {
     }
     const current = await DataModel.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
     if (!current) {
+      if (!map) await this.forbidShared(DataModel, recordId ? { _id: recordId } : { name }, prefix)
       if (map)
         return await this.withUsers(await this.insertDataModel(name, id, received, mapRef, bucket, prefix), "data model", "dataModelID")
       throw { code: 404, message: "NOT FOUND" }
@@ -1574,7 +1598,8 @@ module.exports = {
     if (!mapRef || !sourceDataID) throw { code: 400, message: "BAD REQUEST.\nmapRef and sourceDataID are required" }
     const map = mongoose.Types.ObjectId.isValid(mapRef) && await Map.findOne({ _id: mapRef, user })
     if (!map) throw { code: 404, message: "No mapper record found" }
-    const source = mongoose.Types.ObjectId.isValid(sourceDataID) && await Source.findOne({ _id: sourceDataID, user })
+    // a source of the user or a shared one (read only: only referenced)
+    const source = mongoose.Types.ObjectId.isValid(sourceDataID) && await this.findReadable(Source, { _id: sourceDataID }, prefix)
     if (!source) throw { code: 404, message: "No source found" }
     const content = source.sourceCSV ?? source.source
     const sourceDataType = typeof content == "string"
@@ -1594,7 +1619,7 @@ module.exports = {
     if (!mapRef || !dataModelID) throw { code: 400, message: "BAD REQUEST.\nmapRef and dataModelID are required" }
     const map = mongoose.Types.ObjectId.isValid(mapRef) && await Map.findOne({ _id: mapRef, user })
     if (!map) throw { code: 404, message: "No mapper record found" }
-    const dataModel = mongoose.Types.ObjectId.isValid(dataModelID) && await DataModel.findOne({ _id: dataModelID, user })
+    const dataModel = mongoose.Types.ObjectId.isValid(dataModelID) && await this.findReadable(DataModel, { _id: dataModelID }, prefix)
     if (!dataModel) throw { code: 404, message: "No schema found" }
     await this.modifyMap(map.name, map.id, map.map, undefined, map.status, map.description, map.sourceData, map.sourceDataMinio, map.sourceDataID, map.sourceDataIn, map.sourceDataURL,
       undefined, dataModel._id.toString(), undefined, map.config, map.sourceDataType, map.path, bucket, prefix)
@@ -1610,7 +1635,10 @@ module.exports = {
     if (!id && !name) throw { code: 400, message: "BAD REQUEST.\nid or name is required" }
     // Source, not DataModel: the mapRef check was reading the wrong collection.
     let source = await Source.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
-    if (!source) throw { code: 404, message: "NOT FOUND" }
+    if (!source) {
+      await this.forbidShared(Source, id ? { _id: id } : { name }, prefix)
+      throw { code: 404, message: "NOT FOUND" }
+    }
     // blocked while a mapper uses it (its sourceDataID), not because of mapRef: that is the mapper that created it, which
     // may use another source now (and a source created with a mapper could never be deleted)
     const users = await Map.find({ sourceDataID: source._id.toString() }, { name: 1 })
@@ -1630,7 +1658,10 @@ module.exports = {
     // arbitrary source and dataModel of that user. Verified on mongoose 8.8.1.
     // A single lookup also replaces the two identical queries that were here.
     let map = await Map.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
-    if (!map) throw { code: 404, message: "NOT FOUND" }
+    if (!map) {
+      await this.forbidShared(Map, id ? { _id: id } : { name }, prefix)
+      throw { code: 404, message: "NOT FOUND" }
+    }
     let mapRef = map._id
     // the copy of the map on MinIO, only with the MinIO writer (as insertMap / modifyMap): without it minioWriter is
     // null and every delete answered 400 "Cannot read properties of null (reading 'deleteObject')"
@@ -1676,7 +1707,10 @@ module.exports = {
     // See deleteSource: an empty filter would delete an arbitrary dataModel of that user.
     if (!id && !name) throw { code: 400, message: "BAD REQUEST.\nid or name is required" }
     let dataModel = await DataModel.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
-    if (!dataModel) throw { code: 404, message: "NOT FOUND" }
+    if (!dataModel) {
+      await this.forbidShared(DataModel, id ? { _id: id } : { name }, prefix)
+      throw { code: 404, message: "NOT FOUND" }
+    }
     // see deleteSource
     const users = await Map.find({ dataModelID: dataModel._id.toString() }, { name: 1 })
     if (users.length)

@@ -9,6 +9,8 @@
     "errors": "Some errors occurred.",
     "welcome": "Welcome to Data model mapper",
     "guest_hint": "You are not logged in: you see the shared records and can try the mappings. Log in to save, modify or delete.",
+    "shared": "Shared",
+    "shared_hint": "A shared record: read only. Save it as new for a copy of your own.",
     "menu": {
       "home": "Home",
       "editor": "Mapper editor",

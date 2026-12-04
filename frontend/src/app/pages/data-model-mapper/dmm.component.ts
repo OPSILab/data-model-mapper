@@ -150,9 +150,13 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     this.config = configService.config as AppConfig;
     // a guest (login enabled, guests allowed, nobody logged in): tries the mapping, saves nothing
     authService?.guest$.subscribe((guest) => (this.guest = guest));
+    this.authService = authService;
   }
 
   guest = false;
+  private authService?: AuthService;
+  /** the record loaded is shared (login enabled): no update, "save as new" makes a copy of one's own */
+  sharedRecord = false;
 
   /*toBodyEditor() {
     throw new Error('Method not implemented.');
@@ -264,6 +268,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
 
   hideUpdateButton() {
     this.isNotNew = false;
+    this.sharedRecord = false;
     document.getElementById('updateButton') && (document.getElementById('updateButton').hidden = true);
   }
 
@@ -558,6 +563,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
         .onClose.subscribe(async (mapperRecord) => {
           if (mapperRecord) {
             this.mapperRecord = mapperRecord;
+            // a new record of one's own (also the copy of a shared one): it can be updated
+            this.sharedRecord = false;
             this.showUpdateButton();
             this.maps.push(mapperRecord);
             this.selectMap = mapperRecord.mapperRecordId; //TODO this does not work with ngModel and it should. Fix
@@ -1841,6 +1848,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
         // after the map (its sheet): loadExcelOfMap below
       } else if (!this.source.emptySource) this.onUpdateInputType('');
 
+      this.sharedRecord = !!this.authService?.isShared(mapSettings);
       mapGl = this.map = mapSettings.map || mapSettings.mapData;
       this.mapperRecord = {};
       if (mapSettings._id) this.mapperRecord.mapperRecordId = mapSettings._id;

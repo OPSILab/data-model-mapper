@@ -64,6 +64,11 @@ export class ActionsComponent implements OnInit, OnDestroy {
   /** a guest (login enabled, guests allowed, nobody logged in): register, deregister, delete hidden */
   guest = false;
 
+  /** register, deregister, delete: not for a guest, not on a shared record (read only with the login enabled) */
+  get locked(): boolean {
+    return this.guest || this.authService.isShared(this.value);
+  }
+
   get registered(): boolean {
     return this.value.status == StatusComponent.Enum.COMPLETED ? true : false;
   }

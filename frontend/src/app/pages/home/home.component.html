@@ -61,6 +61,7 @@
           <ui-card-body>
             <div class="dmm-card-description" [title]="record.description || ''">{{ record.description || '—' }}</div>
             <span *ngIf="record.sourceDataType" class="dmm-badge">{{ record.sourceDataType }}</span>
+            <span *ngIf="authService.isShared(record)" class="dmm-badge ml-1">{{ 'general.shared' | translate }}</span>
           </ui-card-body>
           <ui-card-footer>
             <actions [value]="record" (updateResult)="ngOnInit()"></actions>

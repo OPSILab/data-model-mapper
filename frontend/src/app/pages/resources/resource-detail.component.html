@@ -138,6 +138,8 @@
     <div>
       @if (guest) {
         <span class="text-hint">{{ 'general.guest_hint' | translate }}</span>
+      } @else if (shared) {
+        <span class="text-hint">{{ 'general.shared_hint' | translate }}</span>
       } @else if (!create) {
         @if (!confirmingDelete) {
           <button uiButton ghost status="danger" size="small" (click)="confirmingDelete = true" [disabled]="resource.users.length"
@@ -156,7 +158,7 @@
         (click)="versionOpen = true" [uiTooltip]="'general.resources.version_hint' | translate">
         <ui-icon icon="copy-outline"></ui-icon>&nbsp;{{ 'general.resources.save_version' | translate }}
       </button>
-      <button *ngIf="!guest" uiButton status="primary" size="small" (click)="save()" [disabled]="!canSave" [uiSpinner]="saving">
+      <button *ngIf="!guest && !shared" uiButton status="primary" size="small" (click)="save()" [disabled]="!canSave" [uiSpinner]="saving">
         <ui-icon icon="save-outline"></ui-icon>&nbsp;{{ (create ? 'general.resources.create' : 'general.save') | translate }}
       </button>
       <button uiButton ghost status="primary" size="small" class="ml-1" (click)="close()">{{ 'general.close' | translate }}</button>

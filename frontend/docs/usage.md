@@ -18,7 +18,7 @@ The screenshots use made-up data.
 - **Top bar**: the view of the lists (table or cards, see below), the theme, the language (English / Italian), the
   logged user and the **?** button, which opens the online help (`data_model_mapper.helpUrl` in the GUI `config.json`).
 
-**Login.** With the login enabled, each user sees only his own mapper records, sources and schemas. If the GUI allows
+**Login.** With the login enabled, each user sees his own mapper records, sources and schemas and the shared ones (badge *Shared*). The shared ones are read only: they cannot be updated, registered or deleted, but *Save as new* (or *Save as new version* for a source / schema) makes a copy of one's own. If the GUI allows
 guests (`system.auth.allowAnonymous: "true"` in its `config.json`, and `authConfig.allowAnonymous` in the backend), it
 opens without asking the login: the guest sees the shared records, can try the mappings (preview, transform) but saves,
 modifies and deletes nothing, and the **LOGIN** button in the top bar opens the login (back on the same page). Without

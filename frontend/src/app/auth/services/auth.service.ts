@@ -52,6 +52,11 @@ export class AuthService {
     return this.authenticated$.pipe(map((authenticated) => !authenticated));
   }
 
+  /** A shared record (user "shared") with the login enabled: read only for everyone (a copy of one's own can be saved). */
+  isShared(record: { user?: string } | null | undefined): boolean {
+    return this.enabled && record?.user === 'shared';
+  }
+
   /** The login checked (true: logged in at the start); every caller shares the same check. */
   private get checked$(): Observable<boolean> {
     return (this.check$ ??= defer(() => this.oidc.checkAuth()).pipe(
