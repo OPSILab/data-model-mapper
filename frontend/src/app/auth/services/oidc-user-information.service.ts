@@ -13,10 +13,9 @@ export class OidcUserInformationService {
 
   constructor(private authService: AuthService) {
     this.authService.claims$.subscribe((claims: UserClaims | null) => {
-      if (claims) {
-        this.user = claims;
-        this.user$.next(this.user);
-      }
+      // null too: nobody logged in (a guest, or after the logout), the header shows the login button
+      this.user = claims || undefined;
+      this.user$.next(claims || null);
     });
   }
 

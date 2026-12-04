@@ -25,7 +25,8 @@ export class LoginComponent implements OnInit {
       return;
     }
     this.authService.isAuthenticated().subscribe((authenticated) => {
-      if (authenticated) this.router.navigateByUrl(takeReturnUrl(), { replaceUrl: true });
+      // guests allowed (also after the logout, which comes back here): the GUI as a guest, the login from the header
+      if (authenticated || this.authService.guestsAllowed) this.router.navigateByUrl(takeReturnUrl(), { replaceUrl: true });
       else this.authService.login();
     });
   }

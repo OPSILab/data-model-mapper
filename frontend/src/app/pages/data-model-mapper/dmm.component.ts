@@ -6,6 +6,7 @@ import * as _ from 'lodash';
 import JSONEditor from 'jsoneditor';
 import { DOCUMENT } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../auth/services/auth.service';
 import { DialogImportComponent } from './dialog-import/dialog-import.component';
 import { DialogDataMapComponent } from './dialog-dataMap/dialog-dataMap.component';
 import { CreateMapComponent } from './create-map/create-map.component';
@@ -143,10 +144,15 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     public route: ActivatedRoute,
     public themeService: ThemeService,
     public configService: ConfigService, //public ref : any //public ref: UiDialogRef<any>,
-    @Optional() private translateService?: TranslateService
+    @Optional() private translateService?: TranslateService,
+    @Optional() authService?: AuthService
   ) {
     this.config = configService.config as AppConfig;
+    // a guest (login enabled, guests allowed, nobody logged in): tries the mapping, saves nothing
+    authService?.guest$.subscribe((guest) => (this.guest = guest));
   }
+
+  guest = false;
 
   /*toBodyEditor() {
     throw new Error('Method not implemented.');

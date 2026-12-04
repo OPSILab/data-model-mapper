@@ -18,6 +18,12 @@ The screenshots use made-up data.
 - **Top bar**: the view of the lists (table or cards, see below), the theme, the language (English / Italian), the
   logged user and the **?** button, which opens the online help (`data_model_mapper.helpUrl` in the GUI `config.json`).
 
+**Login.** With the login enabled, each user sees only his own mapper records, sources and schemas. If the GUI allows
+guests (`system.auth.allowAnonymous: "true"` in its `config.json`, and `authConfig.allowAnonymous` in the backend), it
+opens without asking the login: the guest sees the shared records, can try the mappings (preview, transform) but saves,
+modifies and deletes nothing, and the **LOGIN** button in the top bar opens the login (back on the same page). Without
+guests, every page asks the login first, as before.
+
 **Table or cards.** The two buttons at the left of the theme show the lists (mapper records, sources, schemas) as a
 table or as cards in a grid. The cards have a filter on their text, the number of cards per page and the pages. The
 choice stays in the browser; until one is made, the view is `data_model_mapper.defaultView` of the GUI `config.json`

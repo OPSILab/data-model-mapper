@@ -4,7 +4,8 @@ import { Observable, defer, of } from 'rxjs';
 import { catchError, distinctUntilChanged, map, shareReplay, switchMap, take } from 'rxjs/operators';
 import { ConfigService } from '../../services/config.service';
 import { AppConfig } from '../../model/appConfig';
-import { UserClaims, authDisabled, decodeJwtPayload, keycloakUrls } from '../model/oidc';
+import { UserClaims, authDisabled, decodeJwtPayload, guestsAllowed, keycloakUrls } from '../model/oidc';
+import { saveReturnUrl } from './return-url';
 
 /**
  * The Keycloak login of the GUI (on angular-auth-oidc-client): what the guard, the interceptor and the pages need.
@@ -38,6 +39,17 @@ export class AuthService {
   /** The login is required (system.auth.disableAuth not "true"). */
   get enabled(): boolean {
     return !!this.config.config && !authDisabled(this.auth);
+  }
+
+  /** Guests allowed (system.auth.allowAnonymous): no redirect to Keycloak, the login from the header. */
+  get guestsAllowed(): boolean {
+    return !!this.config.config && guestsAllowed(this.auth);
+  }
+
+  /** A guest now: the login enabled, guests allowed, nobody logged in. The GUI is read only (save, modify, delete: no). */
+  get guest$(): Observable<boolean> {
+    if (!this.guestsAllowed) return of(false);
+    return this.authenticated$.pipe(map((authenticated) => !authenticated));
   }
 
   /** The login checked (true: logged in at the start); every caller shares the same check. */
@@ -103,8 +115,9 @@ export class AuthService {
     return token;
   }
 
-  /** To the Keycloak login page; back on /login/loginPopup. */
-  login(): void {
+  /** To the Keycloak login page; back on /login/loginPopup, then on returnUrl (a path of the GUI) when given. */
+  login(returnUrl?: string): void {
+    if (returnUrl) saveReturnUrl(returnUrl);
     this.oidc.authorize();
   }
 

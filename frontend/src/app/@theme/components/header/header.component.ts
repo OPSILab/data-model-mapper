@@ -9,6 +9,8 @@ import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 import { ThemeService, UiSidebarService } from '../../../ui';
 import { ViewMode, ViewModeService } from '../../../services/view-mode.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   standalone: false,
@@ -68,6 +70,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
     private viewModeService: ViewModeService,
+    private authService: AuthService,
+    private router: Router,
   ) {
     this.config = this.configService.config as AppConfig;
     this.help = this.config.data_model_mapper.helpUrl || 'https://beopen-project.github.io/data-model-mapper/';
@@ -137,6 +141,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   changeLang(event) {
     this.translateService.use(event);
+  }
+
+  get authEnabled(): boolean {
+    return this.authService.enabled;
+  }
+
+  // to the Keycloak login, back on this page
+  login(): void {
+    this.authService.login(this.router.url);
   }
 
   setViewMode(mode: ViewMode): void {

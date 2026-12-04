@@ -439,6 +439,9 @@ ui-sidebar {
   position: absolute;
   inset: 0;
   pointer-events: auto;
+  // each dialog a layer of its own: what a dialog has above it (the gutter of a JSON editor, z-index 4) stays under the
+  // dialogs opened after it (it covered the guided editor of the schema opened from New schema)
+  isolation: isolate;
   > .overlay-backdrop {
     position: absolute;
     inset: 0;

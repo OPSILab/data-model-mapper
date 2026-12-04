@@ -10,9 +10,10 @@
   <ui-card-header class="h3">{{ title | translate }}</ui-card-header>
   <ui-card-body>
     <p class="text-hint">{{ (kind === 'schema' ? 'general.resources.schemas_hint' : 'general.resources.sources_hint') | translate }}</p>
+    <p class="text-hint" *ngIf="guest">{{ 'general.guest_hint' | translate }}</p>
     <div class="g-0 row mb-2">
       <div class="col-6 col-md-6 text-left">
-        <button uiButton shape="rectangle" size="medium" status="success" (click)="createNew()">
+        <button *ngIf="!guest" uiButton shape="rectangle" size="medium" status="success" (click)="createNew()">
           <i class="material-icons">add</i>&nbsp;{{ (kind === 'schema' ? 'general.resources.new_schema' : 'general.resources.new_source') | translate }}
         </button>
         &nbsp;
@@ -61,7 +62,7 @@
             <button uiButton ghost status="primary" size="small" (click)="view(resource)">
               <ui-icon icon="eye-outline"></ui-icon>&nbsp;{{ 'general.resources.details' | translate }}
             </button>
-            <button uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
+            <button *ngIf="!guest" uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
               [uiTooltip]="(resource.users.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
               <ui-icon icon="trash"></ui-icon>
             </button>

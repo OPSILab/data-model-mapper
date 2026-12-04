@@ -8,6 +8,7 @@
     "edit": "Edit",
     "errors": "Some errors occurred.",
     "welcome": "Welcome to Data model mapper",
+    "guest_hint": "You are not logged in: you see the shared records and can try the mappings. Log in to save, modify or delete.",
     "menu": {
       "home": "Home",
       "editor": "Mapper editor",
@@ -231,6 +232,7 @@
   },
   "login": {
     "enter_button": "Enter",
+    "login_button": "Login",
     "logout_button": "Logout",
     "logout_error": "There was an error while perfoming logout",
     "select_login": "Select your Digital Identity Provider",

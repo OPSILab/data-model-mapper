@@ -25,6 +25,8 @@ export interface Auth {
   idmHost: string;
   clientId: string;
   disableAuth: string;
+  /** with the login enabled: the GUI as a guest without login (read only), the login from the header */
+  allowAnonymous?: string;
   authProfile: string;
   authRealm: string;
 }

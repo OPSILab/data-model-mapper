@@ -6,6 +6,7 @@
       "idmHost": "https://platform.beopendep.it/auth",
       "clientId": "beopen-dashboard",
       "disableAuth": "false",
+      "allowAnonymous": "false",
       "authProfile": "oidc",
       "authRealm": "master"
     },

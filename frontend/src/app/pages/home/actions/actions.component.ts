@@ -10,6 +10,7 @@ import { DMMService } from '../../data-model-mapper/dmm.service';
 import { StatusComponent } from '../status/status.component';
 import { TransformComponent } from '../transform/transform.component';
 import { DMMComponent } from '../../data-model-mapper/dmm.component';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   standalone: false,
@@ -56,14 +57,19 @@ export class ActionsComponent implements OnInit, OnDestroy {
     private errorDialogService: ErrorDialogService,
     private toastrService: UiToastService,
     private dialogService: UiDialogService,
-    private translateService: TranslateService
+    private translateService: TranslateService,
+    private authService: AuthService
   ) { }
+
+  /** a guest (login enabled, guests allowed, nobody logged in): register, deregister, delete hidden */
+  guest = false;
 
   get registered(): boolean {
     return this.value.status == StatusComponent.Enum.COMPLETED ? true : false;
   }
 
   async ngOnInit(): Promise<void> {
+    this.authService.guest$.pipe(takeUntil(this.unsubscribe)).subscribe((guest) => (this.guest = guest));
     try {
       this.name = this.value.name;
       this.description = this.value.description;

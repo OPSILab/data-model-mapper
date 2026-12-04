@@ -26,7 +26,7 @@ export class ResourceUsersCellComponent {
     <button uiButton ghost status="primary" (click)="view && view(resource)" [uiTooltip]="'general.resources.details' | translate">
       <ui-icon icon="eye-outline"></ui-icon>
     </button>
-    <button uiButton ghost status="danger" (click)="remove && remove(resource)" [disabled]="resource?.users?.length"
+    <button *ngIf="!readOnly" uiButton ghost status="danger" (click)="remove && remove(resource)" [disabled]="resource?.users?.length"
       [uiTooltip]="(resource?.users?.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
       <ui-icon icon="trash"></ui-icon>
     </button>
@@ -34,6 +34,8 @@ export class ResourceUsersCellComponent {
 })
 export class ResourceActionsCellComponent {
   resource: Resource;
+  /** a guest: no delete */
+  readOnly = false;
   view: (resource: Resource) => void;
   remove: (resource: Resource) => void;
 

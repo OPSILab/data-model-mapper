@@ -92,7 +92,8 @@ async function startDmm(mongoUrl, configPatch = {}) {
             throw new Error(`The mapper exited with ${exited} while starting:\n` + log.join("").slice(-3000))
         try {
             const res = await axios.get(url + "/api/sessions", { validateStatus: () => true, timeout: 2000 })
-            if (res.status == 200) break
+            // 401: the login enabled (configPatch.authConfig), the server is up all the same
+            if (res.status == 200 || res.status == 401) break
         } catch { }
         if (Date.now() > deadline)
             throw new Error("The mapper did not start in 120 s:\n" + log.join("").slice(-3000))

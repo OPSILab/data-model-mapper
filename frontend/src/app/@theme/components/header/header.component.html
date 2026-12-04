@@ -41,9 +41,15 @@
   <ui-actions size="small">
     <!--<ui-action class="control-item" icon="bell-outline" badgeText="1" badgeStatus="warning" badgePosition="bottom right"></ui-action>-->
     <ui-action class="user-action">
-      <ui-user [uiContextMenu]="loggedUserMenu" [onlyPicture]="userPictureOnly" [name]="user?.name"
-        [picture]="'assets/images/app/default_user.png'">
+      <!-- nobody logged in with the login enabled (a guest): the login from here, back on this page -->
+      <ui-user *ngIf="user || !authEnabled; else loginButton" [uiContextMenu]="loggedUserMenu" [onlyPicture]="userPictureOnly"
+        [name]="user?.name" [picture]="'assets/images/app/default_user.png'">
       </ui-user>
+      <ng-template #loginButton>
+        <button uiButton size="small" status="primary" class="login-button" (click)="login()">
+          <ui-icon icon="log-in-outline"></ui-icon>&nbsp;{{ 'login.login_button' | translate }}
+        </button>
+      </ng-template>
       <ng-template #elseBlock>
         <button outline uiButton>
           <a routerLink="/login" routerLinkActive="button-outline-basic-active-background-color">{{ 'login.enter_button'

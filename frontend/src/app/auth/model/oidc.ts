@@ -28,11 +28,19 @@ export interface AuthSettings {
   authRealm: string;
   clientId: string;
   disableAuth?: string | boolean;
+  /** with the login enabled: the GUI opens without login, as a guest (the records shared, read only); the login from
+   * the button in the header. The backend must allow it too (authConfig.allowAnonymous). */
+  allowAnonymous?: string | boolean;
 }
 
 /** system.auth.disableAuth: "true" (or true) = no login. */
 export function authDisabled(auth: AuthSettings | undefined): boolean {
   return String(auth?.disableAuth).toLowerCase() === 'true';
+}
+
+/** system.auth.allowAnonymous: "true" (or true) = guests allowed (with the login enabled). */
+export function guestsAllowed(auth: AuthSettings | undefined): boolean {
+  return !authDisabled(auth) && String(auth?.allowAnonymous).toLowerCase() === 'true';
 }
 
 /**

@@ -198,6 +198,7 @@ config.authConfig = {
     username: "",
     password: "",
     disableAuth: false, // a boolean: any non-empty string, "false" included, counts as true
+    allowAnonymous: false, // with the login enabled: requests without a token as a guest, the records shared only, read only, transforms without writers
     authProfile: "oidc",
     authRealm: "",
     introspect: false, // validate jwt with keycloak

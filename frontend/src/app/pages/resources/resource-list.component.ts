@@ -5,6 +5,7 @@ import { LocalDataSource } from 'angular2-smart-table';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ThemeService, UiDialogRef, UiDialogService, UiToastService } from '../../ui';
+import { AuthService } from '../../auth/services/auth.service';
 import { DMMService } from '../data-model-mapper/dmm.service';
 import { ErrorDialogService } from '../error-dialog/error-dialog.service';
 import { ViewMode, ViewModeService } from '../../services/view-mode.service';
@@ -32,6 +33,8 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   viewMode: ViewMode = 'table';
   /** the page in a card (the mold themes, as Mapper records) */
   framed = false;
+  /** a guest (login enabled, guests allowed, nobody logged in): read only */
+  guest = false;
   pageSize = 10;
   settings: Record<string, unknown>;
   table = new LocalDataSource();
@@ -51,10 +54,15 @@ export class ResourceListComponent implements OnInit, OnDestroy {
     private toastService: UiToastService,
     private errorService: ErrorDialogService,
     private viewModeService: ViewModeService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.authService.guest$.pipe(takeUntil(this.unsubscribe)).subscribe((guest) => {
+      this.guest = guest;
+      this.settings = this.tableSettings();
+    });
     this.framed = this.isFramed(this.themeService.currentTheme);
     this.themeService
       .onThemeChange()
@@ -121,7 +129,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   }
 
   view(resource: Resource): void {
-    this.openDetail({ resource, maps: this.maps });
+    this.openDetail({ resource, maps: this.maps, guest: this.guest });
   }
 
   // a new standalone source / schema (not of a mapper record: kept when the mapper records using it are deleted)
@@ -227,6 +235,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
             instance.resource = cell.getRow().getData();
             instance.view = (resource) => this.view(resource);
             instance.remove = (resource) => this.remove(resource);
+            instance.readOnly = this.guest;
           },
         },
       },

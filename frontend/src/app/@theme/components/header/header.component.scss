@@ -37,6 +37,20 @@
     border:none;
   }
 
+  .login-button {
+    width: auto;
+    min-width: 0;
+    white-space: nowrap;
+
+    ui-icon {
+      font-size: 1.1rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      display: inline-block;
+      vertical-align: middle;
+    }
+  }
+
   .view-switch {
     display: inline-flex;
 

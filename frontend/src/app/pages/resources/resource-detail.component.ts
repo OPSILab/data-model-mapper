@@ -50,6 +50,8 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
   kind: ResourceKind = 'source';
   /** the mapper records, for the association (_id, name) */
   maps: any[] = [];
+  /** a guest: read only (no save, no new version, no delete) */
+  guest = false;
 
   /** create: the name and the format of the new one */
   name = '';

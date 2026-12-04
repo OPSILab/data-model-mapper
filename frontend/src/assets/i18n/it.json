@@ -8,6 +8,7 @@
     "edit": "Modifica",
     "errors": "Si sono verificati degli errori.",
     "welcome": "Benvenuto nel Data model mapper",
+    "guest_hint": "Non hai effettuato l'accesso: vedi i record condivisi e puoi provare le mappature. Accedi per salvare, modificare o eliminare.",
     "menu": {
       "home": "Home",
       "editor": "Mapper editor",
@@ -231,6 +232,7 @@
   },
   "login": {
     "enter_button": "Entra",
+    "login_button": "Accedi",
     "logout_button": "Disconnetti",
     "logout_error": "E' avvenuto un errore durante il logout",
     "select_login": "Seleziona il tuo gestore di identità digitale",

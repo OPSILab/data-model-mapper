@@ -43,6 +43,18 @@ function requestPayload(req) {
     return payload
 }
 
+// What a guest can do (authConfig.allowAnonymous, no token): read (GET) and compute without saving: transform and parse
+// (without writers), the previews and the schema tools. Everything else (save, modify, delete): 401, the login asked.
+// (not the logs and the list of the sessions: they name the users)
+const ANONYMOUS_POST = new Set(["/map/transform", "/parse", "/excel/preview", "/dereferenceSchema", "/cleanSchema", "/buildGeoJson"])
+const ANONYMOUS_GET_DENIED = new Set(["/logs", "/sessions"])
+function anonymousAllowed(req) {
+    const path = req.route?.path || req.path
+    if (req.method == "GET" || req.method == "HEAD" || req.method == "OPTIONS")
+        return !ANONYMOUS_GET_DENIED.has(path)
+    return req.method == "POST" && ANONYMOUS_POST.has(path)
+}
+
 function parseJwt(token) {
     return JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
 }
@@ -123,7 +135,18 @@ module.exports = {
         else
             req.body.config = mergeConfig(JSON.parse(JSON.stringify(config)), req.body.config || {})
 
-        if (authConfig.disableAuth) {
+        // without a token, with authConfig.allowAnonymous: a guest, as with the login disabled (the user "shared": only the
+        // records shared) but read only, and the transforms give the result without writing anything (Orion, MinIO, file)
+        const anonymous = !authConfig.disableAuth && authConfig.allowAnonymous && !(req.headers.authorization || req.query.authorization)
+        if (anonymous) {
+            if (!anonymousAllowed(req))
+                return unauthorized(res)
+            Object.defineProperty(req, "dmmAnonymous", { value: true, configurable: true })
+            if (req.body.config && typeof req.body.config == "object")
+                req.body.config.writers = []
+        }
+
+        if (authConfig.disableAuth || anonymous) {
             let pilot = "shared", username = "shared", email = "shared"
             if (!req.body.config)
                 req.body.config = {

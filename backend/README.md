@@ -333,6 +333,10 @@ Soon available
 --------------------
 <a name="mapping"></a>
 
+### 3.6 Configuration - Login
+
+`authConfig` in `config.js`: with `disableAuth: true` there is no login, every request is the user `shared`. With the login enabled (Keycloak tokens, `Authorization: Bearer`), each user sees and modifies only his own mapper records, sources and data models; a request without a token is a 401. With also **`allowAnonymous: true`** a request without a token is a **guest**: it sees the records of the user `shared` only, saves / modifies / deletes nothing (401) and can transform and parse (the result in the answer only: the writers are off), use the previews and the schema tools. A token that is not valid is still a 401. The GUI does the same with `system.auth.allowAnonymous: "true"` in its `config.json`: it opens without login, read only, and the login is the button in the header.
+
 # 4. Mapping Guide
 
 This section describes, with examples, how to compile the JSON Map file, whose path must be specified as input configuration, as described in [Inputs Configuration](#conf-input) section.
