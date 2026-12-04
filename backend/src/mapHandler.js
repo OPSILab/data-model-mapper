@@ -461,6 +461,9 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
 
 const extractFromNestedField = (source, field) => {
     logger.debug("extractFromNestedField", field)
+    // a field whose name has a dot (a CSV / Excel column "n. civico") is that field, not a path
+    if (source && typeof field === 'string' && Object.prototype.hasOwnProperty.call(source, field))
+        return source[field]
     let layers
     try {
         layers = field.split('.')
@@ -470,6 +473,9 @@ const extractFromNestedField = (source, field) => {
     }
     let value = source
     for (let sublayer in layers) {
+        // a missing step of the path: undefined (it was a TypeError, and the field was dropped with an error)
+        if (value === undefined || value === null)
+            return undefined
         value = value[layers[sublayer]]
     }
     return value

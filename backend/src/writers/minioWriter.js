@@ -274,13 +274,21 @@ module.exports = {
         //return e(err)
       }
 
-      let objectData = '';
+      // the chunks as bytes, decoded at the end: an Excel file is returned as its bytes (as text it was corrupted), the
+      // others as text (decoding chunk by chunk also broke a character split between two chunks)
+      const chunks = [];
       dataStream.on('data', function (chunk) {
-        objectData += chunk;
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
       });
 
       dataStream.on('end', function () {
         //logger.info('Object data: ', objectData);
+        const bytes = Buffer.concat(chunks)
+        if (require('../utils/decoders/excel.js').isExcelType(format) || /\.xlsx?$/i.test(objectName)) {
+          resultMessage = bytes
+          return
+        }
+        const objectData = bytes.toString('utf8')
         try {
           resultMessage = format == 'json' ? JSON.parse(objectData) : objectData
         }

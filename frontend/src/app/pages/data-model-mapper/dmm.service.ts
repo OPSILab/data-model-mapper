@@ -4,6 +4,14 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../../model/appConfig';
 import { MapperRecordEntry } from '../../model/mapperRecord/mapperRecordEntry';
 const urlencode = (value: string) => encodeURIComponent(value);
+
+export interface ExcelPreview {
+  sheets: string[];
+  sheet: string;
+  columns: string[];
+  rows: any[];
+  total: number;
+}
 const multiPartOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'multipart/form-data',
@@ -98,6 +106,51 @@ export class DMMService {
 
   deleteMap(id: any) {
     return this.http.delete<any[]>(this.config.data_model_mapper.default_mapper_base_url + '/map?id=' + urlencode(id)).toPromise();
+  }
+
+  // a source / schema by its _id (a standalone one too): its content and name, its mapper records unchanged
+  updateSourceById(id: string, name: string, source: any): Promise<any> {
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/source', this.formDataBuilder({ _id: id, name, source }))
+      .toPromise();
+  }
+
+  updateSchemaById(id: string, name: string, schema: any): Promise<any> {
+    if (schema?.$id) schema.$id = undefined;
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/dataModel', this.formDataBuilder({ _id: id, name, dataModel: schema }))
+      .toPromise();
+  }
+
+  /* A mapper record uses this source / schema (standalone, or of another mapper record) in place of what it used, which
+   * is released: it passes to another mapper record that uses it, or stays as a standalone one. */
+  useSource(mapRef: string, sourceDataID: string): Promise<any> {
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/map/source', this.formDataBuilder({ mapRef, sourceDataID }))
+      .toPromise();
+  }
+
+  useSchema(mapRef: string, dataModelID: string): Promise<any> {
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/map/dataModel', this.formDataBuilder({ mapRef, dataModelID }))
+      .toPromise();
+  }
+
+  // a source / schema is deleted only when no mapper record uses it (400 with their names otherwise)
+  deleteSource(id: string) {
+    return this.http.delete<any>(this.config.data_model_mapper.default_mapper_base_url + '/source?id=' + urlencode(id)).toPromise();
+  }
+
+  deleteSchema(id: string) {
+    return this.http.delete<any>(this.config.data_model_mapper.default_mapper_base_url + '/dataModel?id=' + urlencode(id)).toPromise();
+  }
+
+  /* An Excel source (.xlsx, .xls): its sheets, the columns and the first rows of one sheet, read by the mapper. The file
+   * as base64 (sourceData), an url (sourceDataURL) or a source saved in the database (sourceDataID). */
+  excelPreview(body: { sourceData?: string; sourceDataURL?: string; sourceDataID?: string; sheet?: string; rows?: number }): Promise<ExcelPreview> {
+    return this.http
+      .post<ExcelPreview>(this.config.data_model_mapper.default_mapper_base_url + '/excel/preview', this.formDataBuilder(body))
+      .toPromise();
   }
 
   refParse(schema) {

@@ -33,8 +33,13 @@ export class CreateMapComponent implements OnInit {
   status: string;
   description: string;
   save: boolean;
-  sources: object[];
-  dataModels: object[];
+  sources: any[];
+  dataModels: any[];
+  /** the mapper records (_id, name, sourceDataID, dataModelID): who else uses the source / schema of this record */
+  maps: any[] = [];
+  /** save the source / schema as a new version only for this record (the others keep the current one) */
+  separateSource = false;
+  separateSchema = false;
   saveSchema = false;
   path: string;
   saveSource = false;
@@ -79,8 +84,15 @@ export class CreateMapComponent implements OnInit {
     console.debug(this);
     console.debug(this.saveSchema);
     console.debug(this.saveSource);
-    if (!this.unsaved.schema) this.saveSchema = false;
-    if (!this.unsaved.source) this.saveSource = false;
+    // (the confirmation dialog "There are unsaved changes" is this component with only a message: no unsaved, it
+    // threw TypeError and the record was not saved)
+    if (!this.unsaved?.schema) this.saveSchema = false;
+    if (!this.unsaved?.source) this.saveSource = false;
+    // the label of the checkboxes: update when the record has its source / schema in the DB already
+    if (!this.message && !this.save) {
+      this.sourceSaved = this.sourceSaved || !!this.ownRecord('sources');
+      this.schemaSaved = this.schemaSaved || !!this.ownRecord('dataModels');
+    }
     console.debug(this.saveSchema);
     console.debug(this.saveSource);
   }
@@ -125,10 +137,44 @@ export class CreateMapComponent implements OnInit {
   }
 
   sourceNameAlreadyExists() {
-    return this.saveSource && this.selectFiltered('sources', 'name', this.name);
+    return this.saveSource && (this.ownRecord('sources') || this.selectFiltered('sources', 'name', this.name));
   }
   schemaNameAlreadyExists() {
-    return this.saveSchema && this.selectFiltered('dataModels', 'name', this.name);
+    return this.saveSchema && (this.ownRecord('dataModels') || this.selectFiltered('dataModels', 'name', this.name));
+  }
+
+  /** The source / schema of this record (mapRef): the one PUT /source, /dataModel with this mapRef changes. */
+  ownRecord(property: 'sources' | 'dataModels') {
+    return this.mapperRecordId && (this[property] || []).find((record) => record?.mapRef && record.mapRef == this.mapperRecordId);
+  }
+
+  /** The other mapper records using the source / schema of this record: saving it changes it for them too. */
+  sharedWith(property: 'sources' | 'dataModels'): string[] {
+    const own = this.ownRecord(property);
+    if (this.save || !own) return [];
+    const field = property === 'sources' ? 'sourceDataID' : 'dataModelID';
+    return (this.maps || []).filter((map) => map?._id != this.mapperRecordId && map?.[field] == own._id).map((map) => map.name);
+  }
+
+  // "name v2", "name v3"...: a name no other source / schema has (the one of a standalone record is unique)
+  private versionName(property: 'sources' | 'dataModels', name: string): string {
+    const names = new Set((this[property] || []).map((record) => record?.name));
+    let version = 2;
+    while (names.has(`${name} v${version}`)) version++;
+    return `${name} v${version}`;
+  }
+
+  // a new standalone source / schema with this content, used by this record only (what it used goes on for the others)
+  private async saveVersion(property: 'sources' | 'dataModels', content): Promise<string> {
+    const name = this.versionName(property, this.name);
+    if (property === 'sources') {
+      const created: any = await this.dmmService.saveSource(name, undefined, undefined, undefined, content, this.minioObjName, this.bucket, this.etag, this.path);
+      await this.dmmService.useSource(this.mapperRecordId, created._id);
+      return created._id;
+    }
+    const created: any = await this.dmmService.saveSchema(name, undefined, undefined, undefined, content);
+    await this.dmmService.useSchema(this.mapperRecordId, created._id);
+    return created._id;
   }
 
   async submit() {
@@ -222,48 +268,48 @@ export class CreateMapComponent implements OnInit {
             this.showToast('primary', this.translate.instant('general.dmm.map_added_message'), '');
           }
         } else {
-          let mapperRecord = await this.dmmService.updateMap(...params);
-          mapperRecord.mapperRecordId = this.mapperRecordId = mapperRecord._id;
-          mapperRecord.description = this.description;
-          mapperRecord.status = this.status;
-          if (!errors && this.saveSchema)
+          // First the source / schema, then the record with their ids: the record always says what it uses, and when
+          // it uses another one (or none) the one it used is released (to another record that uses it, or standalone).
+          // (Before, the record was saved first without sourceDataID and the source after: the backend had to keep the
+          // ownership of a record left without source, an exception.)
+          const versionSchema = this.saveSchema && this.separateSchema && this.sharedWith('dataModels').length > 0;
+          const versionSource = this.saveSource && this.separateSource && this.sharedWith('sources').length > 0;
+          let schemaId: string, sourceId: string;
+          if (this.saveSchema)
             try {
-              if (!this.schemaSaved) await this.dmmService.saveSchema(name, this.mapperRecordId, status, description, this.schema);
-              else await this.dmmService.updateSchema(name, this.mapperRecordId, status, description, this.schema);
+              schemaId = versionSchema
+                ? await this.saveVersion('dataModels', this.schema)
+                : // the schema of this record (PUT with its mapRef): modified, or created when it has none of its own
+                  (await this.dmmService.updateSchema(name, this.mapperRecordId, status, description, this.schema))?._id;
             } catch (error) {
               this.errorHandle('schema', error);
               errors = true;
             }
           if (!errors && this.saveSource)
             try {
-              if (!this.sourceSaved)
-                await this.dmmService.saveSource(
-                  name,
-                  this.mapperRecordId,
-                  status,
-                  description,
-                  this.sourceData,
-                  this.minioObjName,
-                  this.bucket,
-                  this.etag,
-                  this.path
-                );
-              else
-                await this.dmmService.updateSource(
-                  name,
-                  this.mapperRecordId,
-                  status,
-                  description,
-                  this.sourceData,
-                  this.minioObjName,
-                  this.bucket,
-                  this.etag,
-                  this.path
-                );
+              sourceId = versionSource
+                ? await this.saveVersion('sources', this.sourceData)
+                : // see the schema
+                  (await this.dmmService.updateSource(name, this.mapperRecordId, status, description, this.sourceData, this.minioObjName, this.bucket, this.etag, this.path) as any)?._id;
             } catch (error) {
               this.errorHandle('source', error);
               errors = true;
             }
+          if (errors) return;
+          // the record: with the ids of what was saved, without their content inline (it would win over the ids)
+          const recordParams: any[] = [...params];
+          if (this.saveSchema) {
+            recordParams[5] = undefined;
+            recordParams[10] = schemaId;
+          }
+          if (this.saveSource) {
+            recordParams[11] = undefined;
+            recordParams[12] = sourceId;
+          }
+          let mapperRecord = await this.dmmService.updateMap(...(recordParams as unknown as typeof params));
+          mapperRecord.mapperRecordId = this.mapperRecordId = mapperRecord._id;
+          mapperRecord.description = this.description;
+          mapperRecord.status = this.status;
           if (this.saveSchema || this.saveSource) {
             mapperRecord = await this.dmmService.getMap(mapperRecord._id);
             mapperRecord.mapperRecordId = this.mapperRecordId;

@@ -22,6 +22,7 @@ const mapHandler = require('../mapHandler.js');
 const csvParser = require("../parsers/csvParser.js");
 const geoParser = require("../parsers/geoJsonParser.js");
 const jsonParser = require("../parsers/jsonParser.js");
+const excelParser = require("../parsers/excelParser.js");
 const orionWriter = require("../writers/orionWriter");
 const fileWriter = require("../writers/fileWriter");
 const log = require('../utils/logger')//.app(module);
@@ -155,6 +156,14 @@ const processSource = async (sourceData, sourceDataType, mapData, dataModelSchem
                     case '.json':
                     case 'json':
                         await jsonParser.sourceDataToRowStream(sourceData, map, loadedSchema, processRow, processMappedObject, finalizeProcess, NGSI_entity, minioObj, config, res, rawSourceData);
+                        break;
+                    // Excel: the rows of the sheet of the map ("_sheet_name_from_excel"), mapped as JSON rows
+                    case '.xlsx':
+                    case 'xlsx':
+                    case '.xls':
+                    case 'xls':
+                    case 'excel':
+                        await excelParser.sourceDataToRowStream(sourceData, map, loadedSchema, processRow, processMappedObject, finalizeProcess, NGSI_entity, minioObj, config, res, rawSourceData);
                         break;
                     case '.geojson':
                     case 'geojson':

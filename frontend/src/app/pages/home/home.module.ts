@@ -11,9 +11,10 @@ import { StatusComponent } from './status/status.component';
 import { TransformComponent } from './transform/transform.component';
 import { ImportComponent } from './import/import.component';
 import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component';
+import { HomeComponent } from './home.component';
 
 @NgModule({
-  declarations: [ActionsComponent, DetailsComponent, StatusComponent, TransformComponent, ImportComponent, TestDmmEditorComponent],
+  declarations: [HomeComponent, ActionsComponent, DetailsComponent, StatusComponent, TransformComponent, ImportComponent, TestDmmEditorComponent],
   imports: [
     UiModule,
     CommonModule,

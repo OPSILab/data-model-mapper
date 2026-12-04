@@ -3,7 +3,7 @@
     <ui-card>
       <ui-card-header>
         {{ 'general.error' | translate }}
-        <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+        <button class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
       </ui-card-header>
       <ui-card-body>
         <ng-container *ngIf="error?.error != 'EDITOR_VALIDATION_ERROR'; then genericError; else validationError"> </ng-container>
@@ -33,7 +33,7 @@
         {{error?.statusText}}
         {{error?.header}}-->
         <!--{{error?.error?.message}}-->
-        <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+        <button class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
       </ui-card-header>
       <ui-card-body>
         <ng-container *ngIf="error?.error != 'EDITOR_VALIDATION_ERROR'; then genericErrorDetails; else validationErrorDetails"> </ng-container>
@@ -74,7 +74,7 @@
 <ui-card *ngIf="!appConfig.system.detailedErrors" style="width: 300px; height: 300px">
   <ui-card-header>
     {{ 'general.error' | translate }}
-    <button uiButton outline status="info" class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
+    <button class="close" (click)="closeModal(error)">{{ 'general.close' | translate }}</button>
   </ui-card-header>
   <ui-card-body>
     <ng-container *ngIf="error?.error && error?.error !== 'EDITOR_VALIDATION_ERROR'; then genericError; else validationError"> </ng-container>

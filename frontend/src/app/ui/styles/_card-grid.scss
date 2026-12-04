@@ -1,0 +1,137 @@
+// The lists shown as cards in a grid (the view chosen in the header: mapper records, sources, schemas). The cards take
+// the colours of the theme (ui-card); the grid fills the width with columns of at least 18rem.
+.dmm-card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  .dmm-card-filter {
+    flex: 1 1 16rem;
+    max-width: 28rem;
+  }
+
+  .dmm-card-count {
+    color: var(--text-hint-color);
+    font-size: 0.875rem;
+  }
+
+  ui-select {
+    width: 6rem;
+  }
+}
+
+.dmm-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+
+  > ui-card {
+    margin: 0;
+    height: 100%;
+  }
+
+  ui-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    .dmm-card-title {
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  ui-card-body {
+    flex: 1 1 auto;
+    font-size: 0.9rem;
+
+    .dmm-card-description {
+      color: var(--text-hint-color);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .dmm-card-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-hint-color);
+      margin: 0.5rem 0 0.25rem;
+    }
+  }
+
+  ui-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+}
+
+.dmm-card-empty {
+  text-align: center;
+  color: var(--text-hint-color);
+  padding: 2rem 0;
+}
+
+// a mapper record using a source / schema: a link to it in the editor
+.dmm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.1rem 0.6rem;
+  margin: 0 0.25rem 0.25rem 0;
+  border-radius: 1rem;
+  border: 1px solid var(--color-primary-500);
+  color: var(--color-primary-500);
+  background: transparent;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus {
+    background: var(--color-primary-500);
+    color: var(--text-control-color, #fff);
+    text-decoration: none;
+  }
+
+  &.dmm-chip-owner {
+    font-weight: 600;
+  }
+}
+
+.dmm-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: var(--background-basic-color-3);
+  color: var(--text-basic-color);
+  white-space: nowrap;
+
+  &.dmm-badge-success {
+    background: var(--color-success-500);
+    color: #fff;
+  }
+
+  &.dmm-badge-warning {
+    background: var(--color-warning-500);
+    color: #fff;
+  }
+}

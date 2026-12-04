@@ -13,9 +13,15 @@ The screenshots use made-up data.
 
 ![Home](images/home.png)
 
-- **Side menu**: *Home*, *Mapper records* (the saved mapper records), *Mapper editor* (create or edit a record).
-- **Top bar**: the theme, the language (English / Italian), the logged user and the **?** button, which opens the
-  online help (`data_model_mapper.helpUrl` in the GUI `config.json`).
+- **Side menu**: *Home*, *Mapper records* (the saved mapper records), *Mapper editor* (create or edit a record),
+  *Sources* and *Schemas* (the ones saved in the database, see [Sources and schemas](#sources-and-schemas)).
+- **Top bar**: the view of the lists (table or cards, see below), the theme, the language (English / Italian), the
+  logged user and the **?** button, which opens the online help (`data_model_mapper.helpUrl` in the GUI `config.json`).
+
+**Table or cards.** The two buttons at the left of the theme show the lists (mapper records, sources, schemas) as a
+table or as cards in a grid. The cards have a filter on their text, the number of cards per page and the pages. The
+choice stays in the browser; until one is made, the view is `data_model_mapper.defaultView` of the GUI `config.json`
+(`"table"`, the default, or `"cards"`).
 
 ## Mapper records
 
@@ -57,6 +63,26 @@ In *Output* press **TRANSFORM**: the result appears in the editor below and can 
 
 ![Transform: output](images/transform-output.png)
 
+## Sources and schemas
+
+*Sources* and *Schemas* list the sources and the schemas saved in the database, each with the mapper records that use
+it (**Used by**: a link to each record in the editor; the record that created it is in bold).
+
+A source / schema is the one of a mapper record (created with it, deleted with it) or **standalone** (badge
+*Standalone*): a version, or one for several records, kept when the records using it are deleted. When a record
+switches to another source / schema, the one it used passes to another record that uses it, or becomes standalone.
+
+- **NEW SOURCE** / **NEW SCHEMA** creates a standalone one: name, format (JSON, CSV, Excel), content, and optionally
+  the mapper record that will use it.
+- **Details** (eye) opens it: its size, the record that created it, the records that use it and its content, to edit
+  and **SAVE**: a JSON source or a schema in a JSON editor, a CSV source as text, an Excel source as the first rows of
+  a sheet (the sheet chosen above the table), replaceable with another file (**REPLACE FILE**). **SAVE** changes it for
+  every record using it (a warning lists them when they are more than one).
+- **SAVE AS NEW VERSION** creates a standalone copy with the content of the editor (the original does not change):
+  give its name and, if you want, the mapper record that will use it in place of what it used.
+- **Delete** (bin) deletes it, after a confirmation. Only when no mapper record uses it: change the source / schema of
+  those records, or delete them, first.
+
 ## Mapper editor
 
 ![Mapper editor](images/editor.png)
@@ -78,7 +104,7 @@ bottom. A completed step is green.
 
 ### 1. Source
 
-The data to map. Choose the input type first, **CSV** or **JSON** (GeoJSON is JSON).
+The data to map. Choose the input type first, **CSV**, **JSON** (GeoJSON is JSON), **Excel** or an SDMX type.
 
 ![Input type](images/select-input-type.png)
 
@@ -114,6 +140,13 @@ as text. If the objects to map are not at the top of the document, choose where 
 ![JSON source](images/source-json.png)
 
 ![Select path](images/select-path.png)
+
+**Excel.** Upload the file (**UPLOAD EXCEL FILE**, .xlsx or .xls) or write its URL and press **LOAD FROM URL**: the
+Data model mapper reads it and the editor shows the first rows of the first sheet, the columns of the sheet become the
+fields of the guided mapping. **Sheet** chooses another sheet: its name goes in the map, as `_sheet_name_from_excel`
+(the key that tells the Data model mapper which sheet to read; it is not a field of the output). The number beside it
+is how many rows the editor shows. **Preview** maps those rows; **Transform**, the body and the saved record use the
+whole file (or its URL). The first row of the sheet gives the names of the columns; the dates become ISO 8601 text.
 
 ### 2. Configuration
 
@@ -213,6 +246,18 @@ and press **UPDATE**. The name cannot be changed; description and status can.
 ![Update button](images/editor-update.png)
 
 ![Update](images/update-dialog.png)
+
+
+**Source and schema in the DB.** *Save the source in the DB and make it usable by other mapper records* (and the same
+for the schema) saves them as records of their own, that other mapper records can use too; the record keeps their
+ids. Unticked, the record keeps the source / schema as they are (an URL, a file, a record of the DB, or nothing for
+data written in the editor). When the record has them in the DB already, the checkboxes say *Update ... saved in the
+DB*.
+
+**Shared source / schema.** When the source (or the schema) of the record is used by other records too, the save
+dialog says which ones under *Update the source saved in the DB*: updating it changes it for them as well. Tick *Save it as a new
+version only for this mapper record* to give this record its own copy (a standalone source / schema, named
+"<record> v2", "v3"...): the other records keep the current one.
 
 ## Exporting
 

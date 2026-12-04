@@ -36,6 +36,8 @@ export interface I18n {
 
 export interface DataModelMapper {
   helpUrl: string;
+  /** how the lists are shown until the user chooses (the switch in the header): "table" (default) or "cards" */
+  defaultView?: 'table' | 'cards';
   alwaysPromptSaveSchema: any;
   alwaysPromptSaveSource: any;
   minioBuckets: any;

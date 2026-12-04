@@ -20,6 +20,7 @@ const utils = require('../../../utils/utils.js');
 const Session = require("../models/session.js")
 const mongoose = require("mongoose")
 const downloader = require('../../../utils/downloader.js')
+const excel = require('../../../utils/decoders/excel.js')
 process.shared = { Map }
 
 if (!configGlobal.idVersion)
@@ -144,6 +145,24 @@ module.exports = {
       objectName = objectName.split("/").pop()
     }
     return await minioWriter.stringUpload(bucketName, objectName, object)
+  },
+
+  // For the GUI: the sheets, the columns and the first rows of an Excel source (base64, url or a source saved in the
+  // database). The sheet chosen goes in the map as "_sheet_name_from_excel".
+  async excelPreview(sourceData, sourceDataURL, sourceDataID, sheet, rows) {
+    let data = sourceData
+    if (!data && sourceDataID) {
+      const source = mongoose.Types.ObjectId.isValid(sourceDataID) && await Source.findOne({ _id: sourceDataID })
+      if (!source)
+        throw { code: 404, message: "No source found" }
+      data = source.sourceCSV || source.source
+    }
+    if (!data && sourceDataURL)
+      data = (await downloader(sourceDataURL)).data
+    if (!data)
+      throw { code: 400, message: "BAD REQUEST.\nsourceData (base64), sourceDataURL or sourceDataID is required" }
+    const limit = Number(rows)
+    return excel.preview(data, sheet, Number.isInteger(limit) && limit >= 0 ? Math.min(limit, 1000) : 20)
   },
 
   async minioGetObject(bucketName, objectName, format) {
@@ -436,7 +455,10 @@ module.exports = {
     if ((!source.data || source.data && !source.data[0]) && source.url) {
       if (!fs.existsSync("./cachedData"))
         fs.mkdirSync("./cachedData", { recursive: true });
-      if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`)) {
+      if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`) && excel.isExcelType(source.type))
+        // Excel: the bytes of the file (read as text they were corrupted)
+        source.download = { data: fs.readFileSync(`./cachedData/${cleanUrlForCache(source.url)}`) }
+      else if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`)) {
         const cached = fs.readFileSync(`./cachedData/${cleanUrlForCache(source.url)}`, "utf8");
         let parsed
         try {
@@ -490,7 +512,8 @@ module.exports = {
       }
     config.EPSG_code = undefined
 
-    if (source.data && source.path && source.path != ".root$$$")
+    // (an Excel file has no path: its rows come from the sheet named in the map)
+    if (source.data && source.path && source.path != ".root$$$" && !excel.isExcelType(source.type))
       source.data = source.data[source.path]
 
     /*logger.debug(config.rowStart, " ", config.rowEnd)
@@ -507,7 +530,8 @@ module.exports = {
     let sourceTempId, schemaTempId
     logger.debug("{ source }")
 
-    if (source.data && !decodeOptions && !config.dontWriteTempFiles) {
+    // (not for Excel: the parser reads the bytes in source.data, a temporary file of them would be a JSON of a Buffer)
+    if (source.data && !decodeOptions && !config.dontWriteTempFiles && !excel.isExcelType(source.type)) {
       let sourceDataTempWriting = {}
       sourceTempId = common.createRandId() //common.createRandId() + source.type
       fs.writeFile(config.sourceDataPath + 'sourceFileTemp' + sourceTempId + "." + source.type, source.type == "csv" ? source.data : typeof source.data === "object" || Array.isArray(source.data) ? JSON.stringify(source.data) : source.data, function (err) {
@@ -546,8 +570,13 @@ module.exports = {
 
     if (configIn.noSchema || (configIn.noSchema == undefined) && config.noSchema) {
       logger.info("No schema mode")
-      //schemaTempId = common.createRandId()
-      let schema = {
+      // The schema of no schema mode: every key of the map, written in a temporary file that the map points to.
+      // schemaTempId was set only when a schema came with the request: without one the file was
+      // "DataModelTempundefined.json" and the map kept its targetDataModel ("DataModelTemp", always sent by the GUI),
+      // a schema that does not exist: 400 "Incorrect target Data Model name".
+      if (!schemaTempId)
+        schemaTempId = common.createRandId()
+      schema = {
         "$schema": "http://json-schema.org/schema#",
         "$id": "dataModels/DataModelTemp.json",
         "title": "DataModelTemp",
@@ -555,10 +584,12 @@ module.exports = {
         "type": "object", "properties": {}
       }
       for (let key in map[0])
-        schema.properties[key] = {
-          type: "object"
-        }
-      dataModelTempWriting = {}
+        // (the sheet of an Excel source is not a field)
+        if (key != "targetDataModel" && key != excel.SHEET_KEY)
+          schema.properties[key] = {
+            type: "object"
+          }
+      let dataModelTempWriting = {}
       fs.writeFile(
         //dataModel.schema_id || 
         //"dataModels/DataModelTemp.json", JSON.stringify(schema), function (err) {
@@ -569,6 +600,8 @@ module.exports = {
         })
       await finish(dataModelTempWriting)
       dataModel.schema_id = "dataModels/DataModelTemp" + schemaTempId + ".json"
+      if (Array.isArray(map) && map[0])
+        map[0].targetDataModel = "DataModelTemp" + schemaTempId
     }
 
     if (common.isMinioWriterActive())
@@ -739,7 +772,10 @@ module.exports = {
     if ((!source.data || source.data && !source.data[0]) && source.url) {
       if (!fs.existsSync("./cachedData"))
         fs.mkdirSync("./cachedData", { recursive: true });
-      if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`)) {
+      if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`) && excel.isExcelType(source.type))
+        // Excel: the bytes of the file (read as text they were corrupted)
+        source.download = { data: fs.readFileSync(`./cachedData/${cleanUrlForCache(source.url)}`) }
+      else if (fs.existsSync(`./cachedData/${cleanUrlForCache(source.url)}`)) {
         const cached = fs.readFileSync(`./cachedData/${cleanUrlForCache(source.url)}`, "utf8");
         let parsed
         try {
@@ -769,13 +805,15 @@ module.exports = {
       source.data = [source.data];
     }
 
-    if (source.data && source.path && source.path != ".root$$$")
+    // (an Excel file has no path: its rows come from the sheet named in the map)
+    if (source.data && source.path && source.path != ".root$$$" && !excel.isExcelType(source.type))
       source.data = source.data[source.path]
 
     let sourceTempId, schemaTempId
     logger.debug("{ source }")
 
-    if (source.data && !decodeOptions && !config.dontWriteTempFiles) {
+    // (not for Excel: the parser reads the bytes in source.data, a temporary file of them would be a JSON of a Buffer)
+    if (source.data && !decodeOptions && !config.dontWriteTempFiles && !excel.isExcelType(source.type)) {
       let sourceDataTempWriting = {}
       sourceTempId = common.createRandId() //common.createRandId() + source.type
       fs.writeFile(config.sourceDataPath + 'sourceFileTemp' + sourceTempId + "." + source.type, source.type == "csv" ? source.data : typeof source.data === "object" || Array.isArray(source.data) ? JSON.stringify(source.data) : source.data, function (err) {
@@ -1051,18 +1089,19 @@ module.exports = {
       map = mongoose.Types.ObjectId.isValid(mapRef)
         ? (await Map.findOne({ _id: mapRef, user: (prefix?.split("/")[0] || "shared") }))
         : (await Map.findOne({ name, user: (prefix?.split("/")[0] || "shared") }))
-      mapRef = map?._id
+      // a mapRef that is not a mapper record: 404 (it went on as a source without mapper)
+      if (!map)
+        throw { code: 404, message: "No mapper record found for mapRef" }
+      mapRef = map._id
     }
-    else
-      throw ({ error: "no map with this mapref found" })
-    logger.debug(prefix, "\n", mapRef, "\n", await Source.findOne({
-      name,
-      user: (prefix?.split("/")[0] || "shared")
-    }), "\n", await Source.findOne({ mapRef: mapRef?.toString() }))
-    if ((mapRef || !await Source.findOne({
-      name,
-      user: (prefix?.split("/")[0] || "shared")
-    })) && !await Source.findOne({ mapRef: mapRef?.toString() })) {
+    // Without mapRef: a standalone source (a version, a source for several mapper records), used by the mapper records
+    // saved with its id (sourceDataID) and kept when they are deleted. Its name is unique among the sources of the
+    // user; the source of a mapper record (mapRef) can have any name, one per mapper record.
+    if (!mapRef && await Source.exists({ name, user: (prefix?.split("/")[0] || "shared") }))
+      throw { code: 400, message: "BAD REQUEST.\na source with this name already exists" }
+    if (mapRef && await Source.exists({ mapRef: mapRef.toString() }))
+      throw { code: 400, message: "BAD REQUEST.\nthis mapper record has its source already: modify it (PUT /source)" }
+    {
       insertedSource = (await Source.insertMany([typeof source === 'string' ? {
         name: name,
         id: id,
@@ -1086,7 +1125,6 @@ module.exports = {
       }
       return insertedSource
     }
-    throw { "error": "a source with the name or mapRef specified already exists" }
   }, //TODO replace with insertOne
 
   async insertMap(name, id, map, dataModel, status, description,
@@ -1146,14 +1184,16 @@ module.exports = {
       user: (prefix?.split("/")[0] || "shared")
     })) {
       let insertedMap = (await Map.insertMany([newMapper]))[0]
+      // a source / schema that cannot be referenced (404 when it does not exist): the map is not kept. Without await
+      // the deleteOne was never executed (a Mongoose query runs when awaited) and the map stayed.
       if (sourceDataID)
         try {
           await this.assignSource(sourceDataID, insertedMap._id)
         }
         catch (error) {
           logger.error(error)
-          Map.deleteOne({ _id: insertedMap._id })
-          throw { error: "Error during source assignment" }
+          await Map.deleteOne({ _id: insertedMap._id })
+          throw { code: error.code || 400, error: "Error during source assignment" }
         }
       if (dataModelID)
         try {
@@ -1161,8 +1201,9 @@ module.exports = {
         }
         catch (error) {
           logger.error(error)
-          Map.deleteOne({ _id: insertedMap._id })
-          throw { error: "Error during schema assignment" }
+          await Map.deleteOne({ _id: insertedMap._id })
+          if (sourceDataID) await this.deAssignSource(sourceDataID, insertedMap._id)
+          throw { code: error.code || 400, error: "Error during schema assignment" }
         }
       return insertedMap
     }
@@ -1184,20 +1225,17 @@ module.exports = {
       map = mongoose.Types.ObjectId.isValid(mapRef)
         ? await Map.findOne({ _id: mapRef, user: (prefix?.split("/")[0] || "shared") })
         : await Map.findOne({ name, user: (prefix?.split("/")[0] || "shared") })
-      mapRef = map?._id
+      // see insertSource
+      if (!map)
+        throw { code: 404, message: "No mapper record found for mapRef" }
+      mapRef = map._id
     }
-    else
-      throw ({ error: "no map with this mapref found" })
-    logger.debug(mapRef)
-    logger.debug(await DataModel.findOne({
-      name,
-      user: (prefix?.split("/")[0] || "shared")
-    }))
-    logger.debug(await DataModel.findOne({ mapRef: mapRef?.toString() }))
-    if ((mapRef || !await DataModel.findOne({
-      name,
-      user: (prefix?.split("/")[0] || "shared")
-    })) && !await DataModel.findOne({ mapRef: mapRef?.toString() })) {
+    // without mapRef: a standalone data model, see insertSource
+    if (!mapRef && await DataModel.exists({ name, user: (prefix?.split("/")[0] || "shared") }))
+      throw { code: 400, message: "BAD REQUEST.\na data model with this name already exists" }
+    if (mapRef && await DataModel.exists({ mapRef: mapRef.toString() }))
+      throw { code: 400, message: "BAD REQUEST.\nthis mapper record has its data model already: modify it (PUT /dataModel)" }
+    {
       insertedDataModel = (await DataModel.insertMany([{ name: name, id: id, dataModel: dataModel, user: (prefix?.split("/")[0] || "shared"), mapRef: mapRef?.toString() }]))[0]
       if (mapRef) {
         //map.dataModelID = insertedDataModel._id.toString()
@@ -1213,10 +1251,10 @@ module.exports = {
     logger.debug(await DataModel.findOne({ name }))
     logger.debug(await DataModel.findOne({ mapRef: mapRef.toString() }))
     logger.debug(mapRef || !await DataModel.findOne({ name })) && !await DataModel.findOne({ mapRef: mapRef.toString() })*/
-    throw { "error": "a data model with this name or this mapRef already exists" }
   },//TODO replace with insertOne
 
-  async modifySource(name, id, source, path, mapRef, bucket, prefix) {
+  // The source of the mapper record mapRef, the one named name, or (recordId, its _id) that one, a standalone one too.
+  async modifySource(name, id, source, path, mapRef, bucket, prefix, recordId) {
     let insertedSource, map
     // Explicit guard: findOneAndReplace({ name, user }) below collapses to { user } when name
     // is undefined (Mongoose strips undefined from filters), replacing an ARBITRARY source.
@@ -1226,23 +1264,49 @@ module.exports = {
     if (!source)
       throw { error: "source is required" }
     if (path == "") path = undefined
+    const user = prefix?.split("/")[0] || "shared"
+    if (recordId && !mongoose.Types.ObjectId.isValid(recordId))
+      throw { code: 404, message: "NOT FOUND" }
     // See insertDataModel: resolve by _id when mapRef is a real ObjectId, so the link no
     // longer depends on map, source and dataModel sharing the same name.
-    if (mapRef) {
+    if (mapRef && !recordId) {
       map = mongoose.Types.ObjectId.isValid(mapRef)
-        ? (await Map.findOne({ _id: mapRef, user: prefix?.split("/")[0] || "shared" }))
-        : (await Map.findOne({ name, user: prefix?.split("/")[0] || "shared" }))
+        ? (await Map.findOne({ _id: mapRef, user }))
+        : (await Map.findOne({ name, user }))
       mapRef = map?._id?.toString()
     }
-    insertedSource = await Source.findOneAndReplace(mapRef ? { mapRef } : { name, user: prefix?.split("/")[0] || "shared" }, typeof source === 'string' ?
-      { name: name, id: id, sourceCSV: source, user: (prefix?.split("/")[0] || "shared"), mapRef: mapRef?.toString() } :
-      { name: name, id: id, source: source, path: path, user: (prefix?.split("/")[0] || "shared"), mapRef: mapRef?.toString() })
-    if (mapRef) {
+    const current = await Source.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
+    if (!current) {
+      // a mapper record without a source of its own (it uses a standalone one, or none): a new one, its own (the
+      // editor saves the source of a record with PUT when a source with that name exists)
+      if (map)
+        return await this.withUsers(await this.insertSource(name, id, source, path, mapRef, bucket, prefix), "source", "sourceDataID")
+      throw { code: 404, message: "NOT FOUND" }
+    }
+    if (!current.mapRef && name != current.name && await Source.exists({ name, user, _id: { $ne: current._id } }))
+      throw { code: 400, message: "BAD REQUEST.\na source with this name already exists" }
+    // the mapper records referencing it keep referencing it (the replace dropped isAlsoReferencedBy), its owner stays
+    const owner = recordId ? current.mapRef : (mapRef || current.mapRef)
+    const isAlsoReferencedBy = current.isAlsoReferencedBy
+    insertedSource = await Source.findOneAndReplace({ _id: current._id }, typeof source === 'string' ?
+      { name: name, id: id, sourceCSV: source, user, mapRef: owner?.toString(), isAlsoReferencedBy } :
+      { name: name, id: id, source: source, path: path, user, mapRef: owner?.toString(), isAlsoReferencedBy }, { returnDocument: "after" })
+    // the mapper that created it is linked to it again only if it does not use another source now
+    if (map && (!map.sourceDataID || map.sourceDataID == insertedSource._id.toString())) {
       //map.sourceDataID = insertedSource._id.toString()
       //map.sourceData = undefined
       await this.modifyMap(map.name, map._id, map.map, map.dataModel, map.status, map.description, undefined, undefined, insertedSource._id.toString(), undefined, undefined, map.dataModelIn, map.dataModelID, map.dataModelURL, map.config, map.sourceDataType, map.path, bucket, prefix)
     }
-    return insertedSource
+    return await this.withUsers(insertedSource, "source", "sourceDataID")
+  },
+
+  /* The record saved (the new content) with usedBy: the mapper records using it ({ _id, name }), the ones the change
+   * applies to. Logged when they are more than one: a shared source / data model changed for all of them. */
+  async withUsers(record, what, field) {
+    const usedBy = (await Map.find({ [field]: record._id.toString() }, { name: 1 }).lean()).map(map => ({ _id: map._id.toString(), name: map.name }))
+    if (usedBy.length > 1)
+      logger.warn(`The ${what} "${record.name}" (${record._id}) changed for ${usedBy.length} mapper records: ${usedBy.map(map => '"' + map.name + '"').join(", ")}`)
+    return { ...(record.toObject ? record.toObject() : record), usedBy }
   },
 
   async assignSource(id, mapRef) {
@@ -1250,14 +1314,14 @@ module.exports = {
     logger.debug(id, mapRef)
     if (!id || !mapRef)
       throw { error: "id or mapRef not specified" }
-    let source = await Source.findById(id)
+    let source = mongoose.Types.ObjectId.isValid(id) && await Source.findById(id)
     if (!source)
-      throw { error: "No source found" }
+      throw { code: 404, message: "No source found" }
     if (source.mapRef == mapRef.toString())
       return "Map already own this source"
     if (!source.isAlsoReferencedBy)
       source.isAlsoReferencedBy = [mapRef.toString()]
-    else
+    else if (!source.isAlsoReferencedBy.includes(mapRef.toString()))
       source.isAlsoReferencedBy.push(mapRef.toString())
     return await source.save()
   },
@@ -1281,14 +1345,14 @@ module.exports = {
     logger.debug(id, mapRef)
     if (!id || !mapRef)
       throw { error: "id or mapRef not specified" }
-    let schema = await DataModel.findById(id)
+    let schema = mongoose.Types.ObjectId.isValid(id) && await DataModel.findById(id)
     if (!schema)
-      throw { warning: "No schema found" }
+      throw { code: 404, message: "No schema found" }
     if (schema.mapRef == mapRef.toString())
       return "Map already own this schema"
     if (!schema.isAlsoReferencedBy)
       schema.isAlsoReferencedBy = [mapRef.toString()]
-    else
+    else if (!schema.isAlsoReferencedBy.includes(mapRef.toString()))
       schema.isAlsoReferencedBy.push(mapRef.toString())
     return await schema.save()
   },
@@ -1305,6 +1369,29 @@ module.exports = {
       return logger.warn("Primary ref map cannot lose schema possession")
     //return await DataModel.findOneAndReplace({ _id: id }, { $unset: { [mapRef]: 1 } })
     return await DataModel.findOneAndUpdate({ _id: id }, { $pull: { isAlsoReferencedBy: mapRef.toString() } })
+  },
+
+  /* The mapper record mapRef no longer uses this source / data model (it uses another one): it stops referencing it, and
+   * if it was its owner (mapRef) the record passes to another mapper record referencing it, or becomes standalone (kept
+   * when mapRef is deleted; deleted from the Sources / Schemas of the GUI). deAssign removes only a reference. */
+  async releaseSource(id, mapRef) {
+    return await this.release(Source, id, mapRef)
+  },
+
+  async releaseSchema(id, mapRef) {
+    return await this.release(DataModel, id, mapRef)
+  },
+
+  async release(Model, id, mapRef) {
+    if (!id || !mapRef || !mongoose.Types.ObjectId.isValid(id)) return
+    const record = await Model.findById(id)
+    if (!record) return logger.warn("release: no record " + id)
+    mapRef = mapRef.toString()
+    const others = (record.isAlsoReferencedBy || []).filter(ref => ref != mapRef)
+    if (record.mapRef == mapRef)
+      record.mapRef = others.shift()
+    record.isAlsoReferencedBy = others
+    return await record.save()
   },
 
   call: 0,
@@ -1391,6 +1478,15 @@ module.exports = {
       user: prefix?.split("/")[0] || "shared",
       path
     }
+    // an unknown map, or a source / schema that does not exist: 404, before writing anything (an unknown map was a
+    // TypeError on oldMap, after the copy on MinIO)
+    const current = await Map.findOne({ name, user: prefix?.split("/")[0] || "shared" }, { sourceDataID: 1, dataModelID: 1 })
+    if (!current)
+      throw { code: 404, message: "NOT FOUND" }
+    if (sourceDataID && sourceDataID != current.sourceDataID && !(mongoose.Types.ObjectId.isValid(sourceDataID) && await Source.exists({ _id: sourceDataID })))
+      throw { code: 404, message: "No source found" }
+    if (dataModelID && dataModelID != current.dataModelID && !(mongoose.Types.ObjectId.isValid(dataModelID) && await DataModel.exists({ _id: dataModelID })))
+      throw { code: 404, message: "No schema found" }
     if (common.isMinioWriterActive()) {
 
       let objectName = (
@@ -1410,14 +1506,26 @@ module.exports = {
     }
     let oldMap = await Map.findOneAndReplace({ name, user: prefix?.split("/")[0] || "shared" }, newMapper)
     logger.debug(oldMap)
-    if (oldMap.sourceDataID)
-      await this.deAssignSource(oldMap._id)
-    if (oldMap.dataModelID)
-      await this.deAssignSchema(oldMap._id)
+    // The map now uses another source / schema: it stops referencing the old one and references the new one (so
+    // deleting the owner of the new one passes it to this map instead of deleting it). These calls had the map id
+    // as the only argument, so they did nothing.
+    // Another source / schema, or none (data inline, url...): the old one is released, also as owner (it passes to
+    // another mapper record that uses it, or becomes standalone). The editor saves the source / schema before the
+    // record, with their ids: a record saved without them no longer uses them.
+    const mapRef = oldMap._id.toString()
+    if (oldMap.sourceDataID && oldMap.sourceDataID != sourceDataID)
+      await this.releaseSource(oldMap.sourceDataID, mapRef)
+    if (sourceDataID && oldMap.sourceDataID != sourceDataID)
+      await this.assignSource(sourceDataID, mapRef)
+    if (oldMap.dataModelID && oldMap.dataModelID != dataModelID)
+      await this.releaseSchema(oldMap.dataModelID, mapRef)
+    if (dataModelID && oldMap.dataModelID != dataModelID)
+      await this.assignSchema(dataModelID, mapRef)
     return oldMap
   },
 
-  async modifyDataModel(name, id, dataModel, mapRef, bucket, prefix) {
+  // see modifySource
+  async modifyDataModel(name, id, dataModel, mapRef, bucket, prefix, recordId) {
     let insertedDataModel, map
     // See modifySource: guards the findOneAndReplace({ name, user }) below.
     if (!name) throw { code: 400, message: "BAD REQUEST.\nname is required" }
@@ -1425,23 +1533,75 @@ module.exports = {
 
     if (!dataModel)
       throw { error: "schema is required" }
-    dataModel = this.dataModelClean(dataModel, {})
+    const received = dataModel
+    dataModel = this.dataModelClean(JSON.parse(JSON.stringify(dataModel)), {})
+    const user = prefix?.split("/")[0] || "shared"
+    if (recordId && !mongoose.Types.ObjectId.isValid(recordId))
+      throw { code: 404, message: "NOT FOUND" }
     // See insertDataModel: resolve by _id when mapRef is a real ObjectId, so the link no
     // longer depends on map, source and dataModel sharing the same name.
-    if (mapRef) {
+    if (mapRef && !recordId) {
       map = mongoose.Types.ObjectId.isValid(mapRef)
-        ? (await Map.findOne({ _id: mapRef, user: prefix?.split("/")[0] || "shared" }))
-        : (await Map.findOne({ name, user: prefix?.split("/")[0] || "shared" }))
+        ? (await Map.findOne({ _id: mapRef, user }))
+        : (await Map.findOne({ name, user }))
       mapRef = map?._id?.toString()
     }
-    insertedDataModel = await DataModel.findOneAndReplace(mapRef ? { mapRef } : { name, user: prefix?.split("/")[0] || "shared" },
-      { name: name, id: id, dataModel: dataModel, user: (prefix?.split("/")[0] || "shared"), mapRef: mapRef?.toString() })
-    if (mapRef) {
+    const current = await DataModel.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
+    if (!current) {
+      if (map)
+        return await this.withUsers(await this.insertDataModel(name, id, received, mapRef, bucket, prefix), "data model", "dataModelID")
+      throw { code: 404, message: "NOT FOUND" }
+    }
+    if (!current.mapRef && name != current.name && await DataModel.exists({ name, user, _id: { $ne: current._id } }))
+      throw { code: 400, message: "BAD REQUEST.\na data model with this name already exists" }
+    const owner = recordId ? current.mapRef : (mapRef || current.mapRef)
+    insertedDataModel = await DataModel.findOneAndReplace({ _id: current._id },
+      { name: name, id: id, dataModel: dataModel, user, mapRef: owner?.toString(), isAlsoReferencedBy: current.isAlsoReferencedBy }, { returnDocument: "after" })
+    // see modifySource
+    if (map && (!map.dataModelID || map.dataModelID == insertedDataModel._id.toString())) {
       map.dataModelID = insertedDataModel._id.toString()
       //map.dataModel = undefined
       await this.modifyMap(map.name, map._id, map.map, undefined, map.status, map.description, map.sourceData, map.sourceDataMinio, map.sourceDataID, map.sourceDataIn, map.sourceDataURL, undefined, insertedDataModel._id.toString(), undefined, map.config, map.sourceDataType, map.path, bucket, prefix)
     }
-    return insertedDataModel
+    return await this.withUsers(insertedDataModel, "data model", "dataModelID")
+  },
+
+  /* A mapper record uses the source / data model id (a standalone one, or of another mapper record), in place of what
+   * it used: its data inline, its url, its file are dropped (they would win over the id), the type of the source
+   * follows the source (CSV, Excel, JSON). The one it used is released (releaseSource). */
+  async useSource(mapRef, sourceDataID, prefix, bucket) {
+    const user = prefix?.split("/")[0] || "shared"
+    if (!mapRef || !sourceDataID) throw { code: 400, message: "BAD REQUEST.\nmapRef and sourceDataID are required" }
+    const map = mongoose.Types.ObjectId.isValid(mapRef) && await Map.findOne({ _id: mapRef, user })
+    if (!map) throw { code: 404, message: "No mapper record found" }
+    const source = mongoose.Types.ObjectId.isValid(sourceDataID) && await Source.findOne({ _id: sourceDataID, user })
+    if (!source) throw { code: 404, message: "No source found" }
+    const content = source.sourceCSV ?? source.source
+    const sourceDataType = typeof content == "string"
+      ? (excel.isExcelBase64(content) ? "excel" : "csv")
+      : (["json", "geojson"].includes(map.sourceDataType) ? map.sourceDataType : "json")
+    await this.modifyMap(map.name, map.id, map.map, map.dataModel, map.status, map.description, undefined, undefined, source._id.toString(), undefined, undefined,
+      map.dataModelIn, map.dataModelID, map.dataModelURL, map.config, sourceDataType, map.path, bucket, prefix)
+    // its own source, if it did not use it at that moment (the editor saves the record without sourceDataID before
+    // the source): released too
+    for (const own of await Source.find({ mapRef: map._id.toString(), _id: { $ne: source._id } }, { _id: 1 }))
+      await this.releaseSource(own._id, map._id)
+    return await Map.findById(map._id)
+  },
+
+  async useDataModel(mapRef, dataModelID, prefix, bucket) {
+    const user = prefix?.split("/")[0] || "shared"
+    if (!mapRef || !dataModelID) throw { code: 400, message: "BAD REQUEST.\nmapRef and dataModelID are required" }
+    const map = mongoose.Types.ObjectId.isValid(mapRef) && await Map.findOne({ _id: mapRef, user })
+    if (!map) throw { code: 404, message: "No mapper record found" }
+    const dataModel = mongoose.Types.ObjectId.isValid(dataModelID) && await DataModel.findOne({ _id: dataModelID, user })
+    if (!dataModel) throw { code: 404, message: "No schema found" }
+    await this.modifyMap(map.name, map.id, map.map, undefined, map.status, map.description, map.sourceData, map.sourceDataMinio, map.sourceDataID, map.sourceDataIn, map.sourceDataURL,
+      undefined, dataModel._id.toString(), undefined, map.config, map.sourceDataType, map.path, bucket, prefix)
+    // see useSource
+    for (const own of await DataModel.find({ mapRef: map._id.toString(), _id: { $ne: dataModel._id } }, { _id: 1 }))
+      await this.releaseSchema(own._id, map._id)
+    return await Map.findById(map._id)
   },
 
   async deleteSource(id, name, prefix) {
@@ -1451,8 +1611,11 @@ module.exports = {
     // Source, not DataModel: the mapRef check was reading the wrong collection.
     let source = await Source.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
     if (!source) throw { code: 404, message: "NOT FOUND" }
-    if (source.mapRef)
-      throw { code: 400, message: "BAD REQUEST.\nResource has a mapRef. Delete the mapper record who reference it before." }
+    // blocked while a mapper uses it (its sourceDataID), not because of mapRef: that is the mapper that created it, which
+    // may use another source now (and a source created with a mapper could never be deleted)
+    const users = await Map.find({ sourceDataID: source._id.toString() }, { name: 1 })
+    if (users.length)
+      throw { code: 400, message: "BAD REQUEST.\nThe source is used by the mapper records " + users.map(map => '"' + map.name + '"').join(", ") + ": delete them or change their source before." }
     return await Source.deleteOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
   },
 
@@ -1469,7 +1632,10 @@ module.exports = {
     let map = await Map.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
     if (!map) throw { code: 404, message: "NOT FOUND" }
     let mapRef = map._id
-    await minioWriter.deleteObject(bucket, prefix.split("/")[0] + "/private generic data/" + map.name + ".json")
+    // the copy of the map on MinIO, only with the MinIO writer (as insertMap / modifyMap): without it minioWriter is
+    // null and every delete answered 400 "Cannot read properties of null (reading 'deleteObject')"
+    if (common.isMinioWriterActive() && minioWriter)
+      await minioWriter.deleteObject(bucket, (prefix || "shared").split("/")[0] + "/private generic data/" + map.name + ".json")
     if (map?.sourceDataID)
       await this.deAssignSource(map.sourceDataID, map._id)
     if (map?.dataModelID)
@@ -1511,8 +1677,10 @@ module.exports = {
     if (!id && !name) throw { code: 400, message: "BAD REQUEST.\nid or name is required" }
     let dataModel = await DataModel.findOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
     if (!dataModel) throw { code: 404, message: "NOT FOUND" }
-    if (dataModel.mapRef)
-      throw { code: 400, message: "BAD REQUEST.\nResource has a mapRef. Delete the mapper record who reference it before." }
+    // see deleteSource
+    const users = await Map.find({ dataModelID: dataModel._id.toString() }, { name: 1 })
+    if (users.length)
+      throw { code: 400, message: "BAD REQUEST.\nThe schema is used by the mapper records " + users.map(map => '"' + map.name + '"').join(", ") + ": delete them or change their schema before." }
     return await DataModel.deleteOne(id ? { _id: id, user: (prefix?.split("/")[0] || "shared") } : { name, user: (prefix?.split("/")[0] || "shared") })
   },
 

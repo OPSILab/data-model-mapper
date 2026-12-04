@@ -66,6 +66,16 @@ export class PagesComponent implements OnInit, OnDestroy {
         icon: 'edit-outline',
         link: '/pages/dmm-editor',
       },
+      {
+        title: 'general.menu.sources',
+        icon: 'file-text-outline',
+        link: '/pages/resources/sources',
+      },
+      {
+        title: 'general.menu.schemas',
+        icon: 'layers-outline',
+        link: '/pages/resources/schemas',
+      },
     ];
 
     // if put on constructor it will doing twice when refresh a page.

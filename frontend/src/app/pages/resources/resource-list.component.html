@@ -1,0 +1,83 @@
+<ui-card>
+  <ui-card-header class="h3">{{ title | translate }}</ui-card-header>
+  <ui-card-body>
+    <p class="text-hint">{{ (kind === 'schema' ? 'general.resources.schemas_hint' : 'general.resources.sources_hint') | translate }}</p>
+    <div class="g-0 row mb-2">
+      <div class="col-6 col-md-6 text-left">
+        <button uiButton shape="rectangle" size="medium" status="success" (click)="createNew()">
+          <i class="material-icons">add</i>&nbsp;{{ (kind === 'schema' ? 'general.resources.new_schema' : 'general.resources.new_source') | translate }}
+        </button>
+        &nbsp;
+        <button uiButton shape="rectangle" size="medium" status="info" (click)="load()" [disabled]="loading" [uiSpinner]="loading">
+          <i class="material-icons">refresh</i>&nbsp;refresh
+        </button>
+      </div>
+      <div class="col-6 col-md-6 text-right">
+        <button uiButton ghost shape="rectangle" size="small" (click)="resetFilters()">
+          <i class="material-icons">cancel</i>&nbsp;{{ 'general.dmm.clear_filters' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ng-container *ngIf="viewMode === 'table'; else cardsView">
+      <angular2-smart-table [settings]="settings" [source]="table"></angular2-smart-table>
+      <ui-select [selected]="pageSize" (selectedChange)="onPageSizeChange($event)">
+        <ui-option *ngFor="let size of [5, 10, 20, 50]" [value]="size">{{ size }}</ui-option>
+      </ui-select>
+    </ng-container>
+
+    <ng-template #cardsView>
+      <div class="dmm-card-toolbar">
+        <input uiInput fieldSize="small" class="dmm-card-filter" type="search" [placeholder]="'general.view.filter' | translate"
+          [ngModel]="cards.filter" (ngModelChange)="cards.setFilter($event)" />
+        <span class="dmm-card-count">{{ 'general.view.count' | translate: { count: cards.filtered.length } }}</span>
+        <ui-select size="small" [selected]="cards.pageSize" (selectedChange)="cards.setPageSize($event)">
+          <ui-option *ngFor="let size of [6, 12, 24, 48]" [value]="size">{{ size }}</ui-option>
+        </ui-select>
+      </div>
+      <div class="dmm-card-grid">
+        <ui-card *ngFor="let resource of cards.visible; trackBy: trackById">
+          <ui-card-header>
+            <span class="dmm-card-title">{{ resource.name }}</span>
+            <span>
+              <span class="dmm-badge" *ngIf="!resource.record?.mapRef">{{ 'general.resources.standalone' | translate }}</span>
+              <span class="dmm-badge ml-1">{{ formatLabel(resource) }}</span>
+            </span>
+          </ui-card-header>
+          <ui-card-body>
+            <div class="text-hint">{{ formatSize(resource.size) }}</div>
+            <div class="dmm-card-label">{{ 'general.resources.used_by' | translate }}</div>
+            <resource-users [users]="resource.users" (open)="openMapper($event)"></resource-users>
+          </ui-card-body>
+          <ui-card-footer>
+            <button uiButton ghost status="primary" size="small" (click)="view(resource)">
+              <ui-icon icon="eye-outline"></ui-icon>&nbsp;{{ 'general.resources.details' | translate }}
+            </button>
+            <button uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
+              [uiTooltip]="(resource.users.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
+              <ui-icon icon="trash"></ui-icon>
+            </button>
+          </ui-card-footer>
+        </ui-card>
+      </div>
+      <p *ngIf="!loading && !cards.filtered.length" class="dmm-card-empty">{{ 'general.view.empty' | translate }}</p>
+      <ui-pager [page]="cards.page" [pages]="cards.pages" (pageChange)="cards.go($event)"></ui-pager>
+    </ng-template>
+  </ui-card-body>
+</ui-card>
+
+<ng-template #confirmDelete let-data let-ref="dialogRef">
+  <ui-card class="dmm-confirm">
+    <ui-card-header class="d-flex justify-content-between">
+      <h5>{{ (data.resource.kind === 'schema' ? 'general.resources.delete_schema' : 'general.resources.delete_source') | translate: { name: data.resource.name } }}</h5>
+      <button uiButton ghost shape="rectangle" size="tiny" (click)="ref.close()">
+        <i class="material-icons">close</i>
+      </button>
+    </ui-card-header>
+    <ui-card-body class="p-5 text-center">{{ 'general.resources.delete_message' | translate: { name: data.resource.name } }}</ui-card-body>
+    <ui-card-footer class="d-flex justify-content-center">
+      <button uiButton status="danger" size="small" (click)="data.callback()">{{ 'general.editor.delete' | translate }}</button>
+      <button uiButton class="ml-2" ghost shape="rectangle" status="primary" (click)="ref.close()">{{ 'general.cancel' | translate }}</button>
+    </ui-card-footer>
+  </ui-card>
+</ng-template>

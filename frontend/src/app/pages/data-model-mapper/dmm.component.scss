@@ -66,3 +66,9 @@ code {
 .mock-count {
   width: 80px;
 }
+
+// Excel source: the URL field takes the free space of the row
+.excel-source .excel-url {
+  flex: 1 1 18rem;
+  max-width: 36rem;
+}

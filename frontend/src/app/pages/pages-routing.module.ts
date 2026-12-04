@@ -39,6 +39,11 @@ const routes: Routes = [
         canActivate: [AuthGuard],
       },
       {
+        path: 'resources',
+        loadChildren: () => import('./resources/resources.module').then((m) => m.ResourcesModule),
+        canActivate: [AuthGuard],
+      },
+      {
         path: 'landing',
         loadChildren: () => import('./landing/landing.module').then((m) => m.LandingModule),
         canActivate: [AuthGuard],

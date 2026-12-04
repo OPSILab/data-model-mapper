@@ -176,10 +176,12 @@ In order to use data model mapper as server mode, you must set the mode in confi
 
 You can send a request at <host-url>:<port>/api/map with these parameters in body :
 
-* **``sourceDataType``**: the type of the source data to convert.
+* **``sourceDataType``**: the type of the source data to convert: `csv`, `json`, `geojson`, `xlsx` / `xls` / `excel` (an Excel file, see [Source Input File](#41-source-input-file)), the SDMX ones (`sdmx-xml`, `sdmx-csv`, `sdmx-tsv`).
 * **``sourceDataIn``**: the path of the source data to convert. Has priority over **``sourceData``**, **``sourceDataID``**, and **``sourceDataURL``**.
 * **``sourceDataURL``**: the URL of the source data to convert. Has priority over **``sourceData``** and **``sourceDataID``**.
 * **``sourceDataID``**: the Mongo document ID of the source data to convert. Has priority over **``sourceData``**.
+
+  Sources and data models are saved with `POST /api/source` and `POST /api/dataModel`: with `mapRef` they belong to that mapper record (deleted with it, one per record), without it they are **standalone** (versions, a source for several records: their name is unique, they are kept when the records using them are deleted). `PUT /api/source` and `PUT /api/dataModel` modify the one of `mapRef`, or by `_id` any one: they answer with the record saved and `usedBy`, the mapper records the change applies to (`[{ _id, name }]`), and log a warning when they are more than one. `PUT /api/map/source` `{ mapRef, sourceDataID }` and `PUT /api/map/dataModel` `{ mapRef, dataModelID }` make a mapper record use one (in place of its data inline, url, file). A mapper record that uses another source / data model, or none (`PUT /api/map` with another `sourceDataID` / `dataModelID` or without), releases what it used: it passes to another record using it, or becomes standalone. A source / data model is deleted (`DELETE`) only when no mapper record uses it.
 * **``sourceData``**: the source data to convert, if no sourceDataIn, no sourceDataID and no sourceDataURL are specified in their field.
 * **``mapPathIn``**: the path of the mapping file. Has priority over **``mapData``** and **``mapDataID``**.
 * **``mapDataID``**: the Mongo document ID of the mapping file. Has priority over **``mapData``**.
@@ -337,13 +339,26 @@ This section describes, with examples, how to compile the JSON Map file, whose p
 
 ## 4.1 Source Input File
 
-> **`IMPORTANT`** The source file must be **`CSV`**, **`Json`** or **`GeoJson`** and **MUST BE** in **`UTF8`** encoding. If the source file has another encoding (e.g. ANSI), please first convert it to UTF8 encoding (e.g. by using conversion with NotePad++).
+> **`IMPORTANT`** The source file must be **`CSV`**, **`Json`**, **`GeoJson`** or **`Excel`** (.xlsx, .xls), and the text ones **MUST BE** in **`UTF8`** encoding. If the source file has another encoding (e.g. ANSI), please first convert it to UTF8 encoding (e.g. by using conversion with NotePad++).
 
 Depending on input source type, the tool behaves accordingly:
 * **CSV**
     The tool extracts the columns from the first row, and for each next row creates an intermediate data object (JSON), where each key-value field will have the CSV column as key and the specific CSV row value as value. In this way, every intermediate object coming from a CSV row will be mapped in a NGSI entity.
 
     **`IMPORTANT`** If the value is an array it should be wrapped with []. There is also the possibility to put objects inside array.
+
+* **Excel** (`sourceDataType` `xlsx`, `xls` or `excel`, or a file / url with one of those extensions)
+    Treated as a CSV: the first row of the sheet gives the names of the columns, every other row becomes an intermediate object `{ column: value }`, mapped the same way. The sheet is chosen in the map with the key **`_sheet_name_from_excel`** (exact name, else ignoring case and spaces at the ends; the first sheet without it); it is not a field of the output. A sheet that does not exist is a 400 listing the sheets of the file.
+
+    ```
+    { "name": "Nome", "population": "Abitanti", "_sheet_name_from_excel": "Foglio 1" }
+    ```
+
+    The values keep the type of the cell (numbers, booleans, text); the dates become ISO 8601 strings in UTC (Excel dates have no time zone: 31/01/2024 is `2024-01-31T00:00:00.000Z`); formulas give the value computed when the file was saved; empty cells are fields not there, empty rows are skipped. A column whose name has a dot (`n. civico`) is that column, not a nested path. In the body of a request the file goes in `sourceData` as base64 (also as a `data:` URL); `sourceDataURL`, `sourceDataID` (a source saved with POST /source, its content in base64) and `sourceDataIn` work as for the other types. A CSV sent as Excel is a 400.
+
+    `POST /api/excel/preview` gives, for the GUI, the sheets of a file, the columns and the first rows of one of them: body `{ sourceData | sourceDataURL | sourceDataID, sheet, rows }`, answer `{ sheets, sheet, columns, rows, total }`.
+
+    **`NOTE`** The library is SheetJS: use the version of its CDN (`npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`); the 0.18.5 of the npm registry has known vulnerabilities (CVE-2023-30533, CVE-2024-22363), relevant now that the files come from the users.
 
 * **JSON**
         The input file (unless it contains just one object) must be already in the "intermediate" form, that is a **JSON Array**, where each object contains key-value fields to be mapped directly to a NGSI entity.

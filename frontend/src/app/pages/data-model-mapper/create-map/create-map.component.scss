@@ -48,3 +48,18 @@
     margin-left: 1rem;
   }
 }
+
+// the source / schema of this record is used by other records too
+.shared-warning {
+  border-left: 4px solid var(--color-warning-500);
+  background: var(--background-basic-color-2);
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  font-weight: normal;
+  font-size: 0.9rem;
+
+  ui-checkbox {
+    display: block;
+    margin-top: 0.4rem;
+  }
+}

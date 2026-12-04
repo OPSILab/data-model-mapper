@@ -1,0 +1,156 @@
+<ui-card>
+  <ui-card-header class="d-flex justify-content-between align-items-center">
+    <h5 class="m-0">
+      @if (create) {
+        {{ (kind === 'schema' ? 'general.resources.new_schema' : 'general.resources.new_source') | translate }}
+      } @else {
+        {{ resource.name }}
+        <span class="dmm-badge ml-2">{{ resource.format === 'schema' ? 'JSON Schema' : resource.format === 'excel' ? 'Excel' : (resource.format | uppercase) }}</span>
+        <span class="dmm-badge ml-1" *ngIf="!resource.record.mapRef">{{ 'general.resources.standalone' | translate }}</span>
+      }
+    </h5>
+    <button uiButton ghost shape="rectangle" size="tiny" (click)="close()" [attr.aria-label]="'general.close' | translate">
+      <i class="material-icons">close</i>
+    </button>
+  </ui-card-header>
+
+  <ui-card-body>
+    <!-- create: name, format (sources), the mapper record that will use it -->
+    <div class="resource-form" *ngIf="create">
+      <div>
+        <div class="dmm-card-label">{{ 'general.resources.name' | translate }}</div>
+        <input uiInput fieldSize="small" [(ngModel)]="name" />
+      </div>
+      <div *ngIf="kind === 'source'">
+        <div class="dmm-card-label">{{ 'general.resources.format' | translate }}</div>
+        <ui-select size="small" [selected]="format" (selectedChange)="format = $event">
+          <ui-option value="json">JSON</ui-option>
+          <ui-option value="csv">CSV</ui-option>
+          <ui-option value="excel">Excel</ui-option>
+        </ui-select>
+      </div>
+      <div>
+        <div class="dmm-card-label">{{ 'general.resources.use_in' | translate }}</div>
+        <ui-select size="small" [selected]="mapId" (selectedChange)="mapId = $event">
+          <ui-option value="">{{ 'general.resources.no_mapper' | translate }}</ui-option>
+          <ui-option *ngFor="let map of sortedMaps" [value]="map._id">{{ map.name }}</ui-option>
+        </ui-select>
+      </div>
+    </div>
+
+    <div class="resource-meta" *ngIf="!create">
+      <div>
+        <div class="dmm-card-label">{{ 'general.resources.size' | translate }}</div>
+        {{ formatSize(resource.size) }}
+      </div>
+      <div>
+        <div class="dmm-card-label">{{ 'general.resources.created_by' | translate }}</div>
+        @if (resource.creator) {
+          <button type="button" class="dmm-chip" (click)="openMapper({ id: resource.creator.id, name: resource.creator.name, creator: true })">
+            <ui-icon icon="external-link-outline"></ui-icon>{{ resource.creator.name }}
+          </button>
+        } @else {
+          <span class="text-hint">{{ 'general.resources.standalone_hint' | translate }}</span>
+        }
+      </div>
+      <div>
+        <div class="dmm-card-label">{{ 'general.resources.used_by' | translate }}</div>
+        <resource-users [users]="resource.users" (open)="openMapper($event)"></resource-users>
+      </div>
+    </div>
+
+    <!-- shared: saving changes it for all of them -->
+    <div class="resource-warning" *ngIf="!create && resource.users.length > 1">
+      {{ 'general.resources.shared_warning' | translate: { count: resource.users.length, names: usersNames() } }}
+    </div>
+
+    <!-- JSON source or JSON Schema (always there, hidden for CSV / Excel) -->
+    <div #jsonEditor class="resource-editor" [hidden]="!usesJsonEditor"></div>
+
+    <!-- CSV -->
+    <textarea *ngIf="currentFormat === 'csv'" class="resource-csv" uiInput spellcheck="false" [(ngModel)]="csvText"
+      (ngModelChange)="dirty = true"></textarea>
+
+    <!-- Excel: the first rows of a sheet; the file can be replaced (or chosen, for a new one) -->
+    <ng-container *ngIf="currentFormat === 'excel'">
+      <div class="excel-toolbar">
+        <ui-select size="small" *ngIf="excel?.sheets?.length" [selected]="excelSheet" (selectedChange)="loadExcel($event)"
+          [placeholder]="'general.excel.sheet' | translate">
+          <ui-option *ngFor="let sheet of excel.sheets" [value]="sheet">{{ sheet }}</ui-option>
+        </ui-select>
+        <span class="text-hint" *ngIf="excel">{{ 'general.excel.rows_of' | translate: { shown: excel.rows.length, total: excel.total } }}</span>
+        <span class="flex-grow-1"></span>
+        <i *ngIf="excelReplacement" class="text-hint">{{ excelReplacement.name }}</i>
+        <button uiButton size="small" status="primary" appearance="outline" (click)="pickExcelFile()" [uiSpinner]="excelLoading">
+          <ui-icon icon="upload-outline"></ui-icon>&nbsp;{{ (create ? 'general.excel.upload' : 'general.excel.replace') | translate }}
+        </button>
+        <input #excelFile type="file" hidden accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+          (change)="excelFileChosen($event)" />
+      </div>
+      <div class="excel-table" *ngIf="excel">
+        <table class="table table-bordered table-sm">
+          <thead>
+            <tr><th *ngFor="let column of excel.columns">{{ column }}</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of excel.rows">
+              <td *ngFor="let column of excel.columns">{{ cellText(row[column]) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    <!-- a new version: a standalone copy with this content, for a mapper record or for none -->
+    <div class="resource-version" *ngIf="!create && versionOpen">
+      <p class="text-hint mb-2">{{ 'general.resources.version_hint' | translate }}</p>
+      <div class="resource-form mb-0">
+        <div>
+          <div class="dmm-card-label">{{ 'general.resources.name' | translate }}</div>
+          <input uiInput fieldSize="small" [(ngModel)]="versionName" />
+        </div>
+        <div>
+          <div class="dmm-card-label">{{ 'general.resources.use_in' | translate }}</div>
+          <ui-select size="small" [selected]="mapId" (selectedChange)="mapId = $event">
+            <ui-option value="">{{ 'general.resources.no_mapper' | translate }}</ui-option>
+            <ui-option *ngFor="let map of sortedMaps" [value]="map._id">{{ map.name }}</ui-option>
+          </ui-select>
+        </div>
+        <div>
+          <button uiButton status="primary" size="small" (click)="saveNew(versionName.trim(), mapId)"
+            [disabled]="saving || !versionName.trim()" [uiSpinner]="saving">
+            <ui-icon icon="copy-outline"></ui-icon>&nbsp;{{ 'general.resources.create_version' | translate }}
+          </button>
+          <button uiButton ghost size="small" class="ml-1" (click)="versionOpen = false">{{ 'general.cancel' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </ui-card-body>
+
+  <ui-card-footer class="d-flex justify-content-between align-items-center">
+    <div>
+      @if (!create) {
+        @if (!confirmingDelete) {
+          <button uiButton ghost status="danger" size="small" (click)="confirmingDelete = true" [disabled]="resource.users.length"
+            [uiTooltip]="(resource.users.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
+            <ui-icon icon="trash"></ui-icon>&nbsp;{{ 'general.editor.delete' | translate }}
+          </button>
+        } @else {
+          <span class="mr-2">{{ 'general.resources.delete_message' | translate: { name: resource.name } }}</span>
+          <button uiButton status="danger" size="small" (click)="remove()">{{ 'general.editor.delete' | translate }}</button>
+          <button uiButton ghost size="small" class="ml-1" (click)="confirmingDelete = false">{{ 'general.cancel' | translate }}</button>
+        }
+      }
+    </div>
+    <div>
+      <button *ngIf="!create && !versionOpen" uiButton appearance="outline" status="primary" size="small" class="mr-1"
+        (click)="versionOpen = true" [uiTooltip]="'general.resources.version_hint' | translate">
+        <ui-icon icon="copy-outline"></ui-icon>&nbsp;{{ 'general.resources.save_version' | translate }}
+      </button>
+      <button uiButton status="primary" size="small" (click)="save()" [disabled]="!canSave" [uiSpinner]="saving">
+        <ui-icon icon="save-outline"></ui-icon>&nbsp;{{ (create ? 'general.resources.create' : 'general.save') | translate }}
+      </button>
+      <button uiButton ghost status="primary" size="small" class="ml-1" (click)="close()">{{ 'general.close' | translate }}</button>
+    </div>
+  </ui-card-footer>
+</ui-card>

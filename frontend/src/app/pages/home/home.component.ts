@@ -13,6 +13,8 @@ import { ActionsComponent } from './actions/actions.component';
 import { DetailsComponent } from './details/details.component';
 import { StatusComponent } from './status/status.component';
 import { TestDmmEditorComponent } from './testDmmEditor/testDmmEditor.component';
+import { ViewMode, ViewModeService } from '../../services/view-mode.service';
+import { CardList } from '../shared/card-list';
 //import { DOCUMENT } from '@angular/common';
 
 @Component({
@@ -49,6 +51,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   test: any;
   currentTheme: any;
   card = true
+  viewMode: ViewMode = 'table';
+  // the cards view: filtered on name and description, sorted by name
+  cards = new CardList<any>((record) => `${record.name || ''} ${record.description || ''}`, (record) => record.name);
 
   constructor(
     private router: Router,
@@ -58,6 +63,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private configService: ConfigService,
     private dialogService: UiDialogService,
     private themeService: ThemeService,
+    private viewModeService: ViewModeService,
     public route: ActivatedRoute //@Inject(DOCUMENT) public document: Document,
   ) {
     //this.themeService.changeTheme('default');
@@ -75,6 +81,11 @@ export class HomeComponent implements OnInit, OnDestroy {
       '/' +
       this.systemConfig.editorSchemaName;
     this.loading = true;
+    // here, not in ngOnInit: that runs again at every refresh
+    this.viewModeService
+      .onChange()
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((mode) => (this.viewMode = mode));
   }
 
   automated() {
@@ -98,6 +109,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     try {
       this.mapRecords = await this.dmmService.getMaps();
       void this.source.load(this.mapRecords);
+      this.cards.load(this.mapRecords);
     } catch (error) {
       console.error(error);
       if (error.status == 0 || error.error.status == 0) {
@@ -111,6 +123,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     console.log('source paging set to 1, 5');
     this.themeService
       .onThemeChange()
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((themeName) => {
         console.log('Theme changed to:', themeName);
         this.currentTheme = themeName
@@ -218,5 +231,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   resetfilters(): void {
     this.source.reset();
+    this.cards.reset();
+  }
+
+  trackById(index: number, record: any): string {
+    return record?._id || index;
   }
 }

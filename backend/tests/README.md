@@ -49,6 +49,22 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
 - `staticTypes.test.js`: `static:<value>` with the type of its destination field (`src/mapHandler.js` `staticValue`):
   number / integer / boolean at top level, in nested objects and in typed arrays; a value not of that type is a type
   mismatch in the mapping report; strings unchanged.
+- `noSchema.test.js`: no schema mode (`config.noSchema`) with the map's `targetDataModel` "DataModelTemp" sent by the
+  GUI and no schema: the rows mapped (was a 400 that also stopped the mapper), several requests in a row.
+- `crud.test.js`: the CRUD of mapper records, sources and data models (`/map/register`, `/maps`, `/map`, `/source`,
+  `/sources/db`, `/dataModel`, `/dataModels`; POST, GET, PUT, DELETE): 400 without name / content / identifier, 404
+  for what does not exist (PUT and DELETE included), the config of the record as the client sent it (not the server
+  configuration merged by auth, with its secrets), a map saved with the `sourceDataID` / `dataModelID` of another map
+  references them, deleting a map deletes its source and data model or passes them to the map that references them;
+  a source / data model is deleted only when no mapper uses it (400 with their names otherwise); standalone sources /
+  data models (no mapRef): unique name, PUT by `_id`, used with `PUT /map/source` / `/map/dataModel`, released (to
+  another mapper or standalone) when a mapper switches to another one, kept when the mappers using them are deleted;
+  the answer of PUT with `usedBy`; the flow of the editor saving a new version only for its mapper.
+- `excel.test.js`: Excel sources (`src/utils/decoders/excel.js`, `src/parsers/excelParser.js`), .xlsx and .xls built
+  with SheetJS: base64 (also data: URL), url, file of the source folder, source saved in the database with a mapper
+  record whose map has the sheet; `_sheet_name_from_excel` (also ignoring case) not in the output nor in the schema of
+  no schema mode; types of the cells, dates in ISO (UTC), a column with a dot in its name; a sheet not in the file and a
+  file that is not Excel 400; `POST /excel/preview` (sheets, columns, first rows).
 - `helpers/`: `harness.js` (test database, mapper started from `dmmServer.js` in a temporary working folder, local
   Eurostat), `client.js` (Source-Connector client, map registration as `assets/register-light-maps.mjs`), `gui.js`.
 

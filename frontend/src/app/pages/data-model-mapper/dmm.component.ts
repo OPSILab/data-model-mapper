@@ -1,10 +1,11 @@
 import { AppConfig } from './../../model/appConfig';
-import { Component, OnInit, Inject, OnChanges, SimpleChanges, ChangeDetectionStrategy, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { DMMService } from './dmm.service';
+import { Component, OnInit, Inject, Optional, OnChanges, SimpleChanges, ChangeDetectionStrategy, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { DMMService, ExcelPreview } from './dmm.service';
 import { ThemeService, UiDialogService, UiToastConfig, UiToastService } from '../../ui';
 import * as _ from 'lodash';
 import JSONEditor from 'jsoneditor';
 import { DOCUMENT } from '@angular/common';
+import { TranslateService } from '@ngx-translate/core';
 import { DialogImportComponent } from './dialog-import/dialog-import.component';
 import { DialogDataMapComponent } from './dialog-dataMap/dialog-dataMap.component';
 import { CreateMapComponent } from './create-map/create-map.component';
@@ -15,6 +16,7 @@ import { ConfigService } from '../../services/config.service';
 import editor from './mapperEditor';
 import { DialogSchemaBuilderComponent } from './dialog-schema-builder/dialog-schema-builder.component';
 import { generateMock } from './schema-builder/mock-data';
+import { isExcelBase64, readAsBase64 } from '../shared/excel-file';
 
 let mapOptionsGl,
   mapGl = 'Set your mapping fields here'; //, mapperEditor
@@ -140,7 +142,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     public toastrService: UiToastService,
     public route: ActivatedRoute,
     public themeService: ThemeService,
-    public configService: ConfigService //public ref : any //public ref: UiDialogRef<any>,
+    public configService: ConfigService, //public ref : any //public ref: UiDialogRef<any>,
+    @Optional() private translateService?: TranslateService
   ) {
     this.config = configService.config as AppConfig;
   }
@@ -355,6 +358,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     },
 
     setSource: (source, limit) => {
+      // Excel: the file itself (base64), never a part of it; undefined when it comes from a URL
+      if (this.isExcel()) return this.excel.base64;
       console.debug({ sourceIsArray: Array.isArray(source), typeOfSource: (typeof source), limit, input: this.source.inputType, path: this.selectedPath })
       if ((Array.isArray(source) || typeof source == 'object') && limit && (this.source.inputType == 'json' || this.isSdmx())) {
         if (this.source.selectedPath && this.source.selectedPath != '.root$$$')
@@ -497,6 +502,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     return {
       unsaved,
       sources: this.source.sources,
+      // the mapper records: who else uses the source / schema of this record (the warning of the save dialog)
+      maps: this.maps,
       dataModels: this.schemas,
       save: save,
       path: this.selectedPath,
@@ -551,7 +558,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
             this.savedSchema = mapperRecord.saveSchema;
             this.source.savedSource = mapperRecord.saveSource;
             if (mapperRecord.saveSchema) {
-              const schemaSaved = await this.dmmService.getSchema(null, null, mapperRecord._id);
+              // the schema the record uses now (its own, or a new version only for it)
+              const schemaSaved = await this.dmmService.getSchema(mapperRecord.dataModelID || null, null, mapperRecord.dataModelID ? null : mapperRecord._id);
               this.schemas.push(o(schemaSaved));
               this.importedSchema = JSON.parse(this.schemaEditor.getText());
               //console.debug(schemaSaved)
@@ -559,7 +567,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
               this.dataModelURL = undefined;
             } else if (this.importedSchema) this.schemaEditor.update(this.importedSchema);
             if (mapperRecord.saveSource) {
-              const savedSource = await this.dmmService.getSource(null, null, mapperRecord._id);
+              // the source the record uses now (its own, or a new version only for it)
+              const savedSource = await this.dmmService.getSource(mapperRecord.sourceDataID || null, null, mapperRecord.sourceDataID ? null : mapperRecord._id);
               this.source.sources.push(o(savedSource));
               this.source.sourceBeforeChanges =
                 this.source.inputType == 'json' ? JSON.parse(this.source.sourceEditor.getText()) : this.source.csvSourceData;
@@ -567,7 +576,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
               console.debug(savedSource);
               this.source.selectedSource = savedSource._id;
               this.source.sourceDataURL = undefined;
-            } else if (this.source.sourceBeforeChanges) this.source.sourceEditor.update(this.source.sourceBeforeChanges);
+            } else if (this.source.sourceBeforeChanges && !this.isExcel()) this.source.sourceEditor.update(this.source.sourceBeforeChanges);
           }
         });
     } catch (error) {
@@ -607,14 +616,16 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
             if (!this.savedSchema) this.savedSchema = mapperRecord.saveSchema;
             if (!this.source.savedSource) this.source.savedSource = mapperRecord.saveSource;
             if (mapperRecord.saveSchema) {
-              const schemaSaved = await this.dmmService.getSchema(null, null, mapperRecord._id);
+              // the schema the record uses now (its own, or a new version only for it)
+              const schemaSaved = await this.dmmService.getSchema(mapperRecord.dataModelID || null, null, mapperRecord.dataModelID ? null : mapperRecord._id);
               this.schemas.push(o(schemaSaved));
               this.importedSchema = JSON.parse(this.schemaEditor.getText());
               this.selectedSchema = o(schemaSaved._id);
               this.dataModelURL = undefined;
             }
             if (mapperRecord.saveSource) {
-              const savedSource = await this.dmmService.getSource(null, null, mapperRecord._id);
+              // the source the record uses now (its own, or a new version only for it)
+              const savedSource = await this.dmmService.getSource(mapperRecord.sourceDataID || null, null, mapperRecord.sourceDataID ? null : mapperRecord._id);
               this.source.sources.push(o(savedSource));
               this.source.sourceBeforeChanges =
                 this.source.inputType == 'json' ? JSON.parse(this.source.sourceEditor.getText()) : this.source.csvSourceData;
@@ -872,13 +883,17 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     try {
       const m = JSON.parse(editor.mapperEditor.getText());
       m['targetDataModel'] = 'DataModelTemp';
-      let source = this.source.setSource(JSON.parse(this.source.sourceEditor.getText()), true);
+      // Excel: the test maps the rows of the preview (JSON): the sheet is not a field
+      if (this.isExcel()) delete m[this.excelSheetKey];
+      let source = this.isExcel()
+        ? JSON.parse(this.source.sourceEditor.getText())
+        : this.source.setSource(JSON.parse(this.source.sourceEditor.getText()), true);
       if (this.source.selectedPath == "features" && source.crs?.properties?.name?.includes("EPSG"))
         this.transformSettings.EPSG_code = parseInt(source.crs.properties.name.split(":").pop())
       console.debug(this.transformSettings.EPSG_code)
       if (source[this.source.selectedPath]) source = source[this.source.selectedPath];
       output = await this.dmmService.transform(
-        this.isSdmx() ? 'json' : this.source.inputType, // SDMX: the test maps the rows of the preview
+        this.isSdmx() || this.isExcel() ? 'json' : this.source.inputType, // SDMX, Excel: the test maps the rows of the preview
         this.minioObjName,
         this.bucket,
         this.etag,
@@ -933,6 +948,10 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       output = this.isSdmx()
         ? await this.dmmService.transform(this.source.inputType, undefined, undefined, undefined, { url: this.source.sourceDataURL }, m, this.schemaJson,
           this.sdmxConfig(), true, { decodeFrom: this.source.inputType })
+        : this.isExcel()
+        // Excel: the file (or its URL), read by the mapper with the sheet of the map
+        ? await this.dmmService.transform('excel', undefined, undefined, undefined, this.excel.base64 || { url: this.source.sourceDataURL }, m,
+          this.schemaJson, this.transformSettings, true)
         : await this.dmmService.transform(
           this.source.inputType,
           this.minioObjName,
@@ -1101,15 +1120,17 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
     const divJsonElement = document.getElementById('json-input');
     const divCSVElement = document.getElementById('csv-input');
     const divSdmxElement = document.getElementById('sdmx-input');
+    const divExcelElement = document.getElementById('excel-input');
 
     this.source.inputType = event;
     if (divSdmxElement) divSdmxElement.style.display = this.isSdmx(event) ? 'block' : 'none';
+    if (divExcelElement) divExcelElement.style.display = this.isExcel(event) ? 'block' : 'none';
 
     if (event === 'csv') {
       divCSVElement.style.display = 'block';
       divJsonElement.style.display = 'none';
-    } else if (event == 'json' || this.isSdmx(event)) {
-      // SDMX: the editor shows the first rows decoded by the mapper (Load preview)
+    } else if (event == 'json' || this.isSdmx(event) || this.isExcel(event)) {
+      // SDMX: the editor shows the first rows decoded by the mapper (Load preview); Excel: the first rows of the sheet
       divCSVElement.style.display = 'none';
       divJsonElement.style.display = 'block';
     } else {
@@ -1163,6 +1184,134 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       this.handleError(error, true, 'Error while reading the SDMX source');
     }
     this.sdmxLoading = false;
+  }
+
+  /* ---- Excel sources (.xlsx, .xls): read by the mapper, as CSV (the first row of the sheet gives the columns) ----
+   * The file, uploaded (base64) or by URL; the sheet goes in the map as "_sheet_name_from_excel". The editor of the
+   * source holds the first rows of the sheet (POST /excel/preview): the fields of the map and the source of the test
+   * (Preview, sent as JSON). The transform, the body and the saved source use the file (or the URL). */
+  readonly excelSheetKey = '_sheet_name_from_excel';
+  excelPreviewRows = 20;
+  excel: { name?: string; base64?: string; preview?: ExcelPreview; sheet?: string; url: string; loading: boolean } = { url: '', loading: false };
+
+  isExcel(type = this.source?.inputType): boolean {
+    return type === 'excel' || type === 'xlsx' || type === 'xls';
+  }
+
+  pickExcelFile(input: HTMLInputElement) {
+    input.click();
+  }
+
+  async excelFileChosen(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const base64 = await readAsBase64(file);
+      this.useExcelFile(base64, file.name);
+      this.source.sourceRef = file.name;
+      this.source.sourceRefFormat = 'file';
+      // a new source, not saved yet
+      this.source.sourceBeforeChanges = undefined;
+      await this.loadExcelPreview(this.excelSheetFromMap());
+    } catch (error) {
+      this.handleError(error, true, 'Error while reading the Excel file');
+    }
+  }
+
+  async loadExcelFromUrl() {
+    const url = (this.excel.url || '').trim();
+    if (!url) {
+      this.showToast('warning', 'URL missing', 'Set the URL of the Excel file', false);
+      return;
+    }
+    this.useExcelFile(undefined, undefined);
+    this.source.sourceDataURL = this.excel.url = url;
+    this.source.sourceRef = url;
+    this.source.sourceRefFormat = 'url';
+    this.source.sourceBeforeChanges = undefined;
+    await this.loadExcelPreview(this.excelSheetFromMap());
+  }
+
+  // the source is this file (or nothing, for a URL): no other source of the DB / MinIO / URL
+  private useExcelFile(base64: string, name: string) {
+    this.excel.base64 = base64;
+    this.excel.name = name;
+    this.excel.preview = undefined;
+    this.source.csvSourceData = base64;
+    this.source.sourceDataURL = undefined;
+    this.source.selectedSource = undefined;
+    this.minioObjName = this.bucket = this.etag = undefined;
+  }
+
+  excelSheetFromMap(): string {
+    try {
+      return JSON.parse(editor.mapperEditor?.getText() || '{}')?.[this.excelSheetKey];
+    } catch {
+      return undefined;
+    }
+  }
+
+  // the sheet in the map ("_sheet_name_from_excel"): the mapper reads that sheet
+  private setExcelSheetInMap(sheet: string) {
+    if (!editor.mapperEditor || !sheet) return;
+    try {
+      const map = JSON.parse(editor.mapperEditor.getText() || '{}');
+      if (map[this.excelSheetKey] === sheet) return;
+      map[this.excelSheetKey] = sheet;
+      editor.mapperEditor.update(map);
+      this.map = map;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async loadExcelPreview(sheet?: string) {
+    const body = this.excel.base64
+      ? { sourceData: this.excel.base64 }
+      : this.source.sourceDataURL
+        ? { sourceDataURL: this.source.sourceDataURL }
+        : undefined;
+    if (!body) {
+      this.showToast('warning', 'Excel file missing', 'Upload an Excel file or set its URL', false);
+      return;
+    }
+    this.excel.loading = true;
+    try {
+      const preview = await this.dmmService.excelPreview({ ...body, sheet, rows: Number(this.excelPreviewRows) || 20 });
+      this.excel.preview = preview;
+      this.excel.sheet = preview.sheet;
+      this.source.sourceJson = preview.rows.length ? preview.rows : [{ info: 'the sheet has no rows' }];
+      this.source.sourceEditor.update(this.source.sourceJson);
+      this.source.selectedPath = '';
+      this.source.onUpdatePathForDataMap('', true);
+      // the fields of the map: all the columns of the sheet (the first rows can miss the empty cells)
+      mapOptionsGl = preview.columns.length ? preview.columns : ['---no columns in the sheet---'];
+      this.setMapEditor(true);
+      this.setExcelSheetInMap(preview.sheet);
+      this.showToast('primary', this.translate('general.excel.loaded'), `${preview.sheet}: ${preview.total} rows`, false);
+    } catch (error) {
+      if (!error?.error?.message && typeof error?.error === 'string') error.error = { message: error.error };
+      this.handleError(error, true, 'Error while reading the Excel file');
+    }
+    this.excel.loading = false;
+  }
+
+  async excelSheetChanged(sheet: string) {
+    if (sheet && sheet !== this.excel.sheet) await this.loadExcelPreview(sheet);
+  }
+
+  // a mapper record with an Excel source: the file (saved in the record or in the DB) or its URL, and its sheet
+  private async loadExcelOfMap(mapSettings) {
+    const data = typeof mapSettings.sourceData === 'string' && isExcelBase64(mapSettings.sourceData) ? mapSettings.sourceData : undefined;
+    this.excel = { url: this.source.sourceDataURL || '', loading: false, base64: data?.replace(/^data:[^,]*;base64,/, '') };
+    this.source.csvSourceData = this.source.sourceBeforeChanges = this.excel.base64;
+    if (this.excel.base64 || this.source.sourceDataURL) await this.loadExcelPreview(this.excelSheetFromMap());
+  }
+
+  private translate(key: string): string {
+    return this.translateService ? (this.translateService.instant(key) as string) : key;
   }
 
   /* ---- guided editor of the output schema (dialog-schema-builder) ---- */
@@ -1601,6 +1750,10 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
           this.source.sourceBeforeChanges = o(mapSettings.sourceData);
           console.debug(this.source.sourceBeforeChanges);
         }
+      } else if (mapSettings.sourceDataURL && !mapSettings.sourceData && !this.source.emptySource && this.isExcel(mapSettings.sourceDataType)) {
+        // Excel by URL: read by the mapper (loadExcelOfMap)
+        this.source.sourceDataURL = mapSettings.sourceDataURL;
+        if (this.source.selectedSource) this.source.selectedSource = undefined;
       } else if (mapSettings.sourceDataURL && !mapSettings.sourceData && !this.source.emptySource && this.isSdmx(mapSettings.sourceDataType)) {
         // the whole dataset in the browser: no. The rows come from Load preview
         this.source.sourceDataURL = mapSettings.sourceDataURL;
@@ -1678,6 +1831,8 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       } else if (this.isSdmx(mapSettings.sourceDataType) && !this.source.emptySource) {
         this.source.sourceEditor.update(mapSettings.sourceData);
         if (Array.isArray(mapSettings.sourceData) && !mapSettings.sourceData[0]?.info) this.source.onUpdatePathForDataMap('', true);
+      } else if (this.isExcel(mapSettings.sourceDataType)) {
+        // after the map (its sheet): loadExcelOfMap below
       } else if (!this.source.emptySource) this.onUpdateInputType('');
 
       mapGl = this.map = mapSettings.map || mapSettings.mapData;
@@ -1697,6 +1852,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
       if (mapSettings.dataModel) this.schemaEditor.update(await this.dmmService.cleanSchema(mapSettings.dataModel));
       //this.loading = false
       //this.loaded = true
+      if (this.isExcel(mapSettings.sourceDataType) && !this.source.emptySource) await this.loadExcelOfMap(mapSettings);
     }
 
     this.showToast('primary', 'Map changed', '', false);

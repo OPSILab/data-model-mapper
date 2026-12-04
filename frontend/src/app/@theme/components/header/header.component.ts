@@ -8,6 +8,7 @@ import { UserClaims } from '../../../auth/model/oidc';
 import { ConfigService } from '../../../services/config.service';
 import { AppConfig } from '../../../model/appConfig';
 import { ThemeService, UiSidebarService } from '../../../ui';
+import { ViewMode, ViewModeService } from '../../../services/view-mode.service';
 
 @Component({
   standalone: false,
@@ -47,6 +48,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   currentTheme = 'dmm';
 
+  viewMode: ViewMode = 'table';
+
   loggedUserMenu = [
     { title: 'Profile', link: 'pages/account' },
     { title: 'Help', link: 'pages/account' },
@@ -64,6 +67,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private userService: OidcUserInformationService,
     private cdr: ChangeDetectorRef,
     private configService: ConfigService,
+    private viewModeService: ViewModeService,
   ) {
     this.config = this.configService.config as AppConfig;
     this.help = this.config.data_model_mapper.helpUrl || 'https://beopen-project.github.io/data-model-mapper/';
@@ -92,6 +96,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // only the picture of the user under 1200px (as before)
     this.onResize();
     window.addEventListener('resize', this.onResize);
+
+    this.viewModeService
+      .onChange()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((mode) => {
+        this.viewMode = mode;
+        this.cdr.markForCheck();
+      });
 
     this.themeService
       .onThemeChange()
@@ -125,6 +137,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   changeLang(event) {
     this.translateService.use(event);
+  }
+
+  setViewMode(mode: ViewMode): void {
+    this.viewModeService.set(mode);
   }
 
   changeTheme(themeName: string): void {

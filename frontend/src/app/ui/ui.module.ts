@@ -19,6 +19,7 @@ import {
   UiLayoutColumnComponent, UiLayoutComponent, UiLayoutFooterComponent, UiLayoutHeaderComponent, UiSidebarComponent,
 } from './layout/layout';
 import { UiDialogService } from './dialog/dialog';
+import { UiPagerComponent } from './pager/pager.component';
 
 /**
  * The components of the GUI (in-house, no UI library): cards, buttons, inputs, selects, checkboxes, tabs, tooltips,
@@ -55,6 +56,7 @@ const UI = [
   UiLayoutFooterComponent,
   UiLayoutColumnComponent,
   UiSidebarComponent,
+  UiPagerComponent,
 ];
 
 @NgModule({

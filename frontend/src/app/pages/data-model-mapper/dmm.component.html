@@ -69,7 +69,7 @@
       <div class="step-content">
         <div class="step-panel" [style.display]="steps[currentStep].label === 'Source' ? 'block' : 'none'"
           [attr.data-step]="0" [id]="'step-' + 0">
-          <p>To get started, select the type of input (CSV or JSON) and upload or paste your data, or an SDMX source by URL.</p>
+          <p>To get started, select the type of input (CSV, JSON or Excel) and upload or paste your data, or an SDMX source by URL.</p>
           <p *ngIf="source.sourceRef !== '' && source.sourceRefFormat === 'url'">
             URL:
             <a class="mb-3" href="{{ source.sourceRef }}" target="_blank">
@@ -86,6 +86,7 @@
               <ui-option value="sdmx-xml">SDMX-ML (URL)</ui-option>
               <ui-option value="sdmx-csv">SDMX-CSV (URL)</ui-option>
               <ui-option value="sdmx-tsv">TSV Eurostat (URL)</ui-option>
+              <ui-option value="excel">Excel (.xlsx, .xls)</ui-option>
             </ui-select>
           </div>
           <p *ngIf="!dialog" class="mt-3 mb-2">{{ 'general.dmm.mock_hint' | translate }}</p>
@@ -120,14 +121,43 @@
               <input uiInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="sdmxPreviewRows" />
             </div>
           </div>
+          <!-- Excel: a file uploaded or by URL, read by the mapper; the editor below shows the first rows of the sheet -->
+          <div class="mb-2" style="display: none" id="excel-input">
+            <p>{{ 'general.excel.hint' | translate }}</p>
+            <div class="d-flex flex-wrap align-items-center excel-source">
+              <button uiButton size="small" status="primary" class="mr-2" [disabled]="excel.loading" (click)="pickExcelFile(excelFileInput)">
+                {{ 'general.excel.upload' | translate }}
+                <i class="mx-1 fas fa-file-import fa-lg"></i>
+              </button>
+              <input #excelFileInput type="file" hidden
+                accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                (change)="excelFileChosen($event)" />
+              <i class="mr-3" *ngIf="excel.name">{{ excel.name }}</i>
+              <input uiInput fieldSize="small" class="excel-url mr-2" placeholder="https://.../file.xlsx" [(ngModel)]="excel.url" />
+              <button uiButton size="small" status="primary" appearance="outline" class="mr-2" [disabled]="excel.loading"
+                [uiSpinner]="excel.loading" (click)="loadExcelFromUrl()">
+                {{ 'general.excel.load_url' | translate }}
+                <i class="mx-1 material-icons">visibility</i>
+              </button>
+            </div>
+            <div class="mt-2 d-flex flex-wrap align-items-center" *ngIf="excel.preview">
+              <span class="mr-2">{{ 'general.excel.sheet' | translate }}</span>
+              <ui-select size="small" class="mr-3" [selected]="excel.sheet" (selectedChange)="excelSheetChanged($event)">
+                <ui-option *ngFor="let sheet of excel.preview.sheets" [value]="sheet">{{ sheet }}</ui-option>
+              </ui-select>
+              <span class="mr-2 text-hint">{{ 'general.excel.rows_of' | translate: { shown: excel.preview.rows.length, total: excel.preview.total } }}</span>
+              <input uiInput fieldSize="small" type="number" min="1" max="1000" class="mock-count" [(ngModel)]="excelPreviewRows"
+                (change)="loadExcelPreview(excel.sheet)" [title]="'general.dmm.sdmx_rows' | translate" />
+            </div>
+          </div>
           <div style="padding-top: 30px" *ngIf="!dialog"></div>
-          <p *ngIf="!dialog && !isSdmx()">Select a source file or upload your source file.</p>
+          <p *ngIf="!dialog && !isSdmx() && !isExcel()">Select a source file or upload your source file.</p>
           <!--
             <br><br><br>
             <div style="padding-top:10px"></div>
 -->
           <div class="mb-1" style="display: none" id="json-input">
-            <div class="mb-2" [hidden]="isSdmx()">
+            <div class="mb-2" [hidden]="isSdmx() || isExcel()">
               <br *ngIf="!dialog" /><br *ngIf="!dialog" />
               <ui-select id="selectSource" *ngIf="source.sourceFrom == 'minio'" placeholder="Select source file"
                 size="small" [(ngModel)]="source.selectedSource" (ngModelChange)="source.sourceChanged($event)">

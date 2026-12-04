@@ -16,6 +16,7 @@ router.post(encodeURI("/dereferenceSchema"), upload.none(), auth, controller.der
 router.post(encodeURI("/cleanSchema"), upload.none(), auth, controller.cleanSchema)
 router.post(encodeURI("/buildGeoJson"), upload.none(), auth, controller.buildGeoJson)
 router.post(encodeURI("/parse"), upload.none(), auth, controller.parse)
+router.post(encodeURI("/excel/preview"), upload.none(), auth, controller.excelPreview)
 
 router.get(encodeURI("/map"), auth, controller.getMap)
 router.get(encodeURI("/config"), auth, controller.getConfig)
@@ -41,7 +42,9 @@ router.get(encodeURI("/feedback"), auth, controller.feedback)
 
 router.put(encodeURI("/map"), upload.none(), auth, controller.modifyMap)
 router.put(encodeURI("/source"), upload.none(), auth, controller.modifySource)
-router.put(encodeURI("/dataModel"), upload.none(), auth, controller.modifyDataModel) 
+router.put(encodeURI("/dataModel"), upload.none(), auth, controller.modifyDataModel)
+router.put(encodeURI("/map/source"), upload.none(), auth, controller.useSource)
+router.put(encodeURI("/map/dataModel"), upload.none(), auth, controller.useDataModel)
 
 router.post(encodeURI("/minio/insertObject"),  upload.single('file'), auth, controller.minioInsertObject)
 

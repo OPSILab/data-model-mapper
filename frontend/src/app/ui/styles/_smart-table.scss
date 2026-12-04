@@ -70,9 +70,15 @@ angular2-smart-table .angular2-smart-filter input {
   }
 }
 
-// the sort arrow: the white triangle of before (angular2-smart-table draws a ▲ character)
+// the sort arrow: the white triangle of before. angular2-smart-table draws a ▲ / ▼ character in ::after with
+// `a.sort.asc:after` (its encapsulated styles, 3 classes): these selectors carry .asc / .desc too, to win over it
+// (without them the grey ▲ showed beside the white triangle).
 angular2-smart-table table tr.angular2-smart-titles th a.sort::before,
-angular2-smart-table table tr.angular2-smart-titles th a.sort::after {
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc::before,
+angular2-smart-table table tr.angular2-smart-titles th a.sort.desc::before,
+angular2-smart-table table tr.angular2-smart-titles th a.sort::after,
+angular2-smart-table table tr.angular2-smart-titles th a.sort.asc::after,
+angular2-smart-table table tr.angular2-smart-titles th a.sort.desc::after {
   content: '';
   width: 0;
   height: 0;

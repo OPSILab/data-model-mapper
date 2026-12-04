@@ -19,7 +19,8 @@
     "minioBuckets": [],
     "alwaysPromptSaveSource": false,
     "alwaysPromptSaveSchema": false,
-    "helpUrl": "https://beopen-project.github.io/data-model-mapper/"
+    "helpUrl": "https://beopen-project.github.io/data-model-mapper/",
+    "defaultView": "table"
   },
   "i18n": {
     "locale": "en",

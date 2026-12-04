@@ -37,6 +37,26 @@
     border:none;
   }
 
+  .view-switch {
+    display: inline-flex;
+
+    button {
+      padding: 0.3rem 0.5rem;
+      line-height: 1;
+    }
+
+    button + button {
+      margin-left: 2px;
+    }
+
+    ui-icon {
+      font-size: 1.25rem;
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
   .header-container {
     display: flex;
     align-items: center;

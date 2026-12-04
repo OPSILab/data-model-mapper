@@ -331,9 +331,16 @@ label.switch {
 }
 
 /*Bootstrap table*/
+// the text of the tables with the colour of the theme (it was the dark grey of bootstrap: unreadable with Dark)
+.table {
+  color: var(--text-basic-color);
+}
+
+// --color-secondary-500 is defined by the DMM theme only: the others take their primary colour (the header was
+// white on nothing, invisible)
 .table .thead-light th {
   color: var(--color-basic-100);
-  background-color: var(--color-secondary-500);
+  background-color: var(--color-secondary-500, var(--color-primary-500));
   border-color: var(--color-basic-300);
 }
 
@@ -426,8 +433,8 @@ table.custom-table thead {
 }
 
 .gridTableHeaders {
-  background-color: var(--color-secondary-500);
-  border: 1px solid var(--color-secondary-500);
+  background-color: var(--color-secondary-500, var(--color-primary-500));
+  border: 1px solid var(--color-secondary-500, var(--color-primary-500));
   padding: 5px 5px 0;
   grid-area: gridTableHeaders;
   display: grid;

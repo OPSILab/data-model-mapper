@@ -57,6 +57,13 @@ function sendOutputWithCount(res, output) {
     res.send(output)
 }
 
+// The status of an error of the request (error.status / error.code 400-499, e.g. src/utils/decoders/excel.js): the
+// others stay 500
+function requestErrorStatus(error) {
+    const status = Number(error?.status || error?.code)
+    return Number.isInteger(status) && status >= 400 && status < 500 ? status : undefined
+}
+
 // Errors reach deleteSession as Error, string or plain object ({ error: "No map found" }): toString() of the last one
 // is "[object Object]", which is what GET /reportSync and the 500 body used to say.
 function errorText(error) {
@@ -100,6 +107,11 @@ function rememberEndedSession(id, config, error) {
     process.dmm?.stopped?.delete(id)
 }
 
+// The status of a CRUD error: its code when it is an HTTP status (404 unknown record, 400 missing name), 400 otherwise
+function crudStatus(error) {
+    return Number.isInteger(error?.code) && error.code >= 400 && error.code < 600 ? error.code : 400
+}
+
 module.exports = {
 
     // not routes: exposed for tests/unit/sessionsCleanup.test.js
@@ -138,6 +150,10 @@ module.exports = {
 
     parse: async (req, res) => {
         let responseSent = false
+        // answered already: by this handler, or by the mapping itself (utils/process.js answers some errors, e.g. a
+        // wrong targetDataModel, on res directly). Sending again threw ERR_HTTP_HEADERS_SENT out of the handler, an
+        // unhandled rejection that stopped the whole mapper.
+        const answered = () => responseSent || res.headersSent
         logger.debug("Parse data")
         while (process.dataModelMapper?.lockMapping)
             await common.sleep(100, "parse waiting for lock")
@@ -152,7 +168,7 @@ module.exports = {
             if (message == "delete") {
                 logger.info("Deleting session ", id)
                 //this[id] = null
-                if (!req.query.streamMode && !responseSent) {
+                if (!req.query.streamMode && !answered()) {
                     try {
                         sendOutputWithCount(res, outputForResponse(res, req.body.config))
                     } catch (error) { // a throw here would end up swallowed upstream and leave the client hanging
@@ -173,8 +189,8 @@ module.exports = {
             else if (message.toString().startsWith("error")) {
                 logger.info("error")
                 delete this[id]
-                if (!responseSent) {
-                    res.status(500).send(message.toString().substring(5))
+                if (!answered()) {
+                    res.status(res.dmm?.errorStatus || 500).send(message.toString().substring(5))
                     responseSent = true
                 }
                 logger.info(message, " ", id)
@@ -182,14 +198,12 @@ module.exports = {
             else {
                 logger.info("Not recognized message for session ", id, ": ", message)
                 //this[id] = null
-                if (!responseSent) {
+                if (!answered()) {
                     sendOutputWithCount(res, outputForResponse(res, req.body.config).concat([message]))
                     responseSent = true
                 }
-                else {
-                    res.status(500).send(message)
-                    responseSent = true
-                }
+                else
+                    logger.error("Session ", id, ": message after the answer, not sent: ", message)
                 delete this[id]
                 //res.status(500).send(message)
                 logger.info(message, " ", id)
@@ -201,12 +215,12 @@ module.exports = {
             if (error.response) {
                 logger.error(error.response.data)
                 logger.error(error.request)
-                if (!req.query.streamMode && !responseSent) {
+                if (!req.query.streamMode && !answered()) {
                     res.status(error.response.status).send(error.response.data)
                     responseSent = true
                 }
             }
-            else if (!responseSent) {
+            else if (!answered()) {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
@@ -220,8 +234,11 @@ module.exports = {
                 utils.markSessionEnded(id)
                 process.dataModelMapper.map = undefined
                 process.dataModelMapper.resetConfig = undefined
-                if (error)
+                if (error) {
+                    // an error of the request (a sheet not in the Excel file, a file that is not Excel...): its status
+                    res.dmm.errorStatus = requestErrorStatus(error)
                     emitter.emit('message', "error" + errorText(error))
+                }
                 else
                     emitter.emit('message', "delete");
             }
@@ -233,13 +250,13 @@ module.exports = {
             res.dmm = { outputID: id }
             utils.markSessionActive(id)
             res.dmm.deleteSession = deleteSession
-            if (req.query.streamMode && !responseSent) {
+            if (req.query.streamMode && !answered()) {
                 res.send({ id })
                 responseSent = true
             }
             //res.send(id)
             let result = await service.parseData(sourceData, map, decodeOptions, dataModel, req.body.config, res, id)
-            if (process.dataModelMapper.setupError && !responseSent) {
+            if (process.dataModelMapper.setupError && !answered()) {
                 res.status(404).send(process.dataModelMapper.setupError + ".\nMaybe the files name you specified are not correct.")
                 responseSent = true
             }
@@ -255,12 +272,12 @@ module.exports = {
             if (error.response) {
                 logger.error(error.response.data)
                 logger.error(error.request)
-                if (!responseSent) {
+                if (!answered()) {
                     res.status(error.response.status).send(error.response.data)
                     responseSent = true
                 }
             }
-            else if (!responseSent) {
+            else if (!answered()) {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
@@ -494,6 +511,10 @@ module.exports = {
     mapData: async (req, res) => {
 
         let responseSent = false
+        // answered already: by this handler, or by the mapping itself (utils/process.js answers some errors, e.g. a
+        // wrong targetDataModel, on res directly). Sending again threw ERR_HTTP_HEADERS_SENT out of the handler, an
+        // unhandled rejection that stopped the whole mapper.
+        const answered = () => responseSent || res.headersSent
         while (process.dataModelMapper?.lockMapping)
             await common.sleep(100, "mapData waiting for lock")
 
@@ -508,7 +529,7 @@ module.exports = {
             if (message == "delete") {
                 logger.info("Deleting session ", id)
                 //this[id] = null
-                if (!req.query.streamMode && !responseSent) {
+                if (!req.query.streamMode && !answered()) {
                     try {
                         sendOutputWithCount(res, outputForResponse(res, req.body.config))
                     } catch (error) { // a throw here would end up swallowed upstream and leave the client hanging
@@ -529,8 +550,8 @@ module.exports = {
             else if (message.toString().startsWith("error")) {
                 logger.info("error")
                 delete this[id]
-                if (!responseSent) {
-                    res.status(500).send(message.toString().substring(5))
+                if (!answered()) {
+                    res.status(res.dmm?.errorStatus || 500).send(message.toString().substring(5))
                     responseSent = true
                 }
                 logger.info(message, " ", id)
@@ -538,14 +559,12 @@ module.exports = {
             else {
                 logger.info("Not recognized message for session ", id, ": ", message)
                 //this[id] = null
-                if (!responseSent) {
+                if (!answered()) {
                     sendOutputWithCount(res, outputForResponse(res, req.body.config))
                     responseSent = true
                 }
-                else {
-                    res.status(500).send(message)
-                    responseSent = true
-                }
+                else
+                    logger.error("Session ", id, ": message after the answer, not sent: ", message)
                 delete this[id]
                 logger.info(message, " ", id)
             }
@@ -556,12 +575,12 @@ module.exports = {
             if (error.response) {
                 logger.error(error.response.data)
                 logger.error(error.request)
-                if (!req.query.streamMode && !responseSent) { // was `if (responseSent)`: answered only when it could not
+                if (!req.query.streamMode && !answered()) { // was `if (responseSent)`: answered only when it could not
                     res.status(error.response.status).send(error.response.data)
                     responseSent = true
                 }
             }
-            else if (!responseSent) {
+            else if (!answered()) {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
@@ -575,8 +594,11 @@ module.exports = {
                 utils.markSessionEnded(id)
                 process.dataModelMapper.map = undefined
                 process.dataModelMapper.resetConfig = undefined
-                if (error)
+                if (error) {
+                    // an error of the request (a sheet not in the Excel file, a file that is not Excel...): its status
+                    res.dmm.errorStatus = requestErrorStatus(error)
                     emitter.emit('message', "error" + errorText(error))
+                }
                 else
                     emitter.emit('message', "delete");
             }
@@ -588,13 +610,13 @@ module.exports = {
             res.dmm = { outputID: id }
             utils.markSessionActive(id)
             res.dmm.deleteSession = deleteSession
-            if (req.query.streamMode && !responseSent) {
+            if (req.query.streamMode && !answered()) {
                 res.send({ id })
                 responseSent = true
             }
             //res.send(id)
             let result = await service.mapData(sourceData, map, decodeOptions, dataModel, req.body.config, res, id)
-            if (process.dataModelMapper.setupError && !responseSent) {
+            if (process.dataModelMapper.setupError && !answered()) {
                 res.status(404).send(process.dataModelMapper.setupError + ".\nMaybe the files name you specified are not correct.")
                 responseSent = true
             }
@@ -610,12 +632,12 @@ module.exports = {
             if (error.response) {
                 logger.error(error.response.data)
                 logger.error(error.request)
-                if (!responseSent) {
+                if (!answered()) {
                     res.status(error.response.status).send(error.response.data)
                     responseSent = true
                 }
             }
-            else if (!responseSent) {
+            else if (!answered()) {
                 res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
                 responseSent = true
             }
@@ -776,7 +798,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -790,13 +812,13 @@ module.exports = {
         try {
             res.send(await service.insertMap(req.body.name, req.body.id, req.body.map, req.body.dataModel, req.body.status, req.body.description,
                 req.body.sourceData, req.body.sourceDataMinio, req.body.sourceDataID, req.body.sourceDataIn, req.body.sourceDataURL, req.body.dataModelIn, req.body.dataModelID, req.body.dataModelURL,
-                req.body.config, req.body.sourceDataType, req.body.path, req.body.bucketName, req.body.prefix))
+                requestPayload(req).config, req.body.sourceDataType, req.body.path, req.body.bucketName, req.body.prefix))
             logger.info("Map inserted");
         }
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -812,7 +834,7 @@ module.exports = {
             logger.info("Model inserted");
         }
         catch (error) {
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
             logger.error(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
@@ -825,13 +847,13 @@ module.exports = {
 
         process.dataModelMapper.crud = "busy"
         try {
-            res.send(await service.modifySource(req.body.name, req.body.id, req.body.source, req.body.path, req.body.mapRef, req.body.bucketName, req.body.prefix))
+            res.send(await service.modifySource(req.body.name, req.body.id, req.body.source, req.body.path, req.body.mapRef, req.body.bucketName, req.body.prefix, req.body._id))
             logger.info("Source modified");
         }
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -849,7 +871,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -867,7 +889,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -885,7 +907,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -903,7 +925,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -917,13 +939,13 @@ module.exports = {
         try {
             res.send(await service.modifyMap(req.body.name, req.body.id, req.body.map, req.body.dataModel, req.body.status, req.body.description,
                 req.body.sourceData, req.body.sourceDataMinio, req.body.sourceDataID, req.body.sourceDataIn, req.body.sourceDataURL, req.body.dataModelIn, req.body.dataModelID, req.body.dataModelURL,
-                req.body.config, req.body.sourceDataType, req.body.path, req.body.bucketName, req.body.prefix))
+                requestPayload(req).config, req.body.sourceDataType, req.body.path, req.body.bucketName, req.body.prefix))
             logger.info("Map modified");
         }
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -935,13 +957,42 @@ module.exports = {
 
         process.dataModelMapper.crud = "busy"
         try {
-            res.send(await service.modifyDataModel(req.body.name, req.body.id, req.body.dataModel, req.body.mapRef, req.body.bucketName, req.body.prefix))
+            res.send(await service.modifyDataModel(req.body.name, req.body.id, req.body.dataModel, req.body.mapRef, req.body.bucketName, req.body.prefix, req.body._id))
             logger.info("Schema modified");
         }
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
+        }
+        process.dataModelMapper.crud =
+            process.dataModelMapper.resetConfig = undefined
+    },
+
+    // a mapper record uses a source / data model (standalone, or of another mapper record): PUT /map/source, /map/dataModel
+    useSource: async (req, res) => {
+        await waiting("crud")
+        process.dataModelMapper.crud = "busy"
+        try {
+            res.send(await service.useSource(req.body.mapRef, req.body.sourceDataID, req.body.prefix, req.body.bucketName))
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
+        }
+        process.dataModelMapper.crud =
+            process.dataModelMapper.resetConfig = undefined
+    },
+
+    useDataModel: async (req, res) => {
+        await waiting("crud")
+        process.dataModelMapper.crud = "busy"
+        try {
+            res.send(await service.useDataModel(req.body.mapRef, req.body.dataModelID, req.body.prefix, req.body.bucketName))
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -953,7 +1004,7 @@ module.exports = {
 
         process.dataModelMapper.crud = "busy"
         try { res.send(await service.deleteSource(id, name, req.body.prefix)) }
-        catch (error) { res.status(400).send(error.toString() == "[object Object]" ? error : error.toString()) }
+        catch (error) { res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString()) }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
     },
@@ -969,7 +1020,7 @@ module.exports = {
         catch (error) {
             logger.error(error)
 
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
@@ -984,10 +1035,21 @@ module.exports = {
             res.send(await service.deleteDataModel(id, name, req.body.prefix))
         }
         catch (error) {
-            res.status(400).send(error.toString() == "[object Object]" ? error : error.toString())
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
+    },
+
+    excelPreview: async (req, res) => {
+        const { sourceData, sourceDataURL, sourceDataID, sheet, rows } = req.body
+        try {
+            res.send(await service.excelPreview(sourceData, sourceDataURL, sourceDataID, sheet, rows))
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(requestErrorStatus(error) || crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
+        }
     },
 
     dereferenceSchema: async (req, res) => {

@@ -11,6 +11,18 @@
 
 <div class="header-container">
   <!-- <ui-icon icon="globe-outline"></ui-icon> -->
+  <!-- the lists (mapper records, sources, schemas) as a table or as cards in a grid: kept in this browser -->
+  <div class="view-switch" role="group" [attr.aria-label]="'general.view.label' | translate">
+    <button uiButton size="small" [appearance]="viewMode === 'table' ? 'filled' : 'ghost'" status="primary" (click)="setViewMode('table')"
+      [attr.aria-pressed]="viewMode === 'table'" [uiTooltip]="'general.view.table' | translate" uiTooltipPlacement="bottom">
+      <ui-icon icon="list-outline"></ui-icon>
+    </button>
+    <button uiButton size="small" [appearance]="viewMode === 'cards' ? 'filled' : 'ghost'" status="primary" (click)="setViewMode('cards')"
+      [attr.aria-pressed]="viewMode === 'cards'" [uiTooltip]="'general.view.cards' | translate" uiTooltipPlacement="bottom">
+      <ui-icon icon="grid-outline"></ui-icon>
+    </button>
+  </div>
+  &nbsp;&nbsp;&nbsp;&nbsp;
   <ui-select size="tiny" style="min-width: 250px;" placeholder="Theme" (selectedChange)="changeTheme($event)"
     [selected]="currentTheme" status="primary">
     <ui-option *ngFor="let theme of themes" [value]="theme.value"

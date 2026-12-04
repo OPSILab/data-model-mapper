@@ -32,10 +32,44 @@
         </button>
       </div>
     </div>
-    <angular2-smart-table [settings]="settings" [source]="source"> </angular2-smart-table>
-    <ui-select [(selected)]="pageSize" (selectedChange)="onPageSizeChange($event)">
-      <ui-option *ngFor="let size of [5, 7, 10, 20, 50]" [value]="size">{{ size }}</ui-option>
-    </ui-select>
+    <ng-container *ngIf="viewMode === 'table'; else cardsView">
+      <angular2-smart-table [settings]="settings" [source]="source"> </angular2-smart-table>
+      <ui-select [(selected)]="pageSize" (selectedChange)="onPageSizeChange($event)">
+        <ui-option *ngFor="let size of [5, 7, 10, 20, 50]" [value]="size">{{ size }}</ui-option>
+      </ui-select>
+    </ng-container>
+
+    <!-- the same records as cards in a grid (the view chosen in the header) -->
+    <ng-template #cardsView>
+      <div class="dmm-card-toolbar">
+        <input uiInput fieldSize="small" class="dmm-card-filter" type="search" [placeholder]="'general.view.filter' | translate"
+          [ngModel]="cards.filter" (ngModelChange)="cards.setFilter($event)" />
+        <span class="dmm-card-count">{{ 'general.view.count' | translate: { count: cards.filtered.length } }}</span>
+        <ui-select size="small" [selected]="cards.pageSize" (selectedChange)="cards.setPageSize($event)">
+          <ui-option *ngFor="let size of [6, 12, 24, 48]" [value]="size">{{ size }}</ui-option>
+        </ui-select>
+      </div>
+      <div class="dmm-card-grid">
+        <ui-card *ngFor="let record of cards.visible; trackBy: trackById">
+          <ui-card-header>
+            <span class="dmm-card-title">{{ record.name }}</span>
+            <span class="dmm-badge" [class.dmm-badge-success]="record.status === 'Completed'"
+              [class.dmm-badge-warning]="record.status !== 'Completed'">
+              {{ (record.status === 'Completed' ? 'general.view.completed' : 'general.view.under_development') | translate }}
+            </span>
+          </ui-card-header>
+          <ui-card-body>
+            <div class="dmm-card-description" [title]="record.description || ''">{{ record.description || '—' }}</div>
+            <span *ngIf="record.sourceDataType" class="dmm-badge">{{ record.sourceDataType }}</span>
+          </ui-card-body>
+          <ui-card-footer>
+            <actions [value]="record" (updateResult)="ngOnInit()"></actions>
+          </ui-card-footer>
+        </ui-card>
+      </div>
+      <p *ngIf="!cards.filtered.length" class="dmm-card-empty">{{ 'general.view.empty' | translate }}</p>
+      <ui-pager [page]="cards.page" [pages]="cards.pages" (pageChange)="cards.go($event)"></ui-pager>
+    </ng-template>
 
   </ui-card-body>
 </ng-template>
