@@ -45,6 +45,8 @@ router.put(encodeURI("/source"), upload.none(), auth, controller.modifySource)
 router.put(encodeURI("/dataModel"), upload.none(), auth, controller.modifyDataModel)
 router.put(encodeURI("/map/source"), upload.none(), auth, controller.useSource)
 router.put(encodeURI("/map/dataModel"), upload.none(), auth, controller.useDataModel)
+router.put(encodeURI("/source/share"), upload.none(), auth, controller.shareSource)
+router.put(encodeURI("/dataModel/share"), upload.none(), auth, controller.shareDataModel)
 
 router.post(encodeURI("/minio/insertObject"),  upload.single('file'), auth, controller.minioInsertObject)
 

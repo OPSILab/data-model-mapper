@@ -256,17 +256,20 @@ module.exports = {
     let schema, NGSI_entity, minioObj
     let config = JSON.parse(JSON.stringify(configGlobal))
 
+    // the user of the request (config.group, set by auth: "shared" without login or for a guest): the mapper records,
+    // sources and data models read here are his or shared ones (by id they were read whoever owned them)
+    const reader = (configIn?.group || "shared") + "/"
     if (map?.id || map?.description) {
 
       if (map.description)
-        map = await Map.findOne({ description: map.description })
+        map = await this.findReadable(Map, { description: map.description }, reader)
       else if (config.idVersion == 1 || configIn.idVersion == 1)
         // Fall back to the name when no record carries that custom id, instead of
         // failing outright with "No map found".
-        map = await Map.findOne({ id: map.id })
-          || await Map.findOne({ name: map.id })
+        map = await this.findReadable(Map, { id: map.id }, reader)
+          || await this.findReadable(Map, { name: map.id }, reader)
       else if (mongoose.Types.ObjectId.isValid(map.id))
-        map = await Map.findOne({ _id: map.id })
+        map = await this.findReadable(Map, { _id: map.id }, reader)
       else
         // A mapID (or adapterID, which utils.js maps onto mapID) is not an ObjectId here.
         // Passing it as _id would make Mongo raise "CastError: Cast to ObjectId failed
@@ -275,8 +278,8 @@ module.exports = {
         // only a courtesy fallback.
         // TODO the cleaner route is for legacy callers (adapterID / mapperRecordID) to
         // carry idVersion == 1, which selects the "id" lookup explicitly.
-        map = await Map.findOne({ id: map.id })
-          || await Map.findOne({ name: map.id })
+        map = await this.findReadable(Map, { id: map.id }, reader)
+          || await this.findReadable(Map, { name: map.id }, reader)
 
       if (!map)
         throw { error: "No map found" }
@@ -404,10 +407,14 @@ module.exports = {
 
     if (source.id && !source.data) {
       //try { 
+      // his or a shared one (see the map above)
+      const sourceReader = (configIn?.group || "shared") + "/"
       if (!mongoose.Types.ObjectId.isValid(source.id))
-        source.data = await Source.findOne({ name: source.id })
+        source.data = await this.findReadable(Source, { name: source.id }, sourceReader)
       else
-        source.data = await Source.findOne({ _id: source.id })
+        source.data = await this.findReadable(Source, { _id: source.id }, sourceReader)
+      if (!source.data)
+        throw { error: "No source found" }
       //}
       //catch (error) {
       //    logger.error(error)
@@ -435,10 +442,13 @@ module.exports = {
     if (dataModel.id && !dataModel.data) {
       logger.debug({ dataModel })
       //try { 
+      // his or a shared one (see the map above)
       if (!mongoose.Types.ObjectId.isValid(dataModel.id))
-        dataModel.data = await DataModel.findOne({ name: dataModel.id })
+        dataModel.data = await this.findReadable(DataModel, { name: dataModel.id }, (configIn?.group || "shared") + "/")
       else
-        dataModel.data = await DataModel.findOne({ _id: dataModel.id })
+        dataModel.data = await this.findReadable(DataModel, { _id: dataModel.id }, (configIn?.group || "shared") + "/")
+      if (!dataModel.data)
+        throw { error: "No schema found" }
       //}
       //}
       //catch (error) {
@@ -758,10 +768,14 @@ module.exports = {
 
     if (source.id && !source.data) {
       //try { 
+      // his or a shared one (see the map above)
+      const sourceReader = (configIn?.group || "shared") + "/"
       if (!mongoose.Types.ObjectId.isValid(source.id))
-        source.data = await Source.findOne({ name: source.id })
+        source.data = await this.findReadable(Source, { name: source.id }, sourceReader)
       else
-        source.data = await Source.findOne({ _id: source.id })
+        source.data = await this.findReadable(Source, { _id: source.id }, sourceReader)
+      if (!source.data)
+        throw { error: "No source found" }
       source.data = source.data.source || source.data.sourceCSV
     }
 
@@ -925,7 +939,7 @@ module.exports = {
   async getAllSources(bucketName, prefix, format) {//, postMessage) {
 
     logger.debug("Get all sources from DB and Minio")
-    let sources = await Source.find(this.readable(prefix))
+    let sources = this.withOwn(await Source.find(this.readable(prefix)), prefix)
 
     if (common.isMinioWriterActive())
       try {
@@ -939,7 +953,7 @@ module.exports = {
   },
 
   async getSourcesFromDB(prefix) {
-    return await Source.find(this.readable(prefix))
+    return this.withOwn(await Source.find(this.readable(prefix)), prefix)
   },
 
   async getMinioObjects(bucketName, prefix, format, sources) {
@@ -960,30 +974,60 @@ module.exports = {
 
   /* What a user reads: his records and the shared ones (user "shared": those of the login disabled, the ones a guest
    * sees). He modifies and deletes only his own (403 for a shared one: he can save a copy of his own). */
+  // (and the sources / data models a user shares with the others, sharedWithUsers: read only for them, guests too)
   readable(prefix) {
     const user = prefix?.split("/")[0] || "shared"
-    return user == "shared" ? { user } : { user: { $in: [user, "shared"] } }
+    return { $or: [{ user: { $in: [user, "shared"] } }, { sharedWithUsers: true }] }
   },
 
   /** The record of the user, else the shared one (the own first when both have that name). */
   async findReadable(Model, filter, prefix) {
     const user = prefix?.split("/")[0] || "shared"
-    return await Model.findOne({ ...filter, user }) || (user != "shared" ? await Model.findOne({ ...filter, user: "shared" }) : null)
+    return await Model.findOne({ ...filter, user })
+      || (user != "shared" ? await Model.findOne({ ...filter, user: "shared" }) : null)
+      || await Model.findOne({ ...filter, sharedWithUsers: true })
+  },
+
+  /** The records with own: true for those of the user (he modifies them), false for the shared ones (read only). */
+  withOwn(records, prefix) {
+    const user = prefix?.split("/")[0] || "shared"
+    return records.map(record => ({ ...(record.toObject ? record.toObject() : record), own: record.user == user }))
+  },
+
+  /* A source / data model of the user shared with the other users (sharedWithUsers): they see it and use it in their
+   * mapper records, read only. Not shared any more: only if no mapper record of another user uses it. */
+  async shareRecord(Model, field, what, id, shared, prefix) {
+    const user = prefix?.split("/")[0] || "shared"
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) throw { code: 400, message: "BAD REQUEST.\n_id is required" }
+    if (user == "shared") throw { code: 403, message: "FORBIDDEN.\nonly a user logged in shares his records" }
+    const record = await Model.findOne({ _id: id, user })
+    if (!record) {
+      await this.forbidShared(Model, { _id: id }, prefix)
+      throw { code: 404, message: "NOT FOUND" }
+    }
+    if (!shared) {
+      const others = await Map.find({ [field]: id.toString(), user: { $ne: user } }, { name: 1, user: 1 })
+      if (others.length)
+        throw { code: 400, message: `BAD REQUEST.\nthe ${what} is used by mapper records of other users (${others.map(map => '"' + map.name + '"').join(", ")}): it stays shared` }
+    }
+    record.sharedWithUsers = !!shared
+    await record.save()
+    return this.withOwn([record], prefix)[0]
   },
 
   /** A record not of the user but shared: 403, read only (a 404 would say it does not exist). */
   async forbidShared(Model, filter, prefix) {
     const user = prefix?.split("/")[0] || "shared"
-    if (user != "shared" && await Model.exists({ ...filter, user: "shared" }))
+    if ((user != "shared" && await Model.exists({ ...filter, user: "shared" })) || await Model.exists({ ...filter, sharedWithUsers: true, user: { $ne: user } }))
       throw { code: 403, message: "FORBIDDEN.\nshared records are read only: save a copy of your own" }
   },
 
   async getMaps(prefix) {
-    return await Map.find(this.readable(prefix))
+    return this.withOwn(await Map.find(this.readable(prefix)), prefix)
   },
 
   async getDataModels(prefix) {
-    return await DataModel.find(this.readable(prefix))
+    return this.withOwn(await DataModel.find(this.readable(prefix)), prefix)
   },
 
   async getSource(id, name, mapRef, prefix) {
@@ -1295,7 +1339,7 @@ module.exports = {
         : (await Map.findOne({ name, user }))
       mapRef = map?._id?.toString()
     }
-    const current = await Source.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
+    const current = await Source.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1, sharedWithUsers: 1 })
     if (!current) {
       if (!map) await this.forbidShared(Source, recordId ? { _id: recordId } : { name }, prefix)
       // a mapper record without a source of its own (it uses a standalone one, or none): a new one, its own (the
@@ -1310,8 +1354,8 @@ module.exports = {
     const owner = recordId ? current.mapRef : (mapRef || current.mapRef)
     const isAlsoReferencedBy = current.isAlsoReferencedBy
     insertedSource = await Source.findOneAndReplace({ _id: current._id }, typeof source === 'string' ?
-      { name: name, id: id, sourceCSV: source, user, mapRef: owner?.toString(), isAlsoReferencedBy } :
-      { name: name, id: id, source: source, path: path, user, mapRef: owner?.toString(), isAlsoReferencedBy }, { returnDocument: "after" })
+      { name: name, id: id, sourceCSV: source, user, mapRef: owner?.toString(), isAlsoReferencedBy, sharedWithUsers: current.sharedWithUsers } :
+      { name: name, id: id, source: source, path: path, user, mapRef: owner?.toString(), isAlsoReferencedBy, sharedWithUsers: current.sharedWithUsers }, { returnDocument: "after" })
     // the mapper that created it is linked to it again only if it does not use another source now
     if (map && (!map.sourceDataID || map.sourceDataID == insertedSource._id.toString())) {
       //map.sourceDataID = insertedSource._id.toString()
@@ -1569,7 +1613,7 @@ module.exports = {
         : (await Map.findOne({ name, user }))
       mapRef = map?._id?.toString()
     }
-    const current = await DataModel.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1 })
+    const current = await DataModel.findOne(recordId ? { _id: recordId, user } : mapRef ? { mapRef } : { name, user }, { isAlsoReferencedBy: 1, mapRef: 1, name: 1, sharedWithUsers: 1 })
     if (!current) {
       if (!map) await this.forbidShared(DataModel, recordId ? { _id: recordId } : { name }, prefix)
       if (map)
@@ -1580,7 +1624,7 @@ module.exports = {
       throw { code: 400, message: "BAD REQUEST.\na data model with this name already exists" }
     const owner = recordId ? current.mapRef : (mapRef || current.mapRef)
     insertedDataModel = await DataModel.findOneAndReplace({ _id: current._id },
-      { name: name, id: id, dataModel: dataModel, user, mapRef: owner?.toString(), isAlsoReferencedBy: current.isAlsoReferencedBy }, { returnDocument: "after" })
+      { name: name, id: id, dataModel: dataModel, user, mapRef: owner?.toString(), isAlsoReferencedBy: current.isAlsoReferencedBy, sharedWithUsers: current.sharedWithUsers }, { returnDocument: "after" })
     // see modifySource
     if (map && (!map.dataModelID || map.dataModelID == insertedDataModel._id.toString())) {
       map.dataModelID = insertedDataModel._id.toString()

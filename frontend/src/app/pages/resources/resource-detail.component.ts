@@ -54,6 +54,9 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
   guest = false;
   /** a shared record with the login enabled: no save, no delete; a new version of one's own yes */
   shared = false;
+  /** the user can share it with the other users (his own, the login enabled) */
+  canShare = false;
+  sharing = false;
 
   /** create: the name and the format of the new one */
   name = '';
@@ -141,7 +144,7 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
   }
 
   close(result?: unknown): void {
-    this.ref.close(result);
+    this.ref.close(result ?? (this.changed ? { saved: true } : undefined));
   }
 
   openMapper(user: ResourceUser): void {
@@ -269,6 +272,28 @@ export class ResourceDetailComponent implements AfterViewInit, OnDestroy {
       this.errorService.openErrorDialog(error);
     }
   }
+
+  /** Shared with the other users (read only for them), or not any more (refused while their mapper records use it). */
+  async toggleSharing(shared: boolean): Promise<void> {
+    const record = this.resource.record;
+    const previous = !!record.sharedWithUsers;
+    record.sharedWithUsers = shared;
+    this.sharing = true;
+    try {
+      const saved = this.resource.kind === 'schema' ? await this.dmmService.shareSchema(this.resource.id, shared) : await this.dmmService.shareSource(this.resource.id, shared);
+      record.sharedWithUsers = !!saved?.sharedWithUsers;
+      this.toastService.show(this.resource.name, this.translate.instant(shared ? 'general.resources.now_shared' : 'general.resources.now_private'), { status: 'success' });
+      this.changed = true;
+    } catch (error) {
+      record.sharedWithUsers = previous;
+      this.errorService.openErrorDialog(error);
+    }
+    this.sharing = false;
+    this.cdr.detectChanges();
+  }
+
+  /** something changed without closing (the sharing): the list reloads when the dialog closes */
+  changed = false;
 
   usersNames(): string {
     return (this.resource?.users || []).map((user) => user.name).join(', ');

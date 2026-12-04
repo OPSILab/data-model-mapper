@@ -170,7 +170,9 @@
       "download_geojson":"Download geojson",
       "shared_source_warning": "The source of this mapper record is used also by {{names}}: updating it changes it for them too.",
       "shared_schema_warning": "The schema of this mapper record is used also by {{names}}: updating it changes it for them too.",
-      "separate_version": "Save it as a new version only for this mapper record (the others keep the current one)"
+      "separate_version": "Save it as a new version only for this mapper record (the others keep the current one)",
+      "share_source_users": "Share it also with the other users (read only for them)",
+      "share_schema_users": "Share it also with the other users (read only for them)"
     },
     "view": {
       "label": "View",
@@ -219,7 +221,10 @@
       "created": "Created",
       "used_by_now": "Now used by {{name}}",
       "guided_hint": "Write the schema below, or build it field by field:",
-      "guided_editor": "Guided editor"
+      "guided_editor": "Guided editor",
+      "share_with_users": "Shared with the other users (they see it and use it in their mapper records, read only)",
+      "now_shared": "Shared with the other users",
+      "now_private": "No longer shared"
     },
     "excel": {
       "hint": "An Excel file (.xlsx or .xls), from your computer or from a URL: the first row of the sheet gives the names of the columns. The sheet goes in the map as \"_sheet_name_from_excel\".",

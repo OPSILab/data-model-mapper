@@ -59,6 +59,13 @@
       </div>
     </div>
 
+    <!-- his own record, the login enabled: shared with the other users (read only for them) or not -->
+    <div class="mb-3" *ngIf="!create && canShare">
+      <ui-checkbox [ngModel]="!!resource.record.sharedWithUsers" (ngModelChange)="toggleSharing($event)" [disabled]="sharing">
+        {{ 'general.resources.share_with_users' | translate }}
+      </ui-checkbox>
+    </div>
+
     <!-- shared: saving changes it for all of them -->
     <div class="resource-warning" *ngIf="!create && resource.users.length > 1">
       {{ 'general.resources.shared_warning' | translate: { count: resource.users.length, names: usersNames() } }}

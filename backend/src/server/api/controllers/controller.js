@@ -10,6 +10,8 @@ const EventEmitter = require('events');
 const globalConfig = require("../../../../config.js")
 const Session = require("../models/session.js");
 const Output = require("../models/output.js");
+const Source = require("../models/source.js");
+const DataModel = require("../models/dataModel.js");
 const { requestPayload } = require("../middlewares/auth.js");
 
 // Sessions already ended (done or error). this[id] is deleted when a session ends, so without this a client
@@ -967,6 +969,27 @@ module.exports = {
         }
         process.dataModelMapper.crud =
             process.dataModelMapper.resetConfig = undefined
+    },
+
+    // a source / data model of the user shared with the other users, or not any more: PUT /source/share, /dataModel/share
+    shareSource: async (req, res) => {
+        try {
+            res.send(await service.shareRecord(Source, "sourceDataID", "source", req.body._id, req.body.shared, req.body.prefix))
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
+        }
+    },
+
+    shareDataModel: async (req, res) => {
+        try {
+            res.send(await service.shareRecord(DataModel, "dataModelID", "data model", req.body._id, req.body.shared, req.body.prefix))
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(crudStatus(error)).send(error.toString() == "[object Object]" ? error : error.toString())
+        }
     },
 
     // a mapper record uses a source / data model (standalone, or of another mapper record): PUT /map/source, /map/dataModel

@@ -62,7 +62,7 @@ DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm ru
   the answer of PUT with `usedBy`; the flow of the editor saving a new version only for its mapper.
 - `anonymous.test.js`: the login enabled with `authConfig.allowAnonymous` (tokens signed in the test): a guest sees
   the records `shared` only, saves / modifies / deletes nothing (401 with WWW-Authenticate), transforms without
-  writers; a user sees his own records and the shared ones, modifies / deletes only his own (403 for a shared one, a copy of his own allowed, a shared source usable in his mapper); a token not valid is a 401; without `allowAnonymous`, no token is a 401.
+  writers; a user sees his own records and the shared ones, modifies / deletes only his own (403 for a shared one, a copy of his own allowed, a shared source usable in his mapper); sources / data models shared by a user with the others (`/source/share`, `/dataModel/share`): seen and used by the others, read only, not shared any more while used by them; the private ones of another user not readable, also by id in a transform; a token not valid is a 401; without `allowAnonymous`, no token is a 401.
 - `excel.test.js`: Excel sources (`src/utils/decoders/excel.js`, `src/parsers/excelParser.js`), .xlsx and .xls built
   with SheetJS: base64 (also data: URL), url, file of the source folder, source saved in the database with a mapper
   record whose map has the sheet; `_sheet_name_from_excel` (also ignoring case) not in the output nor in the schema of

@@ -170,7 +170,9 @@
       "download_geojson": "Download geojson",
       "shared_source_warning": "La sorgente di questo mapper è usata anche da {{names}}: aggiornandola cambia anche per loro.",
       "shared_schema_warning": "Lo schema di questo mapper è usato anche da {{names}}: aggiornandolo cambia anche per loro.",
-      "separate_version": "Salvalo come nuova versione solo per questo mapper (gli altri tengono quella attuale)"
+      "separate_version": "Salvalo come nuova versione solo per questo mapper (gli altri tengono quella attuale)",
+      "share_source_users": "Condividila anche con gli altri utenti (per loro in sola lettura)",
+      "share_schema_users": "Condividilo anche con gli altri utenti (per loro in sola lettura)"
     },
     "view": {
       "label": "Vista",
@@ -219,7 +221,10 @@
       "created": "Creato",
       "used_by_now": "Ora usato da {{name}}",
       "guided_hint": "Scrivi lo schema qui sotto, o costruiscilo campo per campo:",
-      "guided_editor": "Editor guidato"
+      "guided_editor": "Editor guidato",
+      "share_with_users": "Condiviso con gli altri utenti (lo vedono e lo usano nei loro mapper, in sola lettura)",
+      "now_shared": "Condiviso con gli altri utenti",
+      "now_private": "Non più condiviso"
     },
     "excel": {
       "hint": "Un file Excel (.xlsx o .xls), dal tuo computer o da un URL: la prima riga del foglio dà i nomi delle colonne. Il foglio va nel map come \"_sheet_name_from_excel\".",

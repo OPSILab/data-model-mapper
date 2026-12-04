@@ -137,7 +137,7 @@ module.exports = {
 
         // without a token, with authConfig.allowAnonymous: a guest, as with the login disabled (the user "shared": only the
         // records shared) but read only, and the transforms give the result without writing anything (Orion, MinIO, file)
-        const anonymous = !authConfig.disableAuth && authConfig.allowAnonymous && !(req.headers.authorization || req.query.authorization)
+        const anonymous = !authConfig.disableAuth && String(authConfig.allowAnonymous).toLowerCase() === "true" && !(req.headers.authorization || req.query.authorization)
         if (anonymous) {
             if (!anonymousAllowed(req))
                 return unauthorized(res)

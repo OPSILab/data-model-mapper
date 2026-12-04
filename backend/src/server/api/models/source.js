@@ -11,6 +11,7 @@ const source = mongoose.Schema({
   from: String,
   user: String,
   isAlsoReferencedBy : Array,
+  sharedWithUsers: Boolean, // shared by its user with the other users (read only for them)
   timestamp : Number
 }, { versionKey: false });
 

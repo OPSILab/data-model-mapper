@@ -136,6 +136,20 @@ export class DMMService {
       .toPromise();
   }
 
+  /* A source / schema of the user shared with the other users (read only for them), or not any more: refused (400)
+   * while mapper records of other users use it. */
+  shareSource(id: string, shared: boolean): Promise<any> {
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/source/share', this.formDataBuilder({ _id: id, shared }))
+      .toPromise();
+  }
+
+  shareSchema(id: string, shared: boolean): Promise<any> {
+    return this.http
+      .put<any>(this.config.data_model_mapper.default_mapper_base_url + '/dataModel/share', this.formDataBuilder({ _id: id, shared }))
+      .toPromise();
+  }
+
   // a source / schema is deleted only when no mapper record uses it (400 with their names otherwise)
   deleteSource(id: string) {
     return this.http.delete<any>(this.config.data_model_mapper.default_mapper_base_url + '/source?id=' + urlencode(id)).toPromise();

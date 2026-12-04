@@ -7,6 +7,7 @@ import { AppConfig } from '../../../model/appConfig';
 import { ErrorDialogMapperRecordService } from '../../error-dialog/error-dialog-mapperRecord.service';
 import { DMMService } from '../dmm.service';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   standalone: false,
@@ -68,8 +69,19 @@ export class CreateMapComponent implements OnInit {
     private toastrService: UiToastService,
     private errorService: ErrorDialogMapperRecordService,
     private translate: TranslateService,
-    private router: Router
+    private router: Router,
+    private authService: AuthService
   ) {}
+
+  /** shared with the other users (login enabled): the source / schema saved, read only for them */
+  shareSource = false;
+  shareSchema = false;
+  private sharedBefore = { source: false, schema: false };
+
+  /** the login enabled (a user logged in: a guest does not get here): the source / schema can be shared */
+  get canShare(): boolean {
+    return this.authService.enabled;
+  }
 
   cancel(): void {
     this.ref.close();
@@ -88,6 +100,11 @@ export class CreateMapComponent implements OnInit {
     // threw TypeError and the record was not saved)
     if (!this.unsaved?.schema) this.saveSchema = false;
     if (!this.unsaved?.source) this.saveSource = false;
+    // shared already: the checkboxes ticked
+    if (!this.message) {
+      this.shareSource = this.sharedBefore.source = !!this.ownRecord('sources')?.sharedWithUsers;
+      this.shareSchema = this.sharedBefore.schema = !!this.ownRecord('dataModels')?.sharedWithUsers;
+    }
     // the label of the checkboxes: update when the record has its source / schema in the DB already
     if (!this.message && !this.save) {
       this.sourceSaved = this.sourceSaved || !!this.ownRecord('sources');
@@ -261,6 +278,7 @@ export class CreateMapComponent implements OnInit {
             mapperRecord = await this.dmmService.getMap(mapperRecord._id);
             mapperRecord.mapperRecordId = this.mapperRecordId;
           }
+          if (!errors) errors = await this.applySharing(mapperRecord);
           if (!errors) {
             console.debug(mapperRecord);
             this.ref.close({ ...mapperRecord, saveSchema: this.saveSchema, saveSource: this.saveSource });
@@ -314,6 +332,7 @@ export class CreateMapComponent implements OnInit {
             mapperRecord = await this.dmmService.getMap(mapperRecord._id);
             mapperRecord.mapperRecordId = this.mapperRecordId;
           }
+          if (!errors) errors = await this.applySharing(mapperRecord);
           if (!errors) {
             this.ref.close({ ...mapperRecord, saveSchema: this.saveSchema, saveSource: this.saveSource });
             this.editedValue.emit({ ...mapperRecord });
@@ -324,6 +343,21 @@ export class CreateMapComponent implements OnInit {
         this.errorHandle('record', error);
         errors = true;
       }
+  }
+
+  /** The source / schema saved shared with the other users, or not any more (as the checkboxes say). */
+  private async applySharing(mapperRecord): Promise<boolean> {
+    if (!this.canShare) return false;
+    try {
+      if (this.saveSource && mapperRecord?.sourceDataID && (this.shareSource || this.sharedBefore.source))
+        await this.dmmService.shareSource(mapperRecord.sourceDataID, this.shareSource);
+      if (this.saveSchema && mapperRecord?.dataModelID && (this.shareSchema || this.sharedBefore.schema))
+        await this.dmmService.shareSchema(mapperRecord.dataModelID, this.shareSchema);
+      return false;
+    } catch (error) {
+      this.errorHandle('sharing', error);
+      return true;
+    }
   }
 
   errorHandle(entity: string, error) {

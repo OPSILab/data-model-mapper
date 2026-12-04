@@ -66,6 +66,9 @@
           >{{ schemaSaved ? ('general.dmm.update_schema' | translate) : ('general.dmm.save_schema' | translate) }}
         </ui-checkbox>
         <!-- the schema of this record is used by other records too: saving changes it for them, unless saved as a new version -->
+        <ui-checkbox *ngIf="unsaved.schema && saveSchema && canShare" class="share-users" [(ngModel)]="shareSchema" [ngModelOptions]="{ standalone: true }">
+          {{ 'general.dmm.share_schema_users' | translate }}
+        </ui-checkbox>
         <div class="shared-warning" *ngIf="unsaved.schema && saveSchema && sharedWith('dataModels').length">
           {{ 'general.dmm.shared_schema_warning' | translate: { names: sharedWith('dataModels').join(', ') } }}
           <ui-checkbox [(ngModel)]="separateSchema" [ngModelOptions]="{ standalone: true }">{{ 'general.dmm.separate_version' | translate }}</ui-checkbox>
@@ -74,6 +77,9 @@
         <br />
         <ui-checkbox *ngIf="unsaved.source" [(ngModel)]="saveSource" [ngModelOptions]="{ standalone: true }"
           >{{ sourceSaved ? ('general.dmm.update_source' | translate) : ('general.dmm.save_source' | translate) }}
+        </ui-checkbox>
+        <ui-checkbox *ngIf="unsaved.source && saveSource && canShare" class="share-users" [(ngModel)]="shareSource" [ngModelOptions]="{ standalone: true }">
+          {{ 'general.dmm.share_source_users' | translate }}
         </ui-checkbox>
         <div class="shared-warning" *ngIf="unsaved.source && saveSource && sharedWith('sources').length">
           {{ 'general.dmm.shared_source_warning' | translate: { names: sharedWith('sources').join(', ') } }}

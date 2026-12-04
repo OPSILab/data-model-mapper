@@ -1,7 +1,8 @@
 /* With the login enabled and authConfig.allowAnonymous: the requests without a token are a guest. The guest sees the
  * records "shared" only (those of the login disabled), saves / modifies / deletes nothing (401) and transforms without
  * writers; each user logged in sees his own records and the shared ones, modifies / deletes only his own (403 for a
- * shared one), not those of the others. A token that is not valid is still a 401, not a guest.
+ * shared one), not those of the others, also by id in a transform. A user shares his sources / data models with the
+ * others (PUT /source/share, /dataModel/share): read only for them. A token that is not valid is still a 401.
  * (src/server/api/middlewares/auth.js)
  *   DMM_TEST_MONGO=mongodb://localhost:27077/DataModelMapper_integration_test npm run test:integration
  */
@@ -69,6 +70,54 @@ describe("guests (allowAnonymous) and users: each one sees his own records", fun
         assert.strictEqual(used.status, 200, JSON.stringify(used.data))
         assert.strictEqual(used.data.sourceDataID, sharedSourceId)
         assert.strictEqual((await http.delete(`${api}/map?id=${copy.data._id}`, alice)).status, 200)
+    })
+
+    it("a user shares his source with the others: they see it and use it, read only; not shared any more when unused", async function () {
+        const alice = as("alice@example.org"), bob = as("bob@example.org")
+        const bobMap = (await http.post(api + "/map/register", record("bob-own"), bob)).data
+        const bobSource = (await http.post(api + "/source", { name: "bob-source", source: [{ name: "from-bob" }], mapRef: bobMap._id }, bob)).data
+        // private: alice neither sees it nor uses it, also by id in a transform
+        assert.ok(!(await http.get(api + "/sources/db", alice)).data.some(source => source._id == bobSource._id))
+        assert.strictEqual((await http.put(api + "/map/source", { mapRef: aliceId, sourceDataID: bobSource._id }, alice)).status, 404)
+        const stolen = await http.post(api + "/map/transform", { sourceDataType: "json", sourceDataID: bobSource._id, mapData: { name: "name", targetDataModel: "DataModelTemp" }, dataModel: schema, config: { writers: [] } }, alice)
+        assert.notStrictEqual(stolen.status, 200, "a private source of another user, by id")
+        assert.notStrictEqual((await http.post(api + "/map/transform", { mapID: bobMap._id, config: { writers: [] } }, alice)).status, 200, "a private map of another user, by id")
+        // shared by bob
+        assert.strictEqual((await http.put(api + "/source/share", { _id: bobSource._id, shared: true }, alice)).status, 404, "only bob shares it")
+        assert.strictEqual((await http.put(api + "/source/share", { _id: bobSource._id, shared: true })).status, 401, "not a guest")
+        const shared = await http.put(api + "/source/share", { _id: bobSource._id, shared: true }, bob)
+        assert.strictEqual(shared.status, 200, JSON.stringify(shared.data))
+        assert.strictEqual(shared.data.sharedWithUsers, true)
+        const seen = (await http.get(api + "/sources/db", alice)).data.find(source => source._id == bobSource._id)
+        assert.strictEqual(seen?.own, false)
+        assert.ok((await http.get(api + "/sources/db")).data.some(source => source._id == bobSource._id), "the guests see it too")
+        assert.strictEqual((await http.put(api + "/source", { _id: bobSource._id, name: "bob-source", source: [{}] }, alice)).status, 403)
+        assert.strictEqual((await http.delete(`${api}/source?id=${bobSource._id}`, alice)).status, 403)
+        assert.strictEqual((await http.put(api + "/map/source", { mapRef: aliceId, sourceDataID: bobSource._id }, alice)).status, 200)
+        const out = await http.post(api + "/map/transform", { mapID: aliceId, config: { NGSI_entity: false, writers: [] } }, alice)
+        assert.strictEqual(out.status, 200, JSON.stringify(out.data))
+        assert.strictEqual(out.data[0].name, "from-bob")
+        // bob modifies it: still shared; he cannot stop sharing it while alice uses it
+        assert.strictEqual((await http.put(api + "/source", { _id: bobSource._id, name: "bob-source", source: [{ name: "from-bob-2" }] }, bob)).data.sharedWithUsers, true)
+        const blocked = await http.put(api + "/source/share", { _id: bobSource._id, shared: false }, bob)
+        assert.strictEqual(blocked.status, 400)
+        assert.match(JSON.stringify(blocked.data), /alice-map/)
+        assert.strictEqual((await http.put(api + "/map/source", { mapRef: aliceId, sourceDataID: sharedSourceId }, alice)).status, 200, "alice uses another one")
+        assert.strictEqual((await http.put(api + "/source/share", { _id: bobSource._id, shared: false }, bob)).status, 200)
+        assert.ok(!(await http.get(api + "/sources/db", alice)).data.some(source => source._id == bobSource._id))
+        assert.strictEqual((await http.delete(`${api}/map?id=${bobMap._id}`, bob)).status, 200)
+    })
+
+    it("a user shares his schema the same way", async function () {
+        const bob = as("bob@example.org"), alice = as("alice@example.org")
+        const dataModel = (await http.post(api + "/dataModel", { name: "bob-schema", dataModel: schema }, bob)).data
+        assert.ok(!(await http.get(api + "/dataModels", alice)).data.some(item => item._id == dataModel._id))
+        assert.strictEqual((await http.put(api + "/dataModel/share", { _id: dataModel._id, shared: true }, bob)).status, 200)
+        assert.strictEqual((await http.get(api + "/dataModels", alice)).data.find(item => item._id == dataModel._id)?.own, false)
+        assert.strictEqual((await http.get(api + "/dataModels", bob)).data.find(item => item._id == dataModel._id)?.own, true)
+        assert.strictEqual((await http.put(api + "/dataModel/share", { _id: sharedSourceId, shared: true }, bob)).status, 404)
+        assert.strictEqual((await http.delete(`${api}/dataModel?id=${dataModel._id}`, alice)).status, 403)
+        assert.strictEqual((await http.delete(`${api}/dataModel?id=${dataModel._id}`, bob)).status, 200)
     })
 
     it("a guest sees only the shared records", async function () {

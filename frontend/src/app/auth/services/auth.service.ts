@@ -52,9 +52,20 @@ export class AuthService {
     return this.authenticated$.pipe(map((authenticated) => !authenticated));
   }
 
-  /** A shared record (user "shared") with the login enabled: read only for everyone (a copy of one's own can be saved). */
-  isShared(record: { user?: string } | null | undefined): boolean {
-    return this.enabled && record?.user === 'shared';
+  /** A shared record with the login enabled: of nobody (user "shared") or shared by its user with the others. */
+  isShared(record: { user?: string; sharedWithUsers?: boolean } | null | undefined): boolean {
+    return this.enabled && (record?.user === 'shared' || !!record?.sharedWithUsers);
+  }
+
+  /** Read only for the user logged in: not his (own false from the backend: shared, or shared by another user). */
+  isReadOnly(record: { user?: string; own?: boolean } | null | undefined): boolean {
+    if (!this.enabled || !record) return false;
+    return record.own !== undefined ? record.own === false : record.user === 'shared';
+  }
+
+  /** The user logged in can share it with the other users: his own (not of "shared"), the login enabled. */
+  canShare(record: { user?: string; own?: boolean } | null | undefined): boolean {
+    return this.enabled && !!record?.own && record.user !== 'shared';
   }
 
   /** The login checked (true: logged in at the start); every caller shares the same check. */

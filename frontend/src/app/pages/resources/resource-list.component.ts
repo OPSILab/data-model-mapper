@@ -129,7 +129,13 @@ export class ResourceListComponent implements OnInit, OnDestroy {
   }
 
   view(resource: Resource): void {
-    this.openDetail({ resource, maps: this.maps, guest: this.guest, shared: this.isShared(resource) });
+    this.openDetail({
+      resource,
+      maps: this.maps,
+      guest: this.guest,
+      shared: this.isReadOnly(resource),
+      canShare: !this.guest && this.authService.canShare(resource?.record),
+    });
   }
 
   // a new standalone source / schema (not of a mapper record: kept when the mapper records using it are deleted)
@@ -174,9 +180,14 @@ export class ResourceListComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** a shared record with the login enabled: read only (delete, save: no; a new version of one's own: yes) */
+  /** a shared record (of nobody, or shared by its user) with the login enabled: the badge */
   isShared(resource: Resource): boolean {
     return this.authService.isShared(resource?.record);
+  }
+
+  /** not of the user logged in: read only (delete, save: no; a new version of one's own: yes) */
+  isReadOnly(resource: Resource): boolean {
+    return this.authService.isReadOnly(resource?.record);
   }
 
   trackById(index: number, resource: Resource): string {
@@ -242,7 +253,7 @@ export class ResourceListComponent implements OnInit, OnDestroy {
             instance.resource = cell.getRow().getData();
             instance.view = (resource) => this.view(resource);
             instance.remove = (resource) => this.remove(resource);
-            instance.readOnly = this.guest || this.isShared(cell.getRow().getData());
+            instance.readOnly = this.guest || this.isReadOnly(cell.getRow().getData());
           },
         },
       },

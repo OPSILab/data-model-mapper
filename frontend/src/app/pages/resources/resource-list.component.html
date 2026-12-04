@@ -63,7 +63,7 @@
             <button uiButton ghost status="primary" size="small" (click)="view(resource)">
               <ui-icon icon="eye-outline"></ui-icon>&nbsp;{{ 'general.resources.details' | translate }}
             </button>
-            <button *ngIf="!guest && !isShared(resource)" uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
+            <button *ngIf="!guest && !isReadOnly(resource)" uiButton ghost status="danger" size="small" (click)="remove(resource)" [disabled]="resource.users.length"
               [uiTooltip]="(resource.users.length ? 'general.resources.delete_blocked' : 'general.resources.delete') | translate">
               <ui-icon icon="trash"></ui-icon>
             </button>

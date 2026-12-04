@@ -1848,7 +1848,7 @@ export class DMMComponent implements OnInit, OnChanges, AfterViewInit {
         // after the map (its sheet): loadExcelOfMap below
       } else if (!this.source.emptySource) this.onUpdateInputType('');
 
-      this.sharedRecord = !!this.authService?.isShared(mapSettings);
+      this.sharedRecord = !!this.authService?.isReadOnly(mapSettings);
       mapGl = this.map = mapSettings.map || mapSettings.mapData;
       this.mapperRecord = {};
       if (mapSettings._id) this.mapperRecord.mapperRecordId = mapSettings._id;
