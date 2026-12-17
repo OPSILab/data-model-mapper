@@ -13,6 +13,7 @@ const source = {
     name: "Racks",
     code: "12",
     size: 3,
+    zero: 0,
     open: true,
     note: "",
     points: [{ lon: 9.18, lat: 45.46 }, { lon: 9.19, lat: 45.47 }],
@@ -318,14 +319,88 @@ describe("map values are data, never code", function () {
 
 describe("encode:base64:concat:<separator>", function () {
     it("only the string, number and boolean fields, in the order of the source; objects and arrays skipped", function () {
-        assert.strictEqual(map({ code64: "encode:base64:concat:-" }).result.code64, base64("Racks-12-3-true--not an array"))
+        assert.strictEqual(map({ code64: "encode:base64:concat:-" }).result.code64, base64("Racks-12-3-0-true--not an array"))
     })
 
     it("an empty separator", function () {
-        assert.strictEqual(map({ code64: "encode:base64:concat:" }).result.code64, base64("Racks123truenot an array"))
+        assert.strictEqual(map({ code64: "encode:base64:concat:" }).result.code64, base64("Racks1230truenot an array"))
     })
 
     it("the list form, as before", function () {
         assert.strictEqual(map({ code64: 'encode:base64:["name","static:-","code"]' }).result.code64, base64("Racks-12"))
+    })
+})
+
+/* The NGSI id (decided 2026-12-17). One mapping = one copy of the config, as service.mapData makes per request: the
+ * time in the ids is computed at the first row and kept for the others.
+ */
+describe("NGSI id", function () {
+    const { sourceNameForId } = require("../../src/utils/utils")
+    // the ids of rows 1 and 2 of one mapping
+    function ids(entitySourceId, requestConfig = {}) {
+        const mappingConfig = { ...JSON.parse(JSON.stringify(config)), NGSI_entity: true, writers: [], ignoreValidation: false, noSchema: false, mode: "server", ...requestConfig }
+        return [1, 2].map(row => {
+            const mapData = { label: "name", type: "static:Test" }
+            if (entitySourceId !== undefined) mapData.entitySourceId = entitySourceId
+            return mapObjectToDataModel(row, JSON.parse(JSON.stringify(source)), mapData, schema(), "site", "service", "group", "entitySourceId",
+                true, undefined, mappingConfig, { dmm: {} }).id
+        })
+    }
+    const prefix = "urn:ngsi-ld:Test:site:service:group:"
+
+    it("a source field, a dotted path (it was ignored), the value 0 (it was taken as missing)", function () {
+        assert.deepStrictEqual(ids("code"), [prefix + "12", prefix + "12"])
+        assert.deepStrictEqual(ids("n.num"), [prefix + "7", prefix + "7"])
+        assert.deepStrictEqual(ids("zero"), [prefix + "0", prefix + "0"])
+    })
+
+    it("only static values, alone or in an array: a prefix completed with the row (alone it was the same id for every row)", function () {
+        assert.deepStrictEqual(ids("static:station"), [prefix + "station-1", prefix + "station-2"])
+        assert.deepStrictEqual(ids(["static:station"]), [prefix + "station-1", prefix + "station-2"])
+    })
+
+    it("no entitySourceId: <source name>-<time of the mapping>-<row> (it was \"input/-<row>\" for every request)", function () {
+        const [first, second] = ids(undefined, { idSourceName: "bikes" })
+        const match = first.match(/^urn:ngsi-ld:Test:site:service:group:bikes-(\d{8}T\d{9}Z)-1$/)
+        assert.ok(match, first)
+        assert.strictEqual(second, prefix + "bikes-" + match[1] + "-2")
+    })
+
+    it("no entitySourceId and no source name (inline data): <time>-<row>, a different time for each mapping", async function () {
+        const [first] = ids(undefined)
+        assert.match(first, /^urn:ngsi-ld:Test:site:service:group:\d{8}T\d{9}Z-1$/)
+        await new Promise(resolve => setTimeout(resolve, 5))
+        assert.notStrictEqual(ids(undefined)[0], first)
+    })
+
+    it("the source name: last part of a path, URL or Minio object, without query and extension", function () {
+        assert.strictEqual(sourceNameForId("input/bikes.csv"), "bikes")
+        assert.strictEqual(sourceNameForId("C:\\data\\bikes.csv"), "bikes")
+        assert.strictEqual(sourceNameForId("https://x.it/a/bikes.csv?y=1#z"), "bikes")
+        assert.strictEqual(sourceNameForId("user/PRIVATE GENERIC Data/stations.json"), "stations")
+        assert.strictEqual(sourceNameForId("Bike stations"), "Bike stations")
+        assert.strictEqual(sourceNameForId(""), undefined)
+        assert.strictEqual(sourceNameForId(undefined), undefined)
+    })
+})
+
+describe("no schema mode", function () {
+    // the schema service.js writes for it: every key of the map a placeholder "object"
+    const noSchemaMap = mapData => {
+        const res = { dmm: {} }
+        const placeholder = { type: "object", properties: Object.fromEntries(Object.keys(mapData).map(key => [key, { type: "object" }])) }
+        const result = mapObjectToDataModel(1, JSON.parse(JSON.stringify(source)), mapData, placeholder, "site", "service", "group", "entitySourceId",
+            false, undefined, { ...config, NGSI_entity: false, writers: [], noSchema: true }, res)
+        return { result, errors: res.dmm.errors || [] }
+    }
+
+    it("foreach: works (the placeholder \"object\" was taken for a type and gave an error)", function () {
+        const { result, errors } = noSchemaMap({ coordinates: ["foreach:points,toarray:lon,lat"] })
+        assert.deepStrictEqual(result.coordinates, [[9.18, 45.46], [9.19, 45.47]])
+        assert.deepStrictEqual(errors, [])
+    })
+
+    it("values as in the source, a String Array as an array", function () {
+        assert.deepStrictEqual(noSchemaMap({ a: "code", b: "size", c: ["name", "static:-", "code"] }).result, { a: "12", b: 3, c: ["Racks", "-", "12"] })
     })
 })

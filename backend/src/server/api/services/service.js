@@ -420,8 +420,14 @@ module.exports = {
       //    logger.error(error)
       //    process.res.sendStatus(404)
       //}
+      // the name of the saved source, for the ids built without entitySourceId (utils.createSynchId)
+      if (config.idSourceName === undefined && source.data.name)
+        config.idSourceName = source.data.name
       source.data = source.data.source || source.data.sourceCSV
     }
+    // otherwise the file, URL or Minio object it comes from; inline data have no name (the id is <time>-<row>)
+    if (config.idSourceName === undefined)
+      config.idSourceName = utils.sourceNameForId(source.name) ?? utils.sourceNameForId(source.url) ?? utils.sourceNameForId(source.minioObjName)
 
     //logger.trace(source)
 

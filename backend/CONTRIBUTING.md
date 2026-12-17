@@ -68,7 +68,11 @@ Read these before reverse-engineering a flow; do not repeat their content here.
   `mapHandler.js` built `"source['" + <map value> + "']"` and evaluated it (number and date-time fields, dotted items
   of arrays): any client that can send a map, guests included with `allowAnonymous`, could run code on the server.
   Read paths with `extractFromNestedField` / `readSourceField`. `tests/unit/mapOperators.test.js` ("map values are
-  data, never code") guards it. The remaining `new Function` lines in `mapHandler.js` are inside `/* */` blocks.
+  data, never code") guards it. Since then there is no `eval` / `new Function` / `Function.apply` left in `src/`,
+  not even commented (`utils.parseFunction` and the branch through `json-mapper` went too, and that dependency).
+  Gabriele's rule: no eval at all. The `*.sandbox.js` forks still have them: they are git-ignored experiments that
+  nothing loads. Still generating code from client data: ajv 6, which compiles the data model schemas (they can come
+  in the request); the upgrade is deferred, see `docs/mapping-open-questions.md` (I).
 
 - **Mongoose drops `undefined` from filters.** `findOne({ name: undefined, user })` becomes `findOne({ user })` and
   matches an arbitrary document; the same for `deleteOne` and `findOneAndReplace` (checked on 8.8.1, `strict: false`
@@ -93,6 +97,11 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 - **Two implementations of the same mapping**: `mapObjectToDataModel` for the first level, `objectHandler` for
   nested objects (and for the items of a first-level array, one at a time). A change of behaviour goes in both, and in
   `tests/unit/mapOperators.test.js` at both levels.
+- **NGSI ids without `entitySourceId`** are `<source name>-<time of the mapping>-<row>` (`utils.createSynchId`): the
+  name comes from `config.idSourceName`, set per request in `service.mapData`, the time from `config.idTimestamp`,
+  set at the first row on the config of the request. Both rely on `service.mapData` making a **new copy** of the
+  config for each request: on the module config the time would be shared by every request. A baseline with such an
+  id cannot be fixed text any more.
 - **Falsy is not absent.** `""`, `0` and `false` are valid mapped values (`removeUndefined` keeps them). Test
   `=== undefined` / `== null`, not truthiness.
 - **`?.` guards only `null` / `undefined`**, not a wrong type: `true?.toLowerCase()` still throws.

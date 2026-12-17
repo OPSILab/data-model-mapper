@@ -877,7 +877,11 @@ The ID is be composed by:
 * **`urn:ngsi-ld`**, statically added.
 * **`entity-type`**, target Data Model, as specified in [**Input**](#conf-input) Configuration step .
 * **`site`**, **`service`**, **`group`**, whose values was defined in [**ID Pattern**](#conf-id) Configuration step.
-* **`entityName`**: as specified either in the **`entitySourceId`** field of JSON Map or automatically generated.
+* **`entityName`**: as specified either in the **`entitySourceId`** field of JSON Map or automatically generated:
+  - a **SOURCE** field, also with dot notation (`"properties.BIKE_SH"`): its value, spaces removed;
+  - an array of **SOURCE** fields: their values joined by **`idSeparator`** (see [3.1](#conf-application));
+  - only **`static:`** values, alone (`"static:station"`) or in an array (`["static:station"]`): a prefix completed with the row number, `station-1`, `station-2`...;
+  - no `entitySourceId`, or a **SOURCE** field missing in the row: `<source name>-<time of the mapping>-<row>`, e.g. `bikes-20261217T103045123Z-1`. The source name is the name of the source saved in the database, or the file name of the source file, URL or Minio object without extension; inline data have no name, so the id is `<time of the mapping>-<row>`. The time is the same for every row of one mapping (compact UTC), so two mappings never get the same ids: mapping the same data again creates **new** entities in Orion instead of updating the existing ones. Map an **`entitySourceId`** to get stable ids.
 
 > **`NOTE`** If config.NGSI_entity is set to false, the output ID will just be the value spcified in the map file of the key corresponding on the config.entitySourceId field with the row index concatenated (e.g. if the entitySourceId is "ID" and "ID" in the map file is set to "static:ID : ", the output ID field would be "ID :1" for the first row, "ID :2" for the second row...)
 

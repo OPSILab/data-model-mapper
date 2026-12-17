@@ -17,7 +17,6 @@
  ******************************************************************************/
 
 
-const mapper = require('json-mapper');
 const fs = require('fs');
 const config = require('../config');
 const utils = require('./utils/utils.js');
@@ -396,26 +395,6 @@ const encodingHandler = (mapSourceSubField, source) => {
     return utils.encode(encoding, outputValue)
 };
 
-/**
- *
- *
- * @param {"Analyzed Map"} parsedSourceKey This is the analyzed map that informs the external library converter on what to do (if is a new Function(...) it won't check the
- * input source but it will set the output field to the return of the function)
- * @param {"Map"} normSourceKey The map object
- * @param {"Data model"} schemaDestKey This is the schema
- * @param {"Source file"} source The input source file
- * @return {"Analyzed Map"} parsedSourceKey This is the analyzed map that informs the external library converter on what to do (if is a new Function(...) it won't check the
- * input source but it will set the output field to the return of the function)
- */
-
-/*const check = (x) => {
-    if (typeof x == "object")
-        for (let subKey in x)
-            x[subKey] = check(x[subKey])
-    if (typeof x == "string" && x.startsWith("static:"))
-        return new Function("input", "return '" + x.match(staticPattern)[1] + "'");
-    return x
-};*/
 
 
 /* Fresh accumulator matching the shape of the map node, so arrays stay arrays. */
@@ -594,8 +573,6 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
             }
             logger.debug({ parsedSourceKey, key, includes: key.includes('.') })
 
-            // Add type to the nested map field
-            //parsedNorm[key]['type'] = new Function("input", "return '" + schemaFieldType + "'");
         }
         else if (Array.isArray(normSourceKey) && schemaDestKey?.type == "string")
             parsedSourceKey = handleSourceFieldsArray(normSourceKey, false, source).result;
@@ -687,17 +664,24 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                         parsedSourceKey = resIdFields.result;
                         isIdPrefix = resIdFields.isOnlyStatic;
                     }
-                    else if (normSourceKey.startsWith("static:"))
+                    else if (normSourceKey.startsWith("static:")) {
                         parsedSourceKey = normSourceKey.match(staticPattern)[1]
+                        // only static: a prefix, completed with the row number, as an array of only static values
+                        // (decided 2026-12-17; before: the same id for every row, each overwriting the previous in Orion)
+                        isIdPrefix = true
+                    }
                     else if (normSourceKey.startsWith("encode:"))
                         parsedSourceKey = encodingHandler(normSourceKey, source) //TODO align
                     else
-                        parsedSourceKey = source[normSourceKey] // parsedSourceKey = normSourceKey before this assigmnent, so parsedSourceKey = source[normSourceKey] and parsedSourceKey = source[parsedSourceKey] is the same
+                        // a dotted path too, as in the README example ("properties.BIKE_SH"); it was ignored and the id
+                        // fell back to the one built from the row number
+                        parsedSourceKey = readSourceField(source, normSourceKey)
                 }
                 else if (isForEach(normSourceKey) || Array.isArray(normSourceKey) && normSourceKey.some(isForEach)) {
                     // "foreach:" builds the array from the whole map value. The generic route below sends
                     // arrays to objectHandler, which takes them apart element by element and gave [null].
-                    if (schemaDestKey && schemaDestKey.type !== 'array') {
+                    // in no schema mode every field is a placeholder "object" (service.js): not a type to check against
+                    if (schemaDestKey && schemaDestKey.type !== 'array' && !config.noSchema) {
                         mapExpressionIssue(JSON.stringify(normSourceKey), `"foreach:" needs an array field, "${mapDestKey}" is a ${schemaDestKey.type}`)
                         continue
                     }
@@ -850,15 +834,10 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                     for (let i in parsedSourceKey)
                         tempObj[i] = parsedSourceKey[i]
                 }*/
-                //var converter = mapper.makeConverter({ [mapDestKey]: parsedSourceKey });
                 try {
-                    if (typeof parsedSourceKey == "function") {
-                        logger.warn("FUNCTION DETECTED")
-                        var converter = mapper.makeConverter({ [mapDestKey]: parsedSourceKey });
-                        singleResult = converter(source);
-                    }
-                    else
-                        singleResult = { [mapDestKey]: parsedSourceKey }
+                    // the mapped value is always data: the map is JSON and no handler builds a function any more (they
+                    // used to generate code with new Function, run through json-mapper's makeConverter)
+                    singleResult = { [mapDestKey]: parsedSourceKey }
                     //singleResult = converter(source);
                     logger.debug({ singleResult })
                     //singleResult = checkSingleResult(singleResult, source)
@@ -1080,7 +1059,6 @@ const handleSourceFieldsArray = (sourceFieldArray, sourceFieldType, source, sepa
 */
 const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
     //let foreachIndex = []
-    let foreachFound = false
 
     logger.debug({ sourceFieldArray, itemsType })
     /*if (typeof sourceFieldArray == "string" && sourceFieldArray[0] == "[")
@@ -1096,7 +1074,6 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
     if (Array.isArray(sourceFieldArray)) {
         var finalArray = [];
         var sourceIndexes = [];
-        var resultString = undefined;
         // If value of string array startwith "static:" it is a static string to be concatenated,
         // not the name of the source field.
         // Items are APPENDED, never written at their index: "foreach:" adds one item per element of its
@@ -1112,7 +1089,6 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
                 finalArray.push(staticValue(value, itemsType));
             }
             else if (isForEach(value)) {
-                if (!foreachFound) foreachFound = true
                 // foreach:<array field>,toarray:<field>,<field>... -> one array per element of the array field
                 const subOperator = value.match(forEachPattern)[1];
                 const forEachArgument = subOperator.split(',')[0];
@@ -1165,22 +1141,6 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
         // print Array String as output
         logger.debug({ finalArray })
         return finalArray
-        /*resultString = '[';
-        finalArray.forEach(function (value, index) {
-            if (value.startsWith("input")) {
-                resultString += value + ',';
-
-            } else { //static
-                resultString += '"' + value + '",';
-            }
-            //if (foreachIndex.includes(index)) resultString = resultString.substring(1, resultString.length - 1)
-        });
-
-        resultString = resultString.slice(0, resultString.length - 1) + ']';
-        logger.debug({ resultString })
-        if (foreachFound)
-            return new Function("input", "return " + resultString.substring(1, resultString.length - 1));
-        return new Function("input", "return " + resultString)//.substring(1, resultString.length - 1);*/
     }
     else {
         //let parsed = JSON.parse(JSON.stringify(sourceFieldArray))

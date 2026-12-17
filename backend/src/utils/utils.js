@@ -851,40 +851,49 @@ const uuid = () => {
  * 
  * 
  */
+/* The name of a source in the ids built without entitySourceId: the last part of a path, a URL or a Minio object name,
+ * without query, fragment and extension ("input/bikes.csv", "https://x.it/a/bikes.csv?y=1" -> "bikes"); a name that is
+ * not a path (a source saved in the database) stays as it is. extractFilenameFromPath matched only Windows paths.
+ */
+const sourceNameForId = (text) => {
+    if (typeof text !== 'string' || text.trim() === '')
+        return undefined
+    const last = text.split(/[?#]/)[0].split(/[\\/]/).filter(Boolean).pop()
+    return last ? (last.replace(extensionPattern, '') || last) : undefined
+}
+
+/* The time of the mapping in the ids, the same for every row of one mapping: computed at the first row and kept in
+ * the config of the request (a new copy for each request, see service.mapData). Compact UTC: 20261217T103045123Z.
+ */
+const mappingTimestamp = (config) => config.idTimestamp || (config.idTimestamp = new Date().toISOString().replace(/[-:.]/g, ''))
+
 const createSynchId = (type, site, service, group, entityName, isIdPrefix, rowNumber, NGSI_entity, config) => {
     logger.debug({ service, group })
     if (type === undefined)
         type = "SomeType"
-    if (entityName) {
+    // a presence check, not a truthy one: an id 0 is an id (it fell back to the one built from the row number)
+    if (entityName !== undefined && entityName !== null && entityName !== '') {
         if (isIdPrefix)
             entityName = ('' + entityName).replace(/\s/g, "") + "-" + rowNumber;
         else
             entityName = ('' + entityName).replace(/\s/g, "");
     } else {
-        entityName = extractFilenameFromPath(config.sourceDataPath.replace(/\s/g, "") + "-" + rowNumber);
+        // No entitySourceId (decided 2026-12-17): <source name>-<time of the mapping>-<row>, or <time>-<row> when the
+        // source has no name (inline data). Before: config.sourceDataPath + row, which in server mode is the input
+        // folder of the server ("input/-1"): the same ids for every request, so two datasets overwrote each other in
+        // Orion. The source name is set per request by service.mapData (config.idSourceName); from the command line
+        // sourceDataPath is the source file itself.
+        const sourceName = config.idSourceName ?? (config.mode === 'commandLine' ? sourceNameForId(config.sourceDataPath) : undefined)
+        entityName = [sourceName, mappingTimestamp(config), rowNumber]
+            .filter(part => part !== undefined && part !== null && part !== '')
+            .join('-')
+            .replace(/\s/g, "");
     }
 
     // Group field is optional
     return "urn:ngsi-ld:" + type + ":" + (site ? site + ":" : "") + (service ? service + ":" : "") + (group ? group + ":" : "") + cleanIdString(entityName, NGSI_entity, config);
 };
 
-
-const parseFunction = (str) => {
-    var fn_body_idx = str.indexOf('{'),
-        fn_body = str.substring(fn_body_idx + 1, str.lastIndexOf('}')),
-        fn_declare = str.substring(0, fn_body_idx),
-        fn_params = fn_declare.substring(fn_declare.indexOf('(') + 1, fn_declare.lastIndexOf(')')),
-        args = fn_params.split(',');
-
-    args.push(fn_body);
-
-    function Fn() {
-        return Function.apply(this, args);
-    }
-    Fn.prototype = Function.prototype;
-
-    return new Fn();
-};
 
 const extractFilenameFromPath = (string) => {
 
@@ -1432,9 +1441,9 @@ module.exports = {
     cleanRow: cleanRow,
     uuid: uuid,
     createSynchId: createSynchId,
+    sourceNameForId: sourceNameForId,
     extensionPattern: extensionPattern,
     httpPattern: httpPattern,
-    parseFunction: parseFunction,
     printFinalReportAndSendResponse: printFinalReportAndSendResponse,
     extractFilenameFromPath: extractFilenameFromPath,
     addAuthenticationHeader: addAuthenticationHeader,
