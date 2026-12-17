@@ -553,8 +553,17 @@ or if also the **SOURCE** field is a "**nested field**" (as previous case, MUST 
 
 6) **Shape of the `VALUE` and type of the DESTINATION field**:
    - **Array** field: a String Array gives one item per value (**`["street", "static:x"]`** gives `["Example Avenue", "x"]`); a **SOURCE** field that is already an array is copied as it is; a **SOURCE** field (or a dotted path) with a single value is wrapped in an array (**`"tags": "street"`** gives `["Example Avenue"]`), and a warning in the mapping report says so (`"Map value adapted"`, in the `warnings` of the report details, listed when `report.errorsDetails` is on; it is also logged).
-   - Dotted paths work on every type of field (string, number, integer, boolean, array, object), at the first level and inside objects.
-   - An **object** in the map on a **string** field, and an array of fields on a **number** or **integer** field, are not mapped and are reported in the errors of the mapping report.
+   - Dotted paths work on every type of field (string, number, integer, boolean, date-time, array, object), at the first level and inside objects.
+   - An **object** in the map on a string, number, integer or boolean field, an array of fields on a number, integer or boolean field, and **`encode:`** on a number, integer, boolean or date-time field are not mapped and are reported in the errors of the mapping report. On an array field, an object of the map or an encoded string is wrapped in an array, with the warning above.
+
+7) **Source values and type of the DESTINATION field**: the value read from the **SOURCE** is converted to the type of the field when it can be, the same at the first level, inside objects and for the items of an array whose schema declares the items type (`items: { type: "number" }`); without an items type the items stay as in the source.
+   - **string**: numbers and booleans become strings (`42` gives `"42"`); `""` is a value and stays.
+   - **number** / **integer**: numbers, and strings of a number (`"42"`); an integer field takes whole numbers only.
+   - **boolean**: `true` / `false`, `"true"` / `"false"` in any case, `"1"` / `"0"`, `1` / `0`.
+   - **date-time** (string with `format: "date-time"`): ISO 8601 (`2024-01-02`, `2024-01-02T10:00:00Z`, `2024-01-02 10:00`, with or without an offset such as `+01:00`), RFC 2822 (`Tue, 02 Jan 2024 10:00:00 GMT`), or milliseconds since 1970, as a number or as a string of digits. A date without a time zone is read as **UTC**. Other formats, such as `02/01/2024`, are not accepted. A String Array on a date-time field is joined first, so a date and a time in two columns can be mapped together.
+   - A field missing in the source, or `""` on a non-string field, is simply not mapped (no `false` or `0` is invented).
+   - A value that cannot be converted (`"abc"` on a number, `"yes"` on a boolean, a date in another format) is not mapped and is reported in the errors of the mapping report. In an array with an items type, one item that cannot be converted leaves the whole array unmapped, so that the positions of the other items do not change.
+   - **`static:`** values keep their own rule (see 1): a value not of the type of the field stays the string, and the validation reports the type mismatch.
 
 > **`Note`** Following examples omit mandatory fields for mapped NGSI entities, such as **"id"** and **"type"**. These are automatically included by the tool.
 

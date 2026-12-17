@@ -18,7 +18,10 @@ const source = {
     points: [{ lon: 9.18, lat: 45.46 }, { lon: 9.19, lat: 45.47 }],
     geo: { pts: [{ lon: 1, lat: 2 }] },
     text: "not an array",
-    n: { num: "7", flag: "true", f: "nv" }
+    n: {
+        num: "7", flag: "true", f: "nv", date: "2025-05-06T07:08:09Z", deep: { v: "3 levels" },
+        millis: "1759262750467", local: "2024-01-02 10:00", decimal: 3.5, slashed: "02/01/2024", garbage: "v-42"
+    }
 }
 
 const schema = () => ({
@@ -28,14 +31,17 @@ const schema = () => ({
         detail: {
             type: "object", properties: {
                 coordinates: { type: "array" }, label: { type: "string" },
-                amount: { type: "number" }, count: { type: "integer" }, open: { type: "boolean" }, tags: { type: "array" }
+                amount: { type: "number" }, count: { type: "integer" }, open: { type: "boolean" }, tags: { type: "array" },
+                when: { type: "string", format: "date-time" }
             }
         },
         label: { type: "string" },
+        when: { type: "string", format: "date-time" },
         amount: { type: "number" },
         count: { type: "integer" },
         open: { type: "boolean" },
         tags: { type: "array" },
+        numbers: { type: "array", items: { type: "number" } },
         code64: { type: "string" },
         type: { type: "string" }
     }
@@ -193,8 +199,120 @@ describe("String Array separator", function () {
         assert.strictEqual(map({ detail: { label: ["name", "code"] } }, { stringArraySeparator: "-" }).result.detail.label, "Racks-12")
     })
 
+    it("filterMatch, unionDelimiter, allowParenthesis from the config of the request (they were read from the server config only)", function () {
+        const label = ["static:Via (centro)", "name"]
+        assert.strictEqual(map({ label }, { filterMatch: false }).result.label, "Via (centro)Racks")
+        assert.strictEqual(map({ label }, { filterMatch: true, unionDelimiter: "|", allowParenthesis: true }).result.label, "|Via (centro)|Racks")
+        assert.strictEqual(map({ label }, { filterMatch: true, unionDelimiter: "|", allowParenthesis: false }).result.label, "|Via centro|Racks")
+    })
+
     it("idSeparator no longer applies to it", function () {
         assert.strictEqual(map({ label: ["name", "code"] }, { stringArraySeparator: "", idSeparator: "+" }).result.label, "Racks12")
+    })
+})
+
+/* Source values and the type of their field (decided 2026-12-17): converted when they can be, otherwise not mapped and
+ * reported; missing or "" not mapped (no invented false / 0). The same at the first level and inside an object.
+ */
+describe("source values converted to the type of the field", function () {
+    const both = (field, mapValue) => [map({ [field]: mapValue }), map({ detail: { [field]: mapValue } })]
+        .map(({ result, errors }) => ({ value: field in result ? result[field] : result.detail?.[field], errors }))
+
+    for (const [title, field, mapValue, expected] of [
+        ["a number on a string field", "label", "size", "3"],
+        ["a boolean on a string field", "label", "open", "true"],
+        ["\"\" on a string field stays", "label", "note", ""],
+        ["a numeric string on a number field", "amount", "code", 12],
+        ["a numeric string on an integer field", "count", "code", 12],
+        ["\"1\" / true on a boolean field", "open", "open", true],
+        ["milliseconds as a string on a date-time field", "when", "n.millis", "2025-09-30T20:05:50.467Z"],
+        ["a date without a time zone is UTC", "when", "n.local", "2024-01-02T10:00:00.000Z"],
+    ])
+        it(`${title}: ${JSON.stringify(expected)}, at both levels`, function () {
+            for (const { value, errors } of both(field, mapValue)) {
+                assert.strictEqual(value, expected)
+                assert.deepStrictEqual(errors, [])
+            }
+        })
+
+    for (const [title, field, mapValue] of [
+        ["missing on a boolean field (it was false)", "open", "nothing"],
+        ["\"\" on a number field (it was 0)", "amount", "note"],
+        ["missing on a date-time field", "when", "nothing"],
+    ])
+        it(`${title}: not mapped, no error`, function () {
+            for (const { value, errors } of both(field, mapValue)) {
+                assert.strictEqual(value, undefined)
+                assert.deepStrictEqual(errors, [])
+            }
+        })
+
+    for (const [title, field, mapValue, message] of [
+        ["a word on a number field", "amount", "name", /is not a number/],
+        ["3.5 on an integer field", "count", "n.decimal", /is not an integer/],
+        ["a word on a boolean field (it was false)", "open", "name", /is not a boolean/],
+        ["a boolean on a date-time field (it was 1970)", "when", "open", /is not a date/],
+        ["a day/month/year date (it was read month/day)", "when", "n.slashed", /is not a date/],
+        ["text that is not a date (\"v-42\" was 2041)", "when", "n.garbage", /is not a date/],
+        ["encode: on a number field", "amount", 'encode:base64:["name"]', /"encode:" gives a string/],
+        ["an object on a boolean field", "open", { sub: "name" }, /an object cannot fill a boolean field/],
+    ])
+        it(`${title}: not mapped, reported, at both levels`, function () {
+            for (const { value, errors } of both(field, mapValue)) {
+                assert.strictEqual(value, undefined)
+                assert.strictEqual(errors.length, 1)
+                assert.match(errors[0].details, message)
+            }
+        })
+})
+
+describe("items of an array field", function () {
+    it("without an items type, as in the source (the first level turned \"12\" into 12)", function () {
+        assert.deepStrictEqual(map({ tags: ["name", "code"] }).result.tags, ["Racks", "12"])
+        assert.deepStrictEqual(map({ detail: { tags: ["name", "code"] } }).result.detail.tags, ["Racks", "12"])
+    })
+
+    it("with an items type, converted; static too, also alone", function () {
+        assert.deepStrictEqual(map({ numbers: ["code", "static:5", "size"] }).result.numbers, [12, 5, 3])
+        assert.deepStrictEqual(map({ numbers: "static:5" }).result.numbers, [5])
+    })
+
+    it("an item that cannot be converted: the whole array is not mapped (the positions would move), reported", function () {
+        const { result, errors } = map({ numbers: ["code", "name"] })
+        assert.strictEqual(result.numbers, undefined)
+        assert.strictEqual(errors.length, 1)
+        assert.match(errors[0].details, /item 2: the source value "Racks" is not a number, the array is not mapped/)
+    })
+
+    it("one object of the map on an array field: wrapped, with a warning", function () {
+        const { result, warnings } = map({ tags: { sub: "name" } })
+        assert.deepStrictEqual(result.tags, [{ sub: "Racks" }])
+        assert.strictEqual(warnings.length, 1)
+    })
+})
+
+/* The map comes from the client: it must never be executed. mapHandler used to build "source['<map value>']" and eval
+ * it (number fields, date-time fields, dotted items of an array), so a map value could run any code on the server.
+ */
+describe("map values are data, never code", function () {
+    for (const [title, mapData] of [
+        ["a dotted path on a number field", { amount: "n.num'] + (globalThis['dmmMapExecuted'] = 1) + source['x" }],
+        ["static: on a date-time field", { when: "static:;globalThis['dmmMapExecuted'] = 1" }],
+        ["a dotted item of an array inside an object", { detail: { tags: ["n.num'] + (globalThis['dmmMapExecuted'] = 1) + source['x"] } }],
+    ])
+        it(title, function () {
+            delete globalThis.dmmMapExecuted
+            map(mapData)
+            assert.strictEqual(globalThis.dmmMapExecuted, undefined)
+        })
+
+    it("date-time: a dotted path and a static value (static gave nothing)", function () {
+        assert.strictEqual(map({ when: "static:2020-01-02T03:04:05Z" }).result.when, "2020-01-02T03:04:05.000Z")
+        assert.strictEqual(map({ when: "n.date" }).result.when, "2025-05-06T07:08:09.000Z")
+    })
+
+    it("a path of three levels in an array item (the eval read only the last dot)", function () {
+        assert.deepStrictEqual(map({ detail: { tags: ["geo.pts", "n.deep.v"] } }).result.detail.tags, [source.geo.pts, "3 levels"])
     })
 })
 

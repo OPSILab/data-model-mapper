@@ -56,15 +56,141 @@ const configValue = (key) => (currentConfig || config)[key] ?? config[key]
 const asArrayValue = (value, expression) => {
     if (value === undefined || value === null || Array.isArray(value))
         return value
-    mapValueWarning(JSON.stringify(expression), `the field is an array and the source value is not: wrapped in an array`)
+    mapValueWarning(JSON.stringify(expression), `the field is an array and the mapped value is not: wrapped in an array`)
     return [value]
+}
+
+/* A SOURCE value converted to the type of its field (decided 2026-12-17), the same at the first level, inside objects
+ * and for the items of arrays whose schema declares the items type:
+ * - string: numbers and booleans become strings ("" is a value and stays); objects and arrays cannot;
+ * - number / integer: numbers, and strings of a number ("42"); integer only whole numbers;
+ * - boolean: true / false, "true" / "false" (any case), "1" / "0", 1 / 0;
+ * - date-time: a date string, or milliseconds since 1970 as a number or a string of digits (Waze pubMillis, CSV);
+ * - missing, null, or "" on a non-string field: not mapped, no error (before: false on a boolean, 0 on a number);
+ * - anything else: not mapped, reported (before: NaN, false, a 1970 date, or the field gone in an exception).
+ * "static:" values keep their own rule (staticValue: not of the type, the string goes to the validation).
+ * Returns { value }, { missing: true } or { error }.
+ */
+/* A date of the source (decided 2026-12-17): ISO 8601 ("2024-01-02", "2024-01-02T10:00:00Z", "2024-01-02 10:00",
+ * "...+01:00"), RFC 2822 ("Tue, 02 Jan 2024 10:00:00 GMT"), or milliseconds since 1970 (a number or a string of
+ * digits). Without a time zone: UTC, so the same data gives the same date on every server. Anything else, or a day
+ * that does not exist (2024-02-30), is not a date: undefined. Before, new Date(text) took anything ("v-42" became
+ * 2041, "02/01/2024" the 1st of February) and read dates without a zone in the time zone of the server.
+ */
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i
+const RFC_DATE = /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*)?(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?\s*(GMT|UT|UTC|Z|[+-]\d{4})?$/i
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const validDateParts = (year, month, day, hour = 0, minute = 0, second = 0) =>
+    month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
+    && hour <= 23 && minute <= 59 && second <= 59
+const parseSourceDate = (value) => {
+    if (typeof value === 'number')
+        return Number.isFinite(value) ? new Date(value) : undefined
+    const text = String(value).trim()
+    if (/^\d+$/.test(text))
+        return new Date(Number(text))
+    let match = text.match(ISO_DATE)
+    if (match) {
+        const [, year, month, day, hour = '00', minute = '00', second = '00', fraction = '', zone] = match
+        if (!validDateParts(+year, +month, +day, +hour, +minute, +second))
+            return undefined
+        const offset = !zone || zone.toUpperCase() === 'Z' ? 'Z' : zone.length === 5 ? zone.slice(0, 3) + ':' + zone.slice(3) : zone
+        return new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}${fraction.slice(0, 4)}${offset}`)
+    }
+    match = text.match(RFC_DATE)
+    if (match) {
+        const [, day, monthName, year, hour, minute, second = '00', zone] = match
+        const month = MONTHS.indexOf(monthName.toLowerCase()) + 1
+        if (!validDateParts(+year, month, +day, +hour, +minute, +second))
+            return undefined
+        const offset = !zone || /^(GMT|UT|UTC|Z)$/i.test(zone) ? 'Z' : zone.slice(0, 3) + ':' + zone.slice(3)
+        return new Date(`${year}-${String(month).padStart(2, '0')}-${day.padStart(2, '0')}T${hour}:${minute}:${second}${offset}`)
+    }
+    return undefined
+}
+
+const typeWithArticle = (type) => (type === 'integer' ? 'an integer' : 'a ' + type)
+const isEncode = (mapValue) => typeof mapValue === 'string' && mapValue.startsWith("encode:")
+// the fields an "encode:" string cannot fill: numbers, booleans, dates (on an array field it is wrapped)
+const encodeCannotFill = (fieldSchema) => ['number', 'integer', 'boolean'].includes(fieldSchema?.type)
+    || (fieldSchema?.type === 'string' && fieldSchema.format === 'date-time')
+const fieldKind = (fieldSchema) => fieldSchema?.format === 'date-time' ? 'a date-time' : typeWithArticle(fieldSchema?.type)
+const convertSourceValue = (value, type, format) => {
+    const isDate = type === 'string' && format === 'date-time'
+    if (value === undefined || value === null || (value === '' && (type !== 'string' || isDate)) || (typeof value === 'string' && value.trim() === '' && type !== 'string'))
+        return { missing: true }
+    if (isDate) {
+        if (typeof value !== 'string' && typeof value !== 'number')
+            return { error: `the source value ${JSON.stringify(value)} is not a date` }
+        const date = parseSourceDate(value)
+        return !date || isNaN(date.getTime())
+            ? { error: `the source value ${JSON.stringify(value)} is not a date (ISO 8601, RFC 2822 or milliseconds)` }
+            : { value: date.toISOString() }
+    }
+    if (type === 'string') {
+        if (typeof value === 'number' || typeof value === 'boolean')
+            return { value: String(value) }
+        if (typeof value === 'object')
+            return { error: `the source value ${JSON.stringify(value).slice(0, 80)} is not a string` }
+        return { value }
+    }
+    if (type === 'number' || type === 'integer') {
+        const number = typeof value === 'number' ? value : typeof value === 'string' ? Number(value.trim()) : NaN
+        if (!Number.isFinite(number) || (type === 'integer' && !Number.isInteger(number)))
+            return { error: `the source value ${JSON.stringify(value).slice(0, 80)} is not ${typeWithArticle(type)}` }
+        return { value: number }
+    }
+    if (type === 'boolean') {
+        if (typeof value === 'boolean')
+            return { value }
+        const text = (typeof value === 'string' || typeof value === 'number') ? String(value).trim().toLowerCase() : undefined
+        if (text === 'true' || text === '1')
+            return { value: true }
+        if (text === 'false' || text === '0')
+            return { value: false }
+        return { error: `the source value ${JSON.stringify(value).slice(0, 80)} is not a boolean` }
+    }
+    return { value }
+}
+
+/* convertSourceValue for a field: the value, or undefined (not mapped) with the error in the report. */
+const sourceValueFor = (value, type, format, expression, key) => {
+    const converted = convertSourceValue(value, type, format)
+    if (converted.error)
+        mapExpressionIssue(JSON.stringify(expression), converted.error + (key ? ` ("${key}")` : ''))
+    return converted.value
+}
+
+/* The items of an array field converted to the items type of the schema, when it declares one of number / integer /
+ * boolean; without it the values stay as in the source (before, the first level guessed "integer" from the first
+ * characters of the value). A missing item stays where it is, so the positions do not move. An item that cannot be
+ * converted is not skipped, for the same reason ([lon, lat] would become [lat]): the whole field is not mapped.
+ */
+const convertArrayItems = (value, itemsType, expression) => {
+    if (!['number', 'integer', 'boolean'].includes(itemsType) || value === undefined || value === null)
+        return value
+    const items = Array.isArray(value) ? value : [value]
+    const converted = []
+    for (const [index, item] of items.entries()) {
+        if (item === undefined || item === null) {
+            converted.push(item)
+            continue
+        }
+        const result = convertSourceValue(item, itemsType)
+        if (result.error) {
+            mapExpressionIssue(JSON.stringify(expression), `item ${index + 1}: ${result.error}, the array is not mapped`)
+            return undefined
+        }
+        converted.push(result.missing ? item : result.value)
+    }
+    return Array.isArray(value) ? converted : converted[0]
 }
 
 /* The value of a source field named in the map, plain ("f") or a dotted path ("n.f"). */
 const readSourceField = (source, field) => typeof field === 'string' ? extractFromNestedField(source, field) : undefined
 
 function defineFilterMatch(staticMatch) {
-    if (config.allowParenthesis)
+    if (configValue('allowParenthesis'))
         return staticMatch[1].match(/^([^\n<>"'=;]*)(\((.*)\))?(.*)$/)
     return staticMatch[1].match(/^([^\(]*)(\((.*)\)|\n|<|>|"|'|=|;|\(|\))(.*)$/)
 }
@@ -291,47 +417,9 @@ const encodingHandler = (mapSourceSubField, source) => {
     return x
 };*/
 
-const getArrayItemType = (source, normSourceKey, schemaDestKey) => {//TODO questa funzione non mi è chiara. Cosa dovrebbe fare esattamente ? Che range di input ha?
-    //return schemaDestKey?.items?.type
-    if (schemaDestKey?.items?.type)
-        return schemaDestKey.items.type
-    // A map value that is not a field of this row ("toarray:...", a column missing in this row): there is nothing
-    // to infer the type from, and reading [0] of undefined threw, so the field vanished in the caller's catch.
-    if (source?.[normSourceKey] === undefined || source[normSourceKey] === null)
-        return undefined
-    logger.debug(source, normSourceKey, schemaDestKey)
-    if (
-        typeof (source[normSourceKey] == "string") &&
-        (
-            !isNaN(Number(source[normSourceKey][0])) ||
-            (typeof source[normSourceKey] === "string" && !isNaN(Number(source[normSourceKey][1]))))
-    ) {
-        logger.debug(
-            Number(source[normSourceKey][0]),
-            Number(source[normSourceKey][1])
-        )
-        return "integer"
-    }
-
-    //return schemaDestKey?.items?.type
-    //schemaDestKey?.items?.type || ((Number(source[normSourceKey][0]) != NaN || Number(source[normSourceKey][1] != NaN)) && "integer")
-}
 
 /* Fresh accumulator matching the shape of the map node, so arrays stay arrays. */
 const freshContainer = (mapNode) => Array.isArray(mapNode) ? [] : {};
-
-/* Coerce a source value to boolean. A JSON source delivers real booleans, whereas CSV
- * delivers strings, so this must not assume either: calling .toLowerCase() on a boolean
- * throws "toLowerCase is not a function", and optional chaining does NOT help there
- * (it only guards null/undefined, not a value of the wrong type).
- */
-const toBoolean = (raw) => {
-    if (typeof raw === 'boolean')
-        return raw;
-    if (typeof raw === 'string')
-        return raw.toLowerCase() === 'true' || raw === '1';
-    return raw == 1;
-};
 
 const isStatic = (mapValue) => typeof mapValue === 'string' && mapValue.startsWith("static:");
 
@@ -426,36 +514,50 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
             if ((staticType === 'number' || staticType === 'integer' || staticType === 'boolean') && isStatic(mapSourceSubField)) {
                 logger.debug("static value of a number / integer / boolean field")
                 parsedSourceKey[key] = staticValue(mapSourceSubField, staticType)
-            } else if ((schemaFieldType === 'number' || schemaFieldType === 'integer') && Array.isArray(mapSourceSubField)) {
+            } else if (['number', 'integer', 'boolean'].includes(schemaFieldType) && Array.isArray(mapSourceSubField)) {
                 // as at the first level: concatenating numbers is almost always a mistake in the map (before: null,
                 // or for an integer a TypeError of .split on the array that dropped the whole object)
-                mapExpressionIssue(JSON.stringify(mapSourceSubField), `an array of fields cannot fill ${schemaFieldType === "integer" ? "an" : "a"} ${schemaFieldType} field ("${key}")`)
+                mapExpressionIssue(JSON.stringify(mapSourceSubField), `an array of fields cannot fill ${typeWithArticle(schemaFieldType)} field ("${key}")`)
                 delete parsedSourceKey[key]
-            } else if (schemaFieldType === 'number' || schemaFieldType === 'integer') {
-                logger.debug("schemaFieldType === 'number' || schemaFieldType === 'integer'")
-                // a dotted path too, as at the first level: before, a nested number gave null and an integer the string
-                const value = readSourceField(source, mapSourceSubField)
-                parsedSourceKey[key] = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : undefined
-            } else if (schemaFieldType === 'boolean') {
-                logger.debug("schemaFieldType === 'boolean'")
-                // a dotted path ("n.flag") read source["n.flag"], undefined, so false whatever the value
-                parsedSourceKey[key] = toBoolean(readSourceField(source, mapSourceSubField))
-            } else if (schemaFieldType === 'string' && isPlainObject(mapSourceSubField)) {
+            } else if (isEncode(mapSourceSubField) && encodeCannotFill(schemaDestSubKey)) {
+                // as at the first level (before: the field silently not mapped)
+                mapExpressionIssue(JSON.stringify(mapSourceSubField), `"encode:" gives a string, it cannot fill ${fieldKind(schemaDestSubKey)} field ("${key}")`)
+                delete parsedSourceKey[key]
+            } else if (['string', 'number', 'integer', 'boolean'].includes(schemaFieldType) && isPlainObject(mapSourceSubField)) {
                 // as at the first level (before: a TypeError of .includes on the object, the whole object dropped)
-                mapExpressionIssue(JSON.stringify(mapSourceSubField), `an object cannot fill a string field ("${key}")`)
+                mapExpressionIssue(JSON.stringify(mapSourceSubField), `an object cannot fill ${typeWithArticle(schemaFieldType)} field ("${key}")`)
                 delete parsedSourceKey[key]
+            } else if (schemaFieldType === 'number' || schemaFieldType === 'integer' || schemaFieldType === 'boolean') {
+                logger.debug("schemaFieldType number / integer / boolean")
+                // a dotted path too, as at the first level (before: null or the string "7" for numbers, false for a
+                // boolean whatever the value); not convertible: not mapped, reported
+                parsedSourceKey[key] = sourceValueFor(readSourceField(source, mapSourceSubField), schemaFieldType, undefined, mapSourceSubField, key)
+                if (parsedSourceKey[key] === undefined)
+                    delete parsedSourceKey[key]
             } else if (schemaFieldType === 'string' && schemaFieldFormat === 'date-time') {
                 logger.debug("schemaFieldType === 'string' && schemaFieldFormat === 'date-time'")
-                parsedSourceKey[key] = new Date(source[mapSourceSubField]).toISOString();
+                // static, dotted, two columns joined, milliseconds: as at the first level (before: only a plain field,
+                // and a value that was not a date threw a RangeError that dropped the whole object)
+                const date = isStatic(mapSourceSubField) ? mapSourceSubField.match(staticPattern)[1]
+                    : Array.isArray(mapSourceSubField) ? handleSourceFieldsArray(mapSourceSubField, false, source).result
+                        : readSourceField(source, mapSourceSubField)
+                parsedSourceKey[key] = sourceValueFor(date, 'string', 'date-time', mapSourceSubField, key)
+                if (parsedSourceKey[key] === undefined)
+                    delete parsedSourceKey[key]
             } else if (schemaFieldType === 'string' && Array.isArray(mapSourceSubField)) {
                 logger.debug("schemaFieldType === 'string' && Array.isArray(mapSourceSubField)")
                 parsedSourceKey[key] = handleSourceFieldsArray(mapSourceSubField, false, source).result
+            } else if (schemaFieldType === 'array' && isPlainObject(mapSourceSubField) && !Array.isArray(normSourceKey)) {
+                // one object built from the map on an array field: wrapped, as at the first level (before: dropped)
+                parsedSourceKey[key] = asArrayValue(objectHandler(freshContainer(mapSourceSubField), mapSourceSubField, schemaDestSubKey?.items, source, ignoreValidation), mapSourceSubField)
             } else if (schemaFieldType === 'array') {
                 logger.debug("schemaFieldType === 'array'");
                 parsedSourceKey[key] = handleSourceFieldsToDestArray(mapSourceSubField, source, schemaDestSubKey?.items?.type)
                 // a property of type array (not an item of a first-level array, which comes here one item at a time)
                 if (!Array.isArray(normSourceKey))
                     parsedSourceKey[key] = asArrayValue(parsedSourceKey[key], mapSourceSubField)
+                if (parsedSourceKey[key] === undefined)
+                    delete parsedSourceKey[key]
             }
             else if (schemaFieldType === 'string' && typeof mapSourceSubField === 'string' && (mapSourceSubField.startsWith("static:") || mapSourceSubField == "")) {
                 logger.debug("schemaFieldType === 'string' && typeof mapSourceSubField === 'string' && (mapSourceSubField.startsWith(static:) || mapSourceSubField == '')")
@@ -480,12 +582,15 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
                     // Accumulate into a FRESH object: passing mapSourceSubField as destination
                     // mutated the map in place and left unmatched sub-keys holding the raw value.
                     : objectHandler(freshContainer(mapSourceSubField), mapSourceSubField, schemaDestSubKey, source, ignoreValidation)
-            } else if (mapSourceSubField.includes('.')) {// && dotPattern.test(key)) 
-                logger.debug("mapSourceSubField.includes(.)")
-                parsedSourceKey[key] = extractFromNestedField(source, mapSourceSubField);
-            } else {  // normal string no action required
-                logger.debug("normal string no action required")
-                parsedSourceKey[key] = source[mapSourceSubField];
+            } else if (schemaFieldType === 'string') {
+                // plain or dotted; numbers and booleans become strings, as at the first level (before: kept as they
+                // were, and the validation dropped them)
+                parsedSourceKey[key] = sourceValueFor(readSourceField(source, mapSourceSubField), 'string', undefined, mapSourceSubField, key)
+                if (parsedSourceKey[key] === undefined)
+                    delete parsedSourceKey[key]
+            } else {  // plain or dotted, no type to convert to
+                logger.debug("plain or dotted field")
+                parsedSourceKey[key] = readSourceField(source, mapSourceSubField);
             }
             logger.debug({ parsedSourceKey, key, includes: key.includes('.') })
 
@@ -604,14 +709,38 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                 }
                 // Map values whose shape cannot fill the field. Before, the array went into the number field as it
                 // was and the object into the string field (the generic route below sends both to objectHandler).
-                else if (Array.isArray(normSourceKey) && (schemaDestKey?.type === 'number' || schemaDestKey?.type === 'integer')) {
+                else if (Array.isArray(normSourceKey) && ['number', 'integer', 'boolean'].includes(schemaDestKey?.type)) {
                     // concatenating numbers ("42", "42" -> 4242) is almost always a mistake in the map
-                    mapExpressionIssue(JSON.stringify(normSourceKey), `an array of fields cannot fill ${schemaDestKey.type === "integer" ? "an" : "a"} ${schemaDestKey.type} field`)
+                    mapExpressionIssue(JSON.stringify(normSourceKey), `an array of fields cannot fill ${typeWithArticle(schemaDestKey.type)} field`)
                     continue
                 }
-                else if (isPlainObject(normSourceKey) && schemaDestKey?.type === 'string') {
-                    mapExpressionIssue(JSON.stringify(normSourceKey), `an object cannot fill a string field`)
+                else if (isPlainObject(normSourceKey) && ['string', 'number', 'integer', 'boolean'].includes(schemaDestKey?.type)) {
+                    mapExpressionIssue(JSON.stringify(normSourceKey), `an object cannot fill ${typeWithArticle(schemaDestKey.type)} field`)
                     continue
+                }
+                else if (isEncode(normSourceKey) && encodeCannotFill(schemaDestKey)) {
+                    // "encode:" gives a string (before: the field was silently not mapped)
+                    mapExpressionIssue(JSON.stringify(normSourceKey), `"encode:" gives a string, it cannot fill ${fieldKind(schemaDestKey)} field`)
+                    continue
+                }
+                else if (isPlainObject(normSourceKey) && schemaDestKey?.type === 'array')
+                    // one object built from the map: wrapped, as a single value (before: the object in the array field)
+                    parsedSourceKey = asArrayValue(objectHandler(freshContainer(normSourceKey), normSourceKey, schemaDestKey.items, source, config.ignoreValidation), normSourceKey)
+                else if (Array.isArray(normSourceKey) && schemaDestKey?.type === 'string') {
+                    // String Array, joined; on a date-time field the joined text is read as a date (date and time in two
+                    // columns). The generic route below sent it to objectHandler, which joined it without the date.
+                    parsedSourceKey = handleSourceFieldsArray(normSourceKey, false, source).result
+                    if (schemaDestKey.format === 'date-time')
+                        parsedSourceKey = sourceValueFor(parsedSourceKey, 'string', 'date-time', normSourceKey)
+                    if (parsedSourceKey === undefined)
+                        continue
+                }
+                else if (Array.isArray(normSourceKey) && schemaDestKey?.type === 'array' && normSourceKey.every(value => typeof value === 'string')) {
+                    // the items in order, with the items type of the schema, as inside an object (the generic route
+                    // below took them one at a time and guessed numbers from the content: "42" became 42)
+                    parsedSourceKey = handleSourceFieldsToDestArray(normSourceKey, source, schemaDestKey.items?.type)
+                    if (parsedSourceKey === undefined)
+                        continue
                 }
                 else if (schemaDestKey && schemaDestKey.type === 'object' || typeof normSourceKey === 'object') //TODO fix : gli array vengono dirottati qui e funziona solo perché l'ho adattato anche agli array, però meglio utilizzare la funzione giusta per gli array...
                     // An object destination whose map value is a STRING names a source field
@@ -630,39 +759,40 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                 else if (schemaDestKey && schemaDestKey.type === 'array') {
                     logger.debug("schemaDestKey && schemaDestKey.type === 'array'")
                     logger.debug({ source, normSourceKey })
-                    parsedSourceKey = asArrayValue(handleSourceFieldsToDestArray(normSourceKey, source, getArrayItemType(source, normSourceKey, schemaDestKey)), normSourceKey)
+                    // the items type of the schema only (getArrayItemType guessed "integer" from the first characters)
+                    parsedSourceKey = asArrayValue(handleSourceFieldsToDestArray(normSourceKey, source, schemaDestKey.items?.type), normSourceKey)
                     logger.debug("parsedSourceKeySet", { parsedSourceKey })
+                    if (parsedSourceKey === undefined)
+                        continue
                 }
                 else if (schemaDestKey && (schemaDestKey.type === 'number' || schemaDestKey.type === 'integer')) {
                     logger.debug("schemaDestKey && (schemaDestKey.type === 'number' || schemaDestKey.type === 'integer')")
                     if (isStatic(normSourceKey))
                         parsedSourceKey = staticValue(normSourceKey, schemaDestKey.type);
                     else {
-                        parsedSourceKey = handleDottedField(normSourceKey);
-                        if (parsedSourceKey.startsWith('[')) {
-                            let num = eval('source' + parsedSourceKey);
-                            if (typeof num === 'string')
-                                parsedSourceKey = Number(num);
-                            else if (typeof num === 'number')
-                                parsedSourceKey = num
-                            else 
-                                parsedSourceKey = undefined
-                        }
+                        // Never eval the map: "source" + the map value was executed, so a map value could run any code
+                        // on the server. readSourceField walks the path one key at a time.
+                        parsedSourceKey = sourceValueFor(readSourceField(source, normSourceKey), schemaDestKey.type, undefined, normSourceKey)
+                        if (parsedSourceKey === undefined)
+                            continue
                     }
                 }
                 else if (schemaDestKey && (schemaDestKey.type === 'boolean')) {
                     logger.debug("schemaDestKey && (schemaDestKey.type === 'boolean')")
-                    logger.debug(source[normSourceKey], source)
                     // readSourceField: a dotted path ("n.flag") read source["n.flag"], undefined, so false whatever the value
-                    parsedSourceKey = isStatic(normSourceKey) ? staticValue(normSourceKey, 'boolean') : toBoolean(readSourceField(source, normSourceKey))
+                    parsedSourceKey = isStatic(normSourceKey) ? staticValue(normSourceKey, 'boolean') : sourceValueFor(readSourceField(source, normSourceKey), 'boolean', undefined, normSourceKey)
+                    if (parsedSourceKey === undefined)
+                        continue
                 }
                 else if (schemaDestKey && schemaDestKey.type === 'string') {
                     logger.debug("schemaDestKey && schemaDestKey.type === 'string'")
                     if (schemaDestKey.format === 'date-time') {
-                        var date = eval('source' + handleDottedField(normSourceKey));
-                        if (date === undefined || date === '')
+                        // Never eval the map (a "static:" value went into the eval as it was, so it could run any code);
+                        // that also made "static:<date>" fail, a ReferenceError that dropped the field.
+                        var date = isStatic(normSourceKey) ? normSourceKey.match(staticPattern)[1] : readSourceField(source, normSourceKey);
+                        parsedSourceKey = sourceValueFor(date, 'string', 'date-time', normSourceKey)
+                        if (parsedSourceKey === undefined)
                             continue;
-                        parsedSourceKey = new Date(date).toISOString()
                     }
                     else if (Array.isArray(normSourceKey))
                         parsedSourceKey = handleSourceFieldsArray(normSourceKey, false, source).result
@@ -670,12 +800,12 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                         parsedSourceKey = normSourceKey.match(staticPattern)[1]
                     else if (typeof normSourceKey === 'string' && normSourceKey.startsWith("encode:"))
                         parsedSourceKey = encodingHandler(normSourceKey, source)//TODO align if not yet
-                    else if (normSourceKey.includes('.'))
-                        parsedSourceKey = extractFromNestedField(source, normSourceKey)
                     else {
-                        parsedSourceKey = source[parsedSourceKey]
-                        if (typeof parsedSourceKey == "number")
-                            parsedSourceKey = parsedSourceKey.toString()
+                        // plain or dotted; numbers and booleans become strings (before: numbers only, and not on a
+                        // dotted path)
+                        parsedSourceKey = sourceValueFor(readSourceField(source, normSourceKey), 'string', undefined, normSourceKey)
+                        if (parsedSourceKey === undefined)
+                            continue
                     }
                 }
                 else {
@@ -899,7 +1029,8 @@ const handleSourceFieldsArray = (sourceFieldArray, sourceFieldType, source, sepa
         var staticMatch = value.match(staticPattern);
         if (staticMatch && staticMatch.length > 0) {
             // filter forbidden characters
-            if (config.filterMatch) {
+            // filterMatch, unionDelimiter, allowParenthesis: from the config of the request too (configValue)
+            if (configValue('filterMatch')) {
                 var filterMatch = undefined;
                 //if (!(filterMatch = staticMatch[1].match(/^([^\n<>"'=;]*)(\((.*)\))?(.*)$/)))
                 if (!(filterMatch = defineFilterMatch(staticMatch)))
@@ -907,9 +1038,9 @@ const handleSourceFieldsArray = (sourceFieldArray, sourceFieldType, source, sepa
                 else if (filterMatch.length === 1)
                     finalArray[index] = ' ';
                 else if (filterMatch.length === 5)
-                    finalArray[index] = config.unionDelimiter + filterMatch[1] + (filterMatch[3] ? filterMatch[3] : "") + filterMatch[4] + config.unionDelimiter;
+                    finalArray[index] = (configValue('unionDelimiter') ?? "") + filterMatch[1] + (filterMatch[3] ? filterMatch[3] : "") + filterMatch[4] + (configValue('unionDelimiter') ?? "");
                 else
-                    finalArray[index] = config.unionDelimiter + filterMatch[1] + filterMatch[4] + config.unionDelimiter;
+                    finalArray[index] = (configValue('unionDelimiter') ?? "") + filterMatch[1] + filterMatch[4] + (configValue('unionDelimiter') ?? "");
             }
             else
                 finalArray[index] = staticMatch[1]
@@ -964,6 +1095,7 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
 
     if (Array.isArray(sourceFieldArray)) {
         var finalArray = [];
+        var sourceIndexes = [];
         var resultString = undefined;
         // If value of string array startwith "static:" it is a static string to be concatenated,
         // not the name of the source field.
@@ -1005,22 +1137,29 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
                 mapExpressionIssue(value, `"toarray:" is only valid inside "foreach:", as "foreach:<array field>,${value}"`)
             else {
 
-                logger.debug("Splitted dot?")
-                var splittedDot = value.match(dotPattern);
-                if (splittedDot) {
-                    logger.debug("yes")
-                    splittedDot.shift();
-                    logger.debug(splittedDot.join("']['"))
-                    if (splittedDot.length > 0)
-                        finalArray.push(eval("source['" + splittedDot.join("']['") + "']"))
-
-                } else {
-                    logger.debug("no")
-                    logger.debug({ value, sourceValue: source[value], valueType: typeof source[value], source })
-                    finalArray.push(itemsType == "integer" ? Number(source[value]) : source[value])
-                }
+                // Plain or dotted. Never eval the map (a dotted value went into "source['...']" and could run any
+                // code on the server); readSourceField also reads every level of the path (the eval split only on the
+                // last dot). Converted below, with the items type of the schema.
+                sourceIndexes.push(finalArray.length)
+                finalArray.push(readSourceField(source, value))
             }
         });
+
+        // the values read from the source, to the items type of the schema (static values have their own rule, the
+        // arrays of "foreach:" are items of their own); one that cannot be converted: the array is not mapped
+        if (['number', 'integer', 'boolean'].includes(itemsType))
+            for (const index of sourceIndexes) {
+                const item = finalArray[index]
+                if (item === undefined || item === null)
+                    continue
+                const converted = convertSourceValue(item, itemsType)
+                if (converted.error) {
+                    mapExpressionIssue(JSON.stringify(sourceFieldArray), `item ${index + 1}: ${converted.error}, the array is not mapped`)
+                    return undefined
+                }
+                if (!converted.missing)
+                    finalArray[index] = converted.value
+            }
 
 
         // print Array String as output
@@ -1054,8 +1193,12 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
             var staticMatch = sourceFieldArray.match(staticPattern);
             if (staticMatch && staticMatch.length > 0) {
                 logger.debug({ staticMatch })
-                return staticMatch[1]
+                // with the items type, as "static:" inside an array (it gave ["5"] on an array of numbers)
+                return staticValue(sourceFieldArray, itemsType)
             }
+            // one encoded string, wrapped by the caller like any single value (before: read as a source field name)
+            if (isEncode(sourceFieldArray))
+                return convertArrayItems(encodingHandler(sourceFieldArray, source), itemsType, sourceFieldArray)
             // A dotted key addresses a NESTED source field (e.g. "obsHR.freq"). Plain string
             // destinations already honour it via extractFromNestedField, so do the same here:
             // looking up a literal "obsHR.freq" key just yields undefined, which is how an
@@ -1065,21 +1208,17 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
                 && sourceFieldArray.includes('.')) {
                 const nested = extractFromNestedField(source, sourceFieldArray);
                 if (nested !== undefined)
-                    return itemsType == "integer" ? Number(nested) : nested;
+                    return convertArrayItems(nested, itemsType, sourceFieldArray);
             }
             if (typeof source[sourceFieldArray] == "string") {
+                // a string that writes an array ("[1, 2]", from a CSV) is read as the array; any other string is the
+                // value itself, not parsed (JSON.parse turned "42" into 42 even without an items type)
                 var fixedField = fixBrokenJsonString1(source[sourceFieldArray])
                 logger.debug({ fixedField, type: typeof fixedField, isArray: Array.isArray(fixedField) })
-                for (let index = 0; index < fixedField.length; index++)
-                    if (typeof fixedField[index] == "string" && itemsType == "integer")
-                        fixedField[index] = Number(fixedField[index])
-                logger.debug(fixedField)
-                return fixedField
+                return convertArrayItems(Array.isArray(fixedField) ? fixedField : source[sourceFieldArray], itemsType, sourceFieldArray)
             }
-            else if (itemsType == "integer")
-                return source[sourceFieldArray].map(x => Number(x))
             else
-                return source[sourceFieldArray]
+                return convertArrayItems(source[sourceFieldArray], itemsType, sourceFieldArray)
         }
         catch (error) {
             logger.error(error)
@@ -1090,32 +1229,6 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
     }
     //return 'input["' + sourceFieldArray + '"]'
     //return 'typeof input["' + sourceFieldArray + '"] == "string" && JSON.parse(input["' + sourceFieldArray + '"]) || input["' + sourceFieldArray + '"]';
-};
-
-/* Returns array notation from dotten notation (without input)
- */
-const handleDottedField = (fieldName) => {
-
-    var staticMatch = fieldName.match(staticPattern);
-    if (staticMatch && staticMatch.length > 0) {
-
-        return staticMatch[1];
-
-    } else {
-
-        var splittedDot = fieldName.match(dotPattern);
-
-        if (splittedDot) {
-
-            splittedDot.shift();
-            if (splittedDot.length > 0)
-                return "['" + splittedDot.join("']['") + "']";
-
-        } else {
-            return "['" + fieldName + "']";
-        }
-    }
-
 };
 
 module.exports = {

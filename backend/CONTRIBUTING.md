@@ -64,6 +64,12 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 
 ## Traps already paid for
 
+- **Never `eval` / `new Function` anything that comes from a map, a source or a request.** Until 2026-12-17
+  `mapHandler.js` built `"source['" + <map value> + "']"` and evaluated it (number and date-time fields, dotted items
+  of arrays): any client that can send a map, guests included with `allowAnonymous`, could run code on the server.
+  Read paths with `extractFromNestedField` / `readSourceField`. `tests/unit/mapOperators.test.js` ("map values are
+  data, never code") guards it. The remaining `new Function` lines in `mapHandler.js` are inside `/* */` blocks.
+
 - **Mongoose drops `undefined` from filters.** `findOne({ name: undefined, user })` becomes `findOne({ user })` and
   matches an arbitrary document; the same for `deleteOne` and `findOneAndReplace` (checked on 8.8.1, `strict: false`
   does not help). Check the identifiers before querying (the 400 guards in `service.js`); `?.` on the input makes it
@@ -82,8 +88,8 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 - **Two `config`s in the same file.** `process.js` and `parsers/sdmx.js` require the module config at the top, but
   their functions receive the per-request config as a parameter that shadows it. Read the signature before deciding
   which one a line uses. In `mapHandler.js` the helpers do not get the parameter: `mapObjectToDataModel` stores it in
-  `currentConfig`, read through `configValue(key)` (separators); `filterMatch`, `unionDelimiter`, `allowParenthesis`
-  are still read from the module config there.
+  `currentConfig`, read through `configValue(key)` (separators, `filterMatch`, `unionDelimiter`, `allowParenthesis`):
+  use it for any new key, never `config.<key>` directly, or a value sent in the request is ignored.
 - **Two implementations of the same mapping**: `mapObjectToDataModel` for the first level, `objectHandler` for
   nested objects (and for the items of a first-level array, one at a time). A change of behaviour goes in both, and in
   `tests/unit/mapOperators.test.js` at both levels.
@@ -126,3 +132,7 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 - What he decided for map values that do not fit their field: a value that can be adapted is kept, with a warning in
   the report and in the logs (a scalar on an array field is wrapped); one that cannot is not mapped, with an error in
   the report (an array of fields on a number, an object on a string, a malformed `foreach:`). Never silently.
+  Lossless, common conversions need no warning (a number on a string field). Never invent a value: a missing source
+  field is not mapped, it does not become `false` or `0`. The conversions of source values to the type of the field,
+  dates included (ISO 8601, RFC 2822, milliseconds; UTC without a zone), live in `convertSourceValue` /
+  `parseSourceDate` / `convertArrayItems` in `mapHandler.js`: use them, do not add another conversion.

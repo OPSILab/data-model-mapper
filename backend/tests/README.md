@@ -8,7 +8,7 @@ A single file: `node --test --test-force-exit tests/integration/streaming.test.j
 
 | Command | What |
 |---|---|
-| `npm run test:unit` | `tests/unit`: sessions (response, MongoDB beyond 16 MB, cleanup), the SDMX-CSV / TSV reader, the mapping engine on map operators (`foreach:` / `toarray:`, `encode:...:concat:`) and on map values that do not fit their field, with the errors and warnings of the report (`mapOperators.test.js`, no MongoDB); no server |
+| `npm run test:unit` | `tests/unit`: sessions (response, MongoDB beyond 16 MB, cleanup), the SDMX-CSV / TSV reader, the mapping engine: map operators (`foreach:` / `toarray:`, `encode:...:concat:`), map and source values vs the type of the field (dates included), errors and warnings of the report, map values never executed (`mapOperators.test.js`, no MongoDB); no server |
 | `npm run test:integration` | `tests/integration`: the real mapper in a child process, a local "Eurostat" |
 | `npm test` / `npm run test-mocha` | the older HTTP tests against a mapper already running (`test.js`) |
 
