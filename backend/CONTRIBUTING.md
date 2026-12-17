@@ -36,6 +36,11 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 ## Running and verifying
 
 - Prefer `npm run test:unit` / `npm run test:integration` (see `tests/README.md`): they start their own mapper.
+- CI runs them with `config.ci.js` copied over `config.js`, and Gabriele's `config.js` differs from it (for example
+  `allowExtraFields`): a test that passes here can fail there. Run them with the CI config too, without touching
+  files, by preloading it in place of `config.js`: a file with
+  `const p = require.resolve("<backend>/config.js"); require.cache[p] = { id: p, filename: p, loaded: true, exports: require("<backend>/config.ci.js") }`
+  and `node -r ./that-file.js --test ...`.
 - `npm test` (`test-non-mocha.js`) is the older suite: it needs a mapper **already running**, MongoDB and Keycloak
   (`src/utils/keycloak.js` refreshes `token.js`). Cases are `assets/tests/*.js` exporting `body`, `response` and an
   optional async `pre()` that seeds the database. Failures are written to `tests/output/` as

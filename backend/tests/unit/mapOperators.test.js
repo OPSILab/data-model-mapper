@@ -28,6 +28,9 @@ const source = {
 const schema = () => ({
     type: "object",
     properties: {
+        // as in a real NGSI data model: without it the NGSI id is an extra field, rejected when allowExtraFields is
+        // not set (config.template.js, config.ci.js), and the tests passed only with a config.js that set it
+        id: { type: "string" },
         coordinates: { type: "array" },
         detail: {
             type: "object", properties: {
