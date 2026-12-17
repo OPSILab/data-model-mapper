@@ -22,8 +22,36 @@ export class DialogDataMapComponent implements OnInit {
     concat: undefined,
     static: undefined,
     array: undefined,
-    base64: false,
+    forEach: false,
+    // true: encode:base64:[...] of the chosen values; 'all': encode:base64:concat:<separator> of every scalar field
+    base64: false as boolean | 'all',
   };
+  inputMode: 'single' | 'multi' | 'foreach' = 'single';
+  // foreach:<forEachArray>,toarray:<forEachFields>
+  forEachArray = '';
+  forEachFields = '';
+  concatSeparator = '';
+  errorMessage = '';
+
+  get encodeList(): boolean {
+    return this.selectedItem.base64 === true;
+  }
+
+  get encodeAll(): boolean {
+    return this.selectedItem.base64 === 'all';
+  }
+
+  get forEachExpression(): string {
+    const fields = this.forEachFields
+      .split(',')
+      .map((field) => field.trim())
+      .filter((field) => field !== '');
+    return 'foreach:' + this.forEachArray + ',toarray:' + fields.join(',');
+  }
+
+  get forEachComplete(): boolean {
+    return !!this.forEachArray && this.forEachFields.split(',').some((field) => field.trim() !== '');
+  }
   options = ['direct', 'concat', 'static', 'array'];
   selectedOption;
   elements = [0];
@@ -66,8 +94,21 @@ export class DialogDataMapComponent implements OnInit {
     for (const prop of this.selectedProps) this.spreadProps += prop + ', ';
   }
 
+  inputModeChange(mode: 'single' | 'multi' | 'foreach') {
+    this.selectedItem.concat = mode === 'multi';
+    this.selectedItem.forEach = mode === 'foreach';
+    this.errorMessage = '';
+  }
+
   confirm() {
-    if (this.selectedItem.base64) this.selectedProp = 'encode:base64:' + JSON.stringify(this.selectedProps);
+    if (this.selectedItem.forEach && !this.forEachComplete) {
+      this.errorMessage = 'Select the source array and write at least one field of its elements';
+      return;
+    }
+    if (this.encodeAll) this.selectedProp = 'encode:base64:concat:' + this.concatSeparator;
+    else if (this.encodeList) this.selectedProp = 'encode:base64:' + JSON.stringify(this.selectedProps);
+    // an array of arrays: one [field, field...] per element of the source array
+    else if (this.selectedItem.forEach) this.selectedProp = [this.forEachExpression];
     else if (this.selectedItem.concat || this.selectedItem.array) this.selectedProp = this.selectedProps;
     else if (this.selectedItem.static) this.selectedProp = 'static:' + this.selectedProp;
     this.ref.close([this.selectedProp, this.map]);
@@ -84,6 +125,9 @@ export class DialogDataMapComponent implements OnInit {
     if ($event) {
       this.selectedItem.concat = false;
       this.selectedItem.array = false;
+      this.selectedItem.forEach = false;
+      this.inputMode = 'single';
     }
+    this.errorMessage = '';
   }
 }

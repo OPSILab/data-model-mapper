@@ -1285,6 +1285,9 @@ const printFinalReportAndSendResponse = async (loggerr, minioObj, config, res) =
 
         if (config.report?.errorsDetails)
             res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"].Details.errors = res.dmm.errors
+        // values the mapping adapted to their field (e.g. a scalar wrapped in an array): mapped, but worth a look
+        if (config.report?.errorsDetails && res.dmm.warnings?.length)
+            res.dmm.outputFile[res.dmm.outputFile.length - 1]["MAPPING_REPORT"].Details.warnings = res.dmm.warnings
 
         try {
             /*if (isMinioWriterActive()) {

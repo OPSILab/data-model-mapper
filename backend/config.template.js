@@ -125,6 +125,7 @@ var config = {
 
     entityNameField: "entitySourceId",
     idSeparator: "+", // the separator between the parts of the ID, in case more than one field is used for the entityNameField
+    stringArraySeparator: "", // the separator of the values of a String Array in the map (e.g. "label": ["street", "number"]), other than the ID
 
     // (SOON) If the entityNameField is not specified in the map, the following indicates the prefix of generated ID 
     // it will be concatenated with the row / object number. If empty, that prefix will be the source filename

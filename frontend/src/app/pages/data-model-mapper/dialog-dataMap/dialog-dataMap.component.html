@@ -11,19 +11,66 @@
       <ui-option [value]="true">
         {{ 'base64' }}
       </ui-option>
+      <ui-option [value]="'all'">
+        {{ 'base64 of all the fields' }}
+      </ui-option>
       <ui-option [value]="false">
         {{ 'none' }}
       </ui-option>
     </ui-select>
+
+    <!-- encode:base64:concat:<separator>: every string / number / boolean field of the source row -->
+    <div fullWidth *ngIf="encodeAll" style="width: 400px; clear: both; float: none">
+      <br />
+      <p>Every string, number and boolean field of the source, joined by this separator (objects and arrays are skipped)</p>
+      <input
+        fullWidth
+        style="width: 250px; clear: both; float: none"
+        [(ngModel)]="concatSeparator"
+        uiInput
+        type="text"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Separator (empty for none)"
+      />
+    </div>
+
     <div class="row justify-content-left p-3" *ngIf="!selectedItem.base64">Single or multi input</div>
-    <ui-select *ngIf="!selectedItem.base64" [(ngModel)]="selectedItem.concat" placeholder="single">
-      <ui-option [value]="true">
-        {{ 'multi' }}
-      </ui-option>
-      <ui-option [value]="false">
+    <ui-select *ngIf="!selectedItem.base64" [(ngModel)]="inputMode" (ngModelChange)="inputModeChange($event)">
+      <ui-option [value]="'single'">
         {{ 'single' }}
       </ui-option>
+      <ui-option [value]="'multi'">
+        {{ 'multi' }}
+      </ui-option>
+      <ui-option [value]="'foreach'">
+        {{ 'foreach (one array per element of a source array)' }}
+      </ui-option>
     </ui-select>
+
+    <!-- ["foreach:<array field>,toarray:<field>,<field>"]: for an array field of the data model -->
+    <div fullWidth *ngIf="selectedItem.forEach && !selectedItem.base64" style="width: 400px; clear: both; float: none">
+      <br /><br />
+      <ui-select-label>Select the source array</ui-select-label>
+      <div style="padding-top: 15px"></div>
+      <ui-select fullWidth style="width: 400px; clear: both; float: none" [(ngModel)]="forEachArray" (ngModelChange)="errorMessage = ''">
+        <ui-option *ngFor="let option of mapOptions" value="{{ option }}">{{ option }}</ui-option>
+      </ui-select>
+      <div style="padding-top: 20px"></div>
+      <p>Fields of each element, comma separated</p>
+      <input
+        fullWidth
+        style="width: 400px; clear: both; float: none"
+        [(ngModel)]="forEachFields"
+        (ngModelChange)="errorMessage = ''"
+        uiInput
+        type="text"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="e.g. lon,lat"
+      />
+      <p *ngIf="forEachComplete" style="padding-top: 10px">Map value: {{ '["' + forEachExpression + '"]' }}</p>
+    </div>
+
+    <ng-container *ngIf="!encodeAll && !selectedItem.forEach">
     <div class="row justify-content-left p-3">Direct or static input</div>
     <ui-select [(ngModel)]="selectedItem.direct" (ngModelChange)="selectedItem.static = !selectedItem.direct">
       <ui-option [value]="true">
@@ -129,6 +176,8 @@
         placeholder="Insert your values above and click add element"
       />
     </div>
+    </ng-container>
+    <p *ngIf="errorMessage" style="color: var(--color-danger, #d32f2f); padding-top: 10px">{{ errorMessage }}</p>
   </ui-card-body>
   <ui-card-footer>
     <button uiButton appearance="outline" shape="semi-round" size="medium" status="info" (click)="reset()">

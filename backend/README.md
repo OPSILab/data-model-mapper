@@ -121,6 +121,8 @@ The global setup is defined in the `config.js` file
 
   + **``mongo``**: mongo url.
 
+  + **``stringArraySeparator``**: the separator of the values of a **String Array** in the map (see 4.2), default `""` (no separator). It can also be sent in the `config` of the request. The parts of the id (`entitySourceId` mapped to an array) are joined by **``idSeparator``** instead.
+
   + **``writers``**: The names of Writers, the handlers for writing the resulting mapped NGSI entities to different outputs. Accepted values (one or more) are:
     - **`orionWriter`**: To write NGSI entities **directly** to a specified **Orion Context Broker**.
     - **`fileWriter`**: To write NGSI entities **locally** to a specified file.
@@ -489,7 +491,7 @@ Depending on the types of source and destination fields, the **`VALUE`** selecto
 - If you want as value of the **DESTINATION** field a specific **"static"** value instead of the one coming from a **SOURCE** field, the **`VALUE`** selector must be specified as **`static:`** (e.g. **`static: something`**), the following substring (**`something`**), will represent the **ACTUAL VALUE** of the resulting field. This is a way for specifying custom values that are not present as field values in the **SOURCE** object/row.
   The value takes the type of the **DESTINATION** field in the schema: for a `number` or `integer` field **`static:42`** gives the number `42`, for a `boolean` field **`static:true`** / **`static:false`** give `true` / `false` (in any case); the same for the items of an array of numbers or booleans. A value that is not of that type (e.g. **`static:abc`** for a number, **`static:7.5`** for an integer) is not mapped and the mapping report shows the type mismatch.
 
-2) **String Array**: If the **`VALUE`** selector is a string array, each string represents a **SOURCE** field (or the actual value if in the **`static:`** form). Their values will be concatenated (with spaces as separator) and mapped to the corresponding **DESTINATION** field (represented  by the **`KEY`** in the mapping pair).
+2) **String Array**: If the **`VALUE`** selector is a string array, each string represents a **SOURCE** field (or the actual value if in the **`static:`** form). Their values will be concatenated, joined by the **`stringArraySeparator`** of the configuration (default `""`, no separator: `["street", "number"]` gives `"Example Avenue12"`; with `" "` it gives `"Example Avenue 12"`), and mapped to the corresponding **DESTINATION** field (represented  by the **`KEY`** in the mapping pair). The **DESTINATION** field must be a string: on a number or integer field an array of fields is not mapped and is reported in the errors of the mapping report, since concatenating numbers is almost always a mistake in the map. On an array field each value is an item of the array instead (see below).
 3) **Object**:  One or more source fields will be mapped to a structured/nested **DESTINATION** field. In this case, we have a ** `KEY` - `OBJECT` pair**, where each **`SUBKEY`** has its own **`VALUE`**, example:
    
 
@@ -518,6 +520,42 @@ or if also the **SOURCE** field is a "**nested field**" (as previous case, MUST 
            "destinationStreetName" : "Example Avenue"
       }
 ```   
+4) **Encoded value**: **`encode:base64:`** followed by a JSON array of **SOURCE** fields and/or **`static:`** values. Their values are concatenated, with no separator, and the result is encoded in base64. The **DESTINATION** field must be a string. The items are written quoted, as a JSON array (this is the form the map editor of the GUI writes with the "base64" encode option), example:
+
+```
+   //SOURCE
+   "name": "Racks",
+   "code": "12"
+
+   //KEY-VALUE pair
+   "destinationCode" : "encode:base64:[\"name\",\"static:-\",\"code\"]"
+
+   //result: base64 of "Racks-12"
+   "destinationCode" : "UmFja3MtMTI="
+```
+
+   To encode **all** the fields of the source instead of a list, use **`encode:base64:concat:<separator>`**: every string, number and boolean field of the **SOURCE** row, in the order of the source, joined by the separator (empty for none). Objects and arrays are skipped. With the **SOURCE** above, **`"encode:base64:concat:-"`** gives the base64 of `"Racks-12"`. In the map editor of the GUI this is the encode option "base64 of all the fields".
+
+5) **Array of arrays from a source array (`foreach:`)**: for a **DESTINATION** field of type array, **`foreach:<array field>,toarray:<field>,<field>...`** takes the **SOURCE** array named after `foreach:` and, for each of its elements, builds an array with the values of the listed fields of that element. It is written as an item of the **`VALUE`** array (the map editor of the GUI writes it this way with the "foreach" input), and works at the first level as well as inside an object. The array field can be a nested field, with dot notation. Example:
+
+```
+   //SOURCE
+   "points": [ { "lon": 9.18, "lat": 45.46 }, { "lon": 9.19, "lat": 45.47 } ]
+
+   //KEY-VALUE pair
+   "coordinates" : ["foreach:points,toarray:lon,lat"]
+
+   //result
+   "coordinates" : [ [9.18, 45.46], [9.19, 45.47] ]
+```
+
+   Other items of the same **`VALUE`** array are added in order, so **`["static:start", "foreach:points,toarray:lon,lat"]`** gives `["start", [9.18, 45.46], [9.19, 45.47]]`. **`toarray:`** is only valid inside **`foreach:`**. An expression that cannot be applied (no `toarray:` part, a field that is not in the source or is not an array, a **DESTINATION** field that is not an array) maps nothing for that item and is reported in the errors of the mapping report (`"Map expression not valid"`, listed when `report.errorsDetails` is on in the configuration).
+
+6) **Shape of the `VALUE` and type of the DESTINATION field**:
+   - **Array** field: a String Array gives one item per value (**`["street", "static:x"]`** gives `["Example Avenue", "x"]`); a **SOURCE** field that is already an array is copied as it is; a **SOURCE** field (or a dotted path) with a single value is wrapped in an array (**`"tags": "street"`** gives `["Example Avenue"]`), and a warning in the mapping report says so (`"Map value adapted"`, in the `warnings` of the report details, listed when `report.errorsDetails` is on; it is also logged).
+   - Dotted paths work on every type of field (string, number, integer, boolean, array, object), at the first level and inside objects.
+   - An **object** in the map on a **string** field, and an array of fields on a **number** or **integer** field, are not mapped and are reported in the errors of the mapping report.
+
 > **`Note`** Following examples omit mandatory fields for mapped NGSI entities, such as **"id"** and **"type"**. These are automatically included by the tool.
 
 ------------------------------------
