@@ -10,7 +10,7 @@ Read these before reverse-engineering a flow; do not repeat their content here.
 
 | What | Where |
 |---|---|
-| Map syntax: `static:`, string arrays, dotted paths, objects, `encode:base64:[...]`, `encode:base64:concat:`, `foreach:` / `toarray:`, shape of the value vs type of the field, `entitySourceId` | `README.md` §4.2 |
+| Map syntax: `static:`, string arrays, dotted paths, objects, `encode:base64:[...]`, `encode:base64:concat:`, `foreach:` / `toarray:`, `concat:[...]`, shape of the value vs type of the field, `entitySourceId` | `README.md` §4.2 |
 | Map expression errors and warnings (`"Map expression not valid"` in `res.dmm.errors`, `"Map value adapted"` in `res.dmm.warnings`) | `mapExpressionIssue`, `mapValueWarning` in `src/mapHandler.js`; tested in `tests/unit/mapOperators.test.js` |
 | Index of the technical docs | `docs/README.md` |
 | Streamed sessions, parts, `/report`, `/reportSync`, storage and cleanup | `docs/streaming-sessions.md` |
@@ -107,6 +107,9 @@ Read these before reverse-engineering a flow; do not repeat their content here.
   set at the first row on the config of the request. Both rely on `service.mapData` making a **new copy** of the
   config for each request: on the module config the time would be shared by every request. A baseline with such an
   id cannot be fixed text any more.
+- **`staticPattern` is not anchored** (`/static:(.*)/`): `value.match(staticPattern)` also matches a "static:" in
+  the middle of a value. Where operators can contain one (`concat:[..."static:-"...]`), check them before the static
+  match, as the loops of `handleSourceFieldsArray` and `handleSourceFieldsToDestArray` do; `isStatic` is anchored.
 - **Falsy is not absent.** `""`, `0` and `false` are valid mapped values (`removeUndefined` keeps them). Test
   `=== undefined` / `== null`, not truthiness.
 - **`?.` guards only `null` / `undefined`**, not a wrong type: `true?.toLowerCase()` still throws.

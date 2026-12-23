@@ -491,7 +491,7 @@ Depending on the types of source and destination fields, the **`VALUE`** selecto
 - If you want as value of the **DESTINATION** field a specific **"static"** value instead of the one coming from a **SOURCE** field, the **`VALUE`** selector must be specified as **`static:`** (e.g. **`static: something`**), the following substring (**`something`**), will represent the **ACTUAL VALUE** of the resulting field. This is a way for specifying custom values that are not present as field values in the **SOURCE** object/row.
   The value takes the type of the **DESTINATION** field in the schema: for a `number` or `integer` field **`static:42`** gives the number `42`, for a `boolean` field **`static:true`** / **`static:false`** give `true` / `false` (in any case); the same for the items of an array of numbers or booleans. A value that is not of that type (e.g. **`static:abc`** for a number, **`static:7.5`** for an integer) is not mapped and the mapping report shows the type mismatch.
 
-2) **String Array**: If the **`VALUE`** selector is a string array, each string represents a **SOURCE** field (or the actual value if in the **`static:`** form). Their values will be concatenated, joined by the **`stringArraySeparator`** of the configuration (default `""`, no separator: `["street", "number"]` gives `"Example Avenue12"`; with `" "` it gives `"Example Avenue 12"`), and mapped to the corresponding **DESTINATION** field (represented  by the **`KEY`** in the mapping pair). The **DESTINATION** field must be a string: on a number or integer field an array of fields is not mapped and is reported in the errors of the mapping report, since concatenating numbers is almost always a mistake in the map. On an array field each value is an item of the array instead (see below).
+2) **String Array**: If the **`VALUE`** selector is a string array, each string represents a **SOURCE** field (or the actual value if in the **`static:`** form). Their values will be concatenated, joined by the **`stringArraySeparator`** of the configuration (default `""`, no separator: `["street", "number"]` gives `"Example Avenue12"`; with `" "` it gives `"Example Avenue 12"`), and mapped to the corresponding **DESTINATION** field (represented  by the **`KEY`** in the mapping pair). The **DESTINATION** field must be a string: on a number or integer field an array of fields is not mapped and is reported in the errors of the mapping report, since concatenating numbers is almost always a mistake in the map. On an array field, and in no schema mode where fields have no type, each value is an item of an array instead (see below): to get one string there too, use **`concat:`** (point 8).
 3) **Object**:  One or more source fields will be mapped to a structured/nested **DESTINATION** field. In this case, we have a ** `KEY` - `OBJECT` pair**, where each **`SUBKEY`** has its own **`VALUE`**, example:
    
 
@@ -564,6 +564,20 @@ or if also the **SOURCE** field is a "**nested field**" (as previous case, MUST 
    - A field missing in the source, or `""` on a non-string field, is simply not mapped (no `false` or `0` is invented).
    - A value that cannot be converted (`"abc"` on a number, `"yes"` on a boolean, a date in another format) is not mapped and is reported in the errors of the mapping report. In an array with an items type, one item that cannot be converted leaves the whole array unmapped, so that the positions of the other items do not change.
    - **`static:`** values keep their own rule (see 1): a value not of the type of the field stays the string, and the validation reports the type mismatch.
+
+8) **Concatenation, always as a string**: **`concat:`** followed by a JSON list of **SOURCE** fields (also with dot notation) and **`static:`** values: their values joined by **`stringArraySeparator`**, like a String Array, but always as one string, also on an array field (the string is wrapped in an array, with the warning of point 6) and in no schema mode. The list is JSON, so a comma inside a value is not ambiguous. On a date-time field the joined text is read as a date (point 7); on a number, integer or boolean field `concat:` is not mapped and is reported in the errors of the mapping report. It can also be the `entitySourceId`, or an item of an array. In the map editor of the GUI it is the "concat" input. Example:
+
+```
+   //SOURCE
+   "street": "Example Avenue",
+   "number": "12"
+
+   //KEY-VALUE pair
+   "label" : "concat:[\"street\", \"static:, \", \"number\"]"
+
+   //result (stringArraySeparator "")
+   "label" : "Example Avenue, 12"
+```
 
 > **`Note`** Following examples omit mandatory fields for mapped NGSI entities, such as **"id"** and **"type"**. These are automatically included by the tool.
 

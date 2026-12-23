@@ -26,7 +26,9 @@ export class DialogDataMapComponent implements OnInit {
     // true: encode:base64:[...] of the chosen values; 'all': encode:base64:concat:<separator> of every scalar field
     base64: false as boolean | 'all',
   };
-  inputMode: 'single' | 'multi' | 'foreach' = 'single';
+  inputMode: 'single' | 'multi' | 'concat' | 'foreach' = 'single';
+  // 'concat': the values of the list joined into one text, concat:[...] (a 'multi' list on an array field stays an array)
+  joinAsText = false;
   // foreach:<forEachArray>,toarray:<forEachFields>
   forEachArray = '';
   forEachFields = '';
@@ -94,8 +96,10 @@ export class DialogDataMapComponent implements OnInit {
     for (const prop of this.selectedProps) this.spreadProps += prop + ', ';
   }
 
-  inputModeChange(mode: 'single' | 'multi' | 'foreach') {
-    this.selectedItem.concat = mode === 'multi';
+  inputModeChange(mode: 'single' | 'multi' | 'concat' | 'foreach') {
+    // concat uses the same list of values as multi
+    this.selectedItem.concat = mode === 'multi' || mode === 'concat';
+    this.joinAsText = mode === 'concat';
     this.selectedItem.forEach = mode === 'foreach';
     this.errorMessage = '';
   }
@@ -109,6 +113,8 @@ export class DialogDataMapComponent implements OnInit {
     else if (this.encodeList) this.selectedProp = 'encode:base64:' + JSON.stringify(this.selectedProps);
     // an array of arrays: one [field, field...] per element of the source array
     else if (this.selectedItem.forEach) this.selectedProp = [this.forEachExpression];
+    // concat:["a","static:-","b"]: always one text, whatever the type of the field
+    else if (this.joinAsText) this.selectedProp = 'concat:' + JSON.stringify(this.selectedProps);
     else if (this.selectedItem.concat || this.selectedItem.array) this.selectedProp = this.selectedProps;
     else if (this.selectedItem.static) this.selectedProp = 'static:' + this.selectedProp;
     this.ref.close([this.selectedProp, this.map]);
@@ -126,6 +132,7 @@ export class DialogDataMapComponent implements OnInit {
       this.selectedItem.concat = false;
       this.selectedItem.array = false;
       this.selectedItem.forEach = false;
+      this.joinAsText = false;
       this.inputMode = 'single';
     }
     this.errorMessage = '';

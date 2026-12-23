@@ -407,3 +407,70 @@ describe("no schema mode", function () {
         assert.deepStrictEqual(noSchemaMap({ a: "code", b: "size", c: ["name", "static:-", "code"] }).result, { a: "12", b: 3, c: ["Racks", "-", "12"] })
     })
 })
+
+/* concat:["a","static:-","b"] (decided 2026-12-21): a JSON list of fields (also dotted) and static: values, joined by
+ * stringArraySeparator, always a string: also on an array field (wrapped, with a warning) and in no schema mode, where
+ * a String Array stays an array. See docs/mapping-open-questions.md (H).
+ */
+describe("concat:[...]", function () {
+    const C = 'concat:["name","static:-","code"]'
+    const both = (field, mapValue, requestConfig) => [map({ [field]: mapValue }, requestConfig), map({ detail: { [field]: mapValue } }, requestConfig)]
+        .map(({ result, errors, warnings }) => ({ value: field in result ? result[field] : result.detail?.[field], errors, warnings }))
+
+    it("on a string field, at both levels, with stringArraySeparator", function () {
+        for (const { value, errors } of both("label", C)) {
+            assert.strictEqual(value, "Racks-12")
+            assert.deepStrictEqual(errors, [])
+        }
+        for (const { value } of both("label", C, { stringArraySeparator: " " }))
+            assert.strictEqual(value, "Racks - 12")
+    })
+
+    it("a comma inside a static value is not ambiguous; dotted paths, three levels too", function () {
+        assert.strictEqual(map({ label: 'concat:["name","static:, ","code"]' }).result.label, "Racks, 12")
+        assert.strictEqual(map({ label: 'concat:["n.f","static:/","n.deep.v"]' }).result.label, "nv/3 levels")
+    })
+
+    it("on an array field: one string, wrapped, with a warning (a String Array gives one item per value)", function () {
+        for (const { value, warnings } of both("tags", C)) {
+            assert.deepStrictEqual(value, ["Racks-12"])
+            assert.strictEqual(warnings.length, 1)
+        }
+        assert.deepStrictEqual(map({ tags: [C, "code"] }).result.tags, ["Racks-12", "12"])
+    })
+
+    it("on a date-time field: the joined text read as a date", function () {
+        for (const { value } of both("when", 'concat:["static:2024-01-02","static:T","static:10:00"]'))
+            assert.strictEqual(value, "2024-01-02T10:00:00.000Z")
+    })
+
+    for (const field of ["amount", "open"])
+        it(`on ${field === "amount" ? "a number" : "a boolean"} field: not mapped, reported, at both levels`, function () {
+            for (const { value, errors } of both(field, C)) {
+                assert.strictEqual(value, undefined)
+                assert.strictEqual(errors.length, 1)
+                assert.match(errors[0].details, /"concat:" gives a string, it cannot fill a (number|boolean) field/)
+            }
+        })
+
+    it("a list that is not JSON (concat:a,b): not mapped, reported", function () {
+        const { result, errors } = map({ label: "concat:name,static:-,code" })
+        assert.strictEqual(result.label, undefined)
+        assert.strictEqual(errors.length, 1)
+        assert.match(errors[0].details, /a JSON list of fields and static: values/)
+    })
+
+    it("in no schema mode: a string, where a String Array stays an array", function () {
+        const placeholder = { type: "object", properties: { joined: { type: "object" }, list: { type: "object" } } }
+        const result = mapObjectToDataModel(1, JSON.parse(JSON.stringify(source)), { joined: C, list: ["name", "static:-", "code"] }, placeholder,
+            "site", "service", "group", "entitySourceId", false, undefined, { ...config, NGSI_entity: false, writers: [], noSchema: true }, { dmm: {} })
+        assert.deepStrictEqual(result, { joined: "Racks-12", list: ["Racks", "-", "12"] })
+    })
+
+    it("as entitySourceId", function () {
+        const result = mapObjectToDataModel(1, JSON.parse(JSON.stringify(source)), { entitySourceId: C, type: "static:Test" }, schema(),
+            "site", "service", "group", "entitySourceId", true, undefined,
+            { ...JSON.parse(JSON.stringify(config)), NGSI_entity: true, writers: [], ignoreValidation: false, noSchema: false, mode: "server" }, { dmm: {} })
+        assert.strictEqual(result.id, "urn:ngsi-ld:Test:site:service:group:Racks-12")
+    })
+})

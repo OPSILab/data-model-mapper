@@ -114,6 +114,28 @@ const isEncode = (mapValue) => typeof mapValue === 'string' && mapValue.startsWi
 const encodeCannotFill = (fieldSchema) => ['number', 'integer', 'boolean'].includes(fieldSchema?.type)
     || (fieldSchema?.type === 'string' && fieldSchema.format === 'date-time')
 const fieldKind = (fieldSchema) => fieldSchema?.format === 'date-time' ? 'a date-time' : typeWithArticle(fieldSchema?.type)
+
+/* concat:[...] (decided 2026-12-21): a JSON list of source fields (plain or dotted) and "static:" values, joined by
+ * stringArraySeparator like a String Array, but ALWAYS a string: also on an array field (wrapped, with a warning) and
+ * in no schema mode, where a String Array stays an array. The list is JSON so that a comma in a value or in a field
+ * name is not ambiguous (the other proposal was concat:a,static:-,b). On a date-time field the joined text is read as
+ * a date, as a String Array; on a number, integer or boolean field it is an error, as "encode:".
+ */
+const isConcat = (mapValue) => typeof mapValue === 'string' && mapValue.startsWith("concat:")
+const concatCannotFill = (fieldSchema) => ['number', 'integer', 'boolean'].includes(fieldSchema?.type)
+const concatValue = (mapValue, source) => {
+    let items
+    try {
+        items = JSON.parse(mapValue.slice("concat:".length))
+    } catch (error) {
+        items = undefined
+    }
+    if (!Array.isArray(items) || !items.length || !items.every(item => typeof item === 'string')) {
+        mapExpressionIssue(mapValue, `expected concat: and a JSON list of fields and static: values, as concat:["a","static:-","b"]`)
+        return undefined
+    }
+    return handleSourceFieldsArray(items, false, source).result
+}
 const convertSourceValue = (value, type, format) => {
     const isDate = type === 'string' && format === 'date-time'
     if (value === undefined || value === null || (value === '' && (type !== 'string' || isDate)) || (typeof value === 'string' && value.trim() === '' && type !== 'string'))
@@ -435,6 +457,8 @@ const resolveWithoutSchema = (mapSourceSubField, source) => {
         return mapSourceSubField.match(staticPattern)[1];
     if (mapSourceSubField.startsWith("encode:"))
         return encodingHandler(mapSourceSubField, source);
+    if (isConcat(mapSourceSubField))
+        return concatValue(mapSourceSubField, source);
     if (Object.prototype.hasOwnProperty.call(source, mapSourceSubField))
         return source[mapSourceSubField];
     if (mapSourceSubField.includes('.'))
@@ -461,7 +485,7 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
             if (typeof normSourceKey[key] === 'string') {
                 if (source[normSourceKey[key]] !== undefined)
                     schemaDestSubKey = { type: typeof source[normSourceKey[key]] }
-                else if (normSourceKey[key].startsWith("static:") || normSourceKey[key].startsWith("encode:"))
+                else if (normSourceKey[key].startsWith("static:") || normSourceKey[key].startsWith("encode:") || isConcat(normSourceKey[key]))
                     schemaDestSubKey = { type: "string" }
                 else if (normSourceKey[key].startsWith("toarray:"))
                     schemaDestSubKey = { type: "array" }
@@ -502,6 +526,22 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
                 // as at the first level (before: the field silently not mapped)
                 mapExpressionIssue(JSON.stringify(mapSourceSubField), `"encode:" gives a string, it cannot fill ${fieldKind(schemaDestSubKey)} field ("${key}")`)
                 delete parsedSourceKey[key]
+            } else if (isConcat(mapSourceSubField)) {
+                // as at the first level: always a string (an item of a first-level array too, which has no schema here)
+                if (concatCannotFill(schemaDestSubKey)) {
+                    mapExpressionIssue(mapSourceSubField, `"concat:" gives a string, it cannot fill ${fieldKind(schemaDestSubKey)} field ("${key}")`)
+                    delete parsedSourceKey[key]
+                } else {
+                    let value = concatValue(mapSourceSubField, source)
+                    if (value !== undefined && schemaDestSubKey?.type === 'string' && schemaDestSubKey.format === 'date-time')
+                        value = sourceValueFor(value, 'string', 'date-time', mapSourceSubField, key)
+                    else if (value !== undefined && schemaDestSubKey?.type === 'array')
+                        value = asArrayValue(value, mapSourceSubField)
+                    if (value === undefined)
+                        delete parsedSourceKey[key]
+                    else
+                        parsedSourceKey[key] = value
+                }
             } else if (['string', 'number', 'integer', 'boolean'].includes(schemaFieldType) && isPlainObject(mapSourceSubField)) {
                 // as at the first level (before: a TypeError of .includes on the object, the whole object dropped)
                 mapExpressionIssue(JSON.stringify(mapSourceSubField), `an object cannot fill ${typeWithArticle(schemaFieldType)} field ("${key}")`)
@@ -672,6 +712,9 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                     }
                     else if (normSourceKey.startsWith("encode:"))
                         parsedSourceKey = encodingHandler(normSourceKey, source) //TODO align
+                    else if (isConcat(normSourceKey))
+                        // joined by stringArraySeparator, as anywhere else: an array of fields is the form joined by idSeparator
+                        parsedSourceKey = concatValue(normSourceKey, source)
                     else
                         // a dotted path too, as in the README example ("properties.BIKE_SH"); it was ignored and the id
                         // fell back to the one built from the row number
@@ -706,6 +749,21 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
                     // "encode:" gives a string (before: the field was silently not mapped)
                     mapExpressionIssue(JSON.stringify(normSourceKey), `"encode:" gives a string, it cannot fill ${fieldKind(schemaDestKey)} field`)
                     continue
+                }
+                else if (isConcat(normSourceKey)) {
+                    // always a string, whatever the field (see concatValue); in no schema mode the placeholder "object"
+                    // of every field is none of the types below, so the string is kept as it is
+                    if (concatCannotFill(schemaDestKey)) {
+                        mapExpressionIssue(normSourceKey, `"concat:" gives a string, it cannot fill ${fieldKind(schemaDestKey)} field`)
+                        continue
+                    }
+                    parsedSourceKey = concatValue(normSourceKey, source)
+                    if (parsedSourceKey !== undefined && schemaDestKey?.type === 'string' && schemaDestKey.format === 'date-time')
+                        parsedSourceKey = sourceValueFor(parsedSourceKey, 'string', 'date-time', normSourceKey)
+                    else if (parsedSourceKey !== undefined && schemaDestKey?.type === 'array')
+                        parsedSourceKey = asArrayValue(parsedSourceKey, normSourceKey)
+                    if (parsedSourceKey === undefined)
+                        continue
                 }
                 else if (isPlainObject(normSourceKey) && schemaDestKey?.type === 'array')
                     // one object built from the map: wrapped, as a single value (before: the object in the array field)
@@ -1005,6 +1063,12 @@ const handleSourceFieldsArray = (sourceFieldArray, sourceFieldType, source, sepa
     // not the name of the source field.
     sourceFieldArray.forEach(function (value, index, array) {
 
+        // concat: first: staticPattern is not anchored, and the "static:" inside its list was taken for the value
+        if (isConcat(value)) {
+            isOnlyStatic = false;
+            finalArray[index] = concatValue(value, source);
+            return
+        }
         var staticMatch = value.match(staticPattern);
         if (staticMatch && staticMatch.length > 0) {
             // filter forbidden characters
@@ -1024,27 +1088,12 @@ const handleSourceFieldsArray = (sourceFieldArray, sourceFieldType, source, sepa
             else
                 finalArray[index] = staticMatch[1]
         } else {
-
             isOnlyStatic = false;
-            var splittedDot = value.match(dotPattern);
-
-            if (splittedDot) {
-
-                splittedDot.shift();
-                if (splittedDot.length > 0) {
-                    finalArray[index] = source[splittedDot.shift()]
-                    while (splittedDot.length > 0)
-                        finalArray[index] = finalArray[index][splittedDot.shift()]
-                    if (isNumber)
-                        finalArray[index] = Number(finalArray[index])
-                } //return Number(input['" + normSourceKey + "'])
-
-            } else {
-                logger.debug({ finalArray, index, source, value })
-                finalArray[index] = source[value]
-                if (isNumber)
-                    finalArray[index] = Number(finalArray[index])
-            }
+            // plain or dotted: every level of the path (the walk here split on the last dot only, "a.b.c" read
+            // source["a.b"]["c"], and a missing step threw, dropping the field)
+            finalArray[index] = readSourceField(source, value)
+            if (isNumber)
+                finalArray[index] = Number(finalArray[index])
         }
     });
 
@@ -1082,6 +1131,14 @@ const handleSourceFieldsToDestArray = (sourceFieldArray, source, itemsType) => {
         sourceFieldArray.forEach(function (value, index, array) {
 
             logger.debug({ value, index })
+            // concat: first: staticPattern is not anchored, and the "static:" inside its list was taken for the item
+            if (isConcat(value)) {
+                // an item that is one string joined from several values; a malformed list is reported and skipped
+                const joined = concatValue(value, source)
+                if (joined !== undefined)
+                    finalArray.push(joined)
+                return
+            }
             var staticMatch = value.match(staticPattern);
             if (staticMatch && staticMatch.length > 0) {
                 logger.debug({ staticMatch })
