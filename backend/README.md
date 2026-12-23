@@ -112,7 +112,7 @@ The global setup is defined in the `config.js` file
   + **``NGSI_entity``**: enable or disable ngsi entity source.
     - **``true,false``**
 
-  + **``ignoreValidation``**: ignore or not validation errors.
+  + **``ignoreValidation``**: ignore or not validation errors: a row that does not validate against the Data Model is kept instead of being dropped. The mapping itself is the usual one (conversions to the types of the schema, errors and warnings in the mapping report), at the first level and inside objects; keys of the map that are not in the schema are mapped too.
     - **``true,false``**
 
   + **``sourceDataPath``**: source data path.

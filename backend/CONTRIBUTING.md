@@ -107,6 +107,11 @@ Read these before reverse-engineering a flow; do not repeat their content here.
   set at the first row on the config of the request. Both rely on `service.mapData` making a **new copy** of the
   config for each request: on the module config the time would be shared by every request. A baseline with such an
   id cannot be fixed text any more.
+- **The schema of a mapping is one object shared by every row** (`processSource` loads it once): never write into
+  it while mapping a row. Until 2026-12-23 no schema mode and `ignoreValidation` stored the type of each row's value
+  there, and every row was read with the type of the previous one. Per-row decisions stay in local variables. (The
+  validation still sets `required` / `anyOf` on it and puts back the values they had.) `ignoreValidation` only keeps
+  the rows the final validation would drop: the mapping is the usual one, at both levels.
 - **`staticPattern` is not anchored** (`/static:(.*)/`): `value.match(staticPattern)` also matches a "static:" in
   the middle of a value. Where operators can contain one (`concat:[..."static:-"...]`), check them before the static
   match, as the loops of `handleSourceFieldsArray` and `handleSourceFieldsToDestArray` do; `isStatic` is anchored.

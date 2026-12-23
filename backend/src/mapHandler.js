@@ -477,28 +477,17 @@ const objectHandler = (parsedSourceKey, normSourceKey, schemaDestKey, source, ig
         else
             logger.debug("OK SCHEMA DEST KEY")
 
+        // The schema of the sub-key, with ignoreValidation too (decided 2026-12-23: ignoreValidation only keeps the rows
+        // the final validation would drop, the mapping is the usual one). It used to take the type of the source
+        // value instead, inside objects only: "42" stayed a string on a number field, a date was not normalized, a
+        // concat: on a number passed, while the first level used the declared types.
         let schemaDestSubKey
-        if (ignoreValidation) {
-            // Only string map values carry the "static:"/"encode:"/"toarray:" operators. Nested
-            // objects/arrays must fall through with no sub-schema, otherwise .startsWith() throws
-            // and the whole field is silently swallowed by the caller's try/catch.
-            if (typeof normSourceKey[key] === 'string') {
-                if (source[normSourceKey[key]] !== undefined)
-                    schemaDestSubKey = { type: typeof source[normSourceKey[key]] }
-                else if (normSourceKey[key].startsWith("static:") || normSourceKey[key].startsWith("encode:") || isConcat(normSourceKey[key]))
-                    schemaDestSubKey = { type: "string" }
-                else if (normSourceKey[key].startsWith("toarray:"))
-                    schemaDestSubKey = { type: "array" }
-            }
-        }
-        else {
-            if (schemaDestKey?.properties && !schemaDestKey.oneOf)
-                schemaDestSubKey = schemaDestKey.properties[key];
-            if (schemaDestKey?.oneOf)
-                for (let oneOfElement of schemaDestKey.oneOf)
-                    if (oneOfElement.properties && oneOfElement.properties[key])
-                        schemaDestSubKey = oneOfElement.properties[key];
-        }
+        if (schemaDestKey?.properties && !schemaDestKey.oneOf)
+            schemaDestSubKey = schemaDestKey.properties[key];
+        if (schemaDestKey?.oneOf)
+            for (let oneOfElement of schemaDestKey.oneOf)
+                if (oneOfElement.properties && oneOfElement.properties[key])
+                    schemaDestSubKey = oneOfElement.properties[key];
         logger.debug({ schemaDestSubKey })
 
         if (schemaDestSubKey || schemaDestKey?.type == "array") {
@@ -683,14 +672,12 @@ const mapObjectToDataModel = (rowNumber, source, map, modelSchema, site, service
             logger.debug(modelSchema)
             let schemaDestKey = modelSchema.allOf?.[0]?.properties?.[mapDestKey] || modelSchema.properties?.[mapDestKey];
             if (schemaDestKey || mapDestKey === entityIdField || config.ignoreValidation) {//  Check if destKey is present in modelSchema ?
-                if ((config.ignoreValidation || config.noSchema) && source[map[mapDestKey]]) {
-                    logger.debug(modelSchema)
-                    if(modelSchema.allOf)
-                        modelSchema.allOf[0].properties[mapDestKey] = { "type": typeof source[map[mapDestKey]] }//TODO FIX : questo non funziona se map[mapDestKey] ha un .
-                    else 
-                        modelSchema.properties[mapDestKey] = { "type": typeof source[map[mapDestKey]] }
-                    logger.debug(modelSchema.allOf?.[0].properties || modelSchema.properties)
-                }
+                // No schema mode: the type of THIS row's value, so that it stays as in the source. It used to be written
+                // into modelSchema, which is one object shared by every row of the mapping: each row was then read with
+                // the type of the previous one (42 then "x": "x" not mapped as "not a number"). With ignoreValidation
+                // the same write replaced the declared types from the second row on; the schema is now never touched.
+                if (config.noSchema && source[map[mapDestKey]] !== undefined && source[map[mapDestKey]] !== null)
+                    schemaDestKey = { "type": typeof source[map[mapDestKey]] }
                 var normSourceKey = JSON.parse(unorm.nfc(JSON.stringify(mapSourceKey)));// Normalize encoding, avoiding problems 
                 let parsedSourceKey = normSourceKey;// Initialize with normalized Source Key, can be replaced in the specific cases below
                 logger.debug({ schemaDestKey, normSourceKey })

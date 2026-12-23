@@ -474,3 +474,37 @@ describe("concat:[...]", function () {
         assert.strictEqual(result.id, "urn:ngsi-ld:Test:site:service:group:Racks-12")
     })
 })
+
+/* The schema is one object shared by every row of a mapping (processSource): mapping a row must not change it. In no
+ * schema mode and with ignoreValidation the type of each row's value was written into it, so every row was read with
+ * the type of the previous one (fixed 2026-12-23). (The validation still sets required / anyOf on it, restoring the
+ * values it had: the types are what matter here.)
+ */
+describe("rows of one mapping share the schema", function () {
+    const rows = (values, schemaOfMapping, requestConfig) => values.map((value, index) => {
+        const res = { dmm: {} }
+        const result = mapObjectToDataModel(index + 1, { v: value }, { v: "v" }, schemaOfMapping, "site", "service", "group", "entitySourceId",
+            false, undefined, { ...config, NGSI_entity: false, writers: [], ...requestConfig }, res)
+        return { value: result?.v, errors: (res.dmm.errors || []).length }
+    })
+
+    it("no schema mode: every row as in its source (\"x\" after 42 was not mapped as \"not a number\")", function () {
+        const placeholder = { type: "object", properties: { v: { type: "object" } } }
+        assert.deepStrictEqual(rows([42, "x", true, "7"], placeholder, { noSchema: true }),
+            [{ value: 42, errors: 0 }, { value: "x", errors: 0 }, { value: true, errors: 0 }, { value: "7", errors: 0 }])
+        assert.deepStrictEqual(placeholder.properties, { v: { type: "object" } })
+    })
+
+    it("ignoreValidation: the declared type for every row (from the second row it was the type of the previous value)", function () {
+        const declared = { type: "object", properties: { v: { type: "number" } } }
+        assert.deepStrictEqual(rows(["42", "43"], declared, { ignoreValidation: true }).map(row => row.value), [42, 43])
+        assert.deepStrictEqual(declared.properties, { v: { type: "number" } })
+    })
+
+    it("ignoreValidation inside objects: the declared types too, as at the first level (they were taken from the values)", function () {
+        const { result, errors } = map({ detail: { amount: "code", when: "n.date", tags: "name", open: 'concat:["name","static:-","code"]' } }, { ignoreValidation: true })
+        assert.deepStrictEqual(result.detail, { amount: 12, when: "2025-05-06T07:08:09.000Z", tags: ["Racks"] })
+        assert.strictEqual(errors.length, 1)
+        assert.match(errors[0].details, /"concat:" gives a string, it cannot fill a boolean field/)
+    })
+})
